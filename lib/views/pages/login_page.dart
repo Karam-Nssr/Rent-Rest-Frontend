@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import '../widget_tree.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key,required this.title});
-  final String title;
+  const LoginPage({super.key});
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
@@ -41,7 +40,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   children: [
                     HeroWidget(
-                      title: widget.title, //cause we are in a stateful widget.
+                      title: "Login",
                     ),
                     SizedBox(height: 20.0),
                     TextField(
@@ -68,7 +67,7 @@ class _LoginPageState extends State<LoginPage> {
 
                       },
                       style: FilledButton.styleFrom(minimumSize: Size(double.infinity, 40.0)),
-                      child: Text(widget.title),
+                      child: Text("Login"),
                     ),
                     SizedBox(height: 20.0,),
                   ],
