@@ -1,6 +1,7 @@
 import 'package:rent_rest/views/widgets/hero_widget.dart';
 import 'package:flutter/material.dart';
-
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import '../widget_tree.dart';
 
 class LoginPage extends StatefulWidget {
@@ -16,6 +17,7 @@ class _LoginPageState extends State<LoginPage> {
   String confirmedPassword="456";
   @override
   void initState() { //triggers when opening the page
+    getData();
     super.initState();
   }
   @override
@@ -23,6 +25,18 @@ class _LoginPageState extends State<LoginPage> {
     controllerEmail.dispose();
     controllerPassword.dispose();
     super.dispose();
+  }
+  void getData() async{
+    /*var url=Uri.https('');
+    var response=await http.get(url);
+    if(response.statusCode==200){
+      var jsonResponse=
+          jsonDecode(response.body) as Map<String,dynamic>;
+      var itemCount=jsonResponse;
+      print(itemCount);
+    }else{
+      print('Request failed: ${response.statusCode},');
+    }*/
   }
   @override
   Widget build(BuildContext context) {
@@ -79,16 +93,47 @@ class _LoginPageState extends State<LoginPage> {
       )
     );
   }
-  void onLoginPressed(){
-    if(controllerEmail.text==confirmedEmail && controllerPassword.text==confirmedPassword){
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) {
-          return WidgetTree();
+  void onLoginPressed() async {
+    String email = controllerEmail.text.trim();
+    String password = controllerPassword.text.trim();
+
+    var url = Uri.parse("https://beaulah-fabulous-delectably.ngrok-free.dev/api/login");
+
+    try {
+      var response = await http.post(
+        url,
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
         },
-        ),
-        (route) => false,
+        body: jsonEncode({
+          "login": email,
+          "password": password,
+        }),
       );
+
+      if (response.statusCode == 200) {
+        var data = jsonDecode(response.body);
+        print("Login successful: $data");
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => WidgetTree()),
+              (_) => false,
+        );
+      } else {
+        print("Login failed: ${response.body}");
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              duration: Duration(seconds: 5),
+              content: Text('Invalid Email or Password!'),
+              behavior: SnackBarBehavior.floating,
+            )
+        );
+      }
+
+    } catch (e) {
+      print("Error: $e");
     }
   }
+
 }

@@ -1,8 +1,8 @@
 import 'package:rent_rest/views/widgets/hero_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:rent_rest/views/pages/login_page.dart';
-
-import '../widget_tree.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -46,6 +46,17 @@ class _RegisterPageState extends State<RegisterPage> {
                         ),
                         SizedBox(height: 20.0),
                         TextField(
+                          buildCounter: (context, {required currentLength, required isFocused, required maxLength}) {
+                            maxLength=56;
+
+                            return Text(
+                                '$currentLength/$maxLength characters',
+                                style: TextStyle(
+                                  color: currentLength > (maxLength ?? 0) ? Colors.red : Colors.grey,
+                                )
+                            );
+
+                          },
                           controller: controllerEmail,
                           decoration: InputDecoration(
                               hintText: 'Email',
@@ -56,6 +67,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         ),
                         SizedBox(height: 20.0),
                         TextField(
+
                           controller: controllerPassword,
                           decoration: InputDecoration(
                               hintText: 'Password',
@@ -75,7 +87,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         SizedBox(height: 20.0,),
                         FilledButton(
                           onPressed: () {
-                            onLoginPressed();
+                            onRegisterPressed();
                           },
                           style: FilledButton.styleFrom(minimumSize: Size(double.infinity, 40.0)),
                           child: Text("Register"),
@@ -90,14 +102,55 @@ class _RegisterPageState extends State<RegisterPage> {
         )
     );
   }
-  void onLoginPressed(){
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) {
-          return LoginPage();
+  void onRegisterPressed() async {
+    String email = controllerEmail.text.trim();
+    String password = controllerPassword.text.trim();
+    String phone = controllerNumber.text.trim();
+
+    var url = Uri.parse("https://beaulah-fabulous-delectably.ngrok-free.dev/api/register");
+
+    try {
+      var response = await http.post(
+        url,
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
         },
-        ),
-            (route) => false,
+        body: jsonEncode({
+          "email": email,
+          "password": password,
+          "phone": phone,
+        }),
       );
+      //ADD CONFIRMATION PASSWORD AFTER THE REGISTER ASK FOR FIRST NAME,PHOTO
+      //ARRAY APARTMENT-> EACH ONE HAS ARRAY OF BOOKS
+      //EACH BOOK-> EXPIRED/WORKING
+      //
+      if (response.statusCode == 201) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              duration: Duration(seconds: 5),
+              content: Text("Registration Succeeded"),
+              behavior: SnackBarBehavior.floating,
+            )
+        );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => LoginPage()),
+        );
+      } else {
+        print("Registration failed: ${response.body}");
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              duration: Duration(seconds: 5),
+                content: Text("Registration failed"),
+              behavior: SnackBarBehavior.floating,
+            )
+        );
+      }
+    } catch (e) {
+      print("Error: $e");
+    }
   }
+
 }
