@@ -13,11 +13,10 @@ class HeroWidget extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20.0) ,
             child: Image.asset(
-                'assets/images/login_background.jpg',
+                'assets/images/modern-apartment.jpg',
                 color: Colors.teal,
                 colorBlendMode: BlendMode.darken ,
             ),
-
           ),
         ),
         FittedBox(

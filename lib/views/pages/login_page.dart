@@ -1,7 +1,7 @@
-import 'package:rent_rest/views/widgets/hero_widget.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:rent_rest/views/widgets/logo_widget.dart';
 import '../widget_tree.dart';
 
 class LoginPage extends StatefulWidget {
@@ -53,26 +53,29 @@ class _LoginPageState extends State<LoginPage> {
                 widthFactor: constraints.maxWidth > 500 ? 0.5 : 1.0,//screenWidth>500
                 child: Column(
                   children: [
-                    HeroWidget(
-                      title: "Login",
-                    ),
+                    LogoWidget(title: "Login",),
                     SizedBox(height: 20.0),
                     TextField(
                       controller: controllerEmail,
                       decoration: InputDecoration(
-                          hintText: 'Email',
-                          border: OutlineInputBorder()
+                        labelText: 'Email or Phone',
+                        border: UnderlineInputBorder(),
+                        prefixIcon: Icon(Icons.contact_mail_rounded),
                       ),
-                      onEditingComplete:() => setState(() {}),
+                      onEditingComplete: () => setState(() {}),
                     ),
-                    SizedBox(height: 20.0),
+
+                    const SizedBox(height: 40),
+
                     TextField(
                       controller: controllerPassword,
+                      obscureText: true,
                       decoration: InputDecoration(
-                          hintText: 'Password',
-                          border: OutlineInputBorder()
+                        labelText: 'Password',
+                        border: UnderlineInputBorder(),
+                        prefixIcon: Icon(Icons.lock),
                       ),
-                      onEditingComplete:() => setState(() {}),
+                      onEditingComplete: () => setState(() {}),
                     ),
                     SizedBox(height: 20.0,),
                     FilledButton(
@@ -94,10 +97,10 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
   void onLoginPressed() async {
-    String email = controllerEmail.text.trim();
+    String login = controllerEmail.text.trim();
     String password = controllerPassword.text.trim();
 
-    var url = Uri.parse("https://beaulah-fabulous-delectably.ngrok-free.dev/api/login");
+    var url = Uri.parse("https://apartment-reservations-application.onrender.com/api/login");
 
     try {
       var response = await http.post(
@@ -107,12 +110,16 @@ class _LoginPageState extends State<LoginPage> {
           "Accept": "application/json",
         },
         body: jsonEncode({
-          "login": email,
+          "login": login,
           "password": password,
         }),
       );
-
-      if (response.statusCode == 200) {
+      /*Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => WidgetTree()),
+            (_) => false,
+      );*/
+      if (response.statusCode == 200 ) {
         var data = jsonDecode(response.body);
         print("Login successful: $data");
         Navigator.pushAndRemoveUntil(
@@ -135,5 +142,4 @@ class _LoginPageState extends State<LoginPage> {
       print("Error: $e");
     }
   }
-
 }

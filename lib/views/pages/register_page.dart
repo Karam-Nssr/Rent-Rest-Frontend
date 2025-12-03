@@ -1,6 +1,7 @@
-import 'package:rent_rest/views/widgets/hero_widget.dart';
-import 'package:flutter/material.dart';
 import 'package:rent_rest/views/pages/login_page.dart';
+import 'package:rent_rest/views/widgets/logo_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:rent_rest/views/pages/user_info_page.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -13,7 +14,8 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> {
   TextEditingController controllerEmail= TextEditingController();
   TextEditingController controllerPassword= TextEditingController();
-  TextEditingController controllerNumber= TextEditingController();
+  TextEditingController controllerPasswordConfirmation= TextEditingController();
+
   @override
   void initState() { //triggers when opening the page
     super.initState();
@@ -22,7 +24,7 @@ class _RegisterPageState extends State<RegisterPage> {
   void dispose() { //triggers after closing the page
     controllerEmail.dispose();
     controllerPassword.dispose();
-    controllerNumber.dispose();
+    controllerPasswordConfirmation.dispose();
     super.dispose();
   }
   @override
@@ -30,127 +32,169 @@ class _RegisterPageState extends State<RegisterPage> {
     // we can use double screenWidth= MediaQuery.of(context).size.width;
     //to get the screen's width
     return Scaffold(
-        appBar: AppBar(),
-        body: Center(
-          child: SingleChildScrollView(
-            child: Padding(
-                padding: const EdgeInsets.all(10.0),
-                child: LayoutBuilder(builder: (context, constraints) {
-                  return FractionallySizedBox(
-                    widthFactor: constraints.maxWidth > 500 ? 0.5 : 1.0,//screenWidth>500
-                    child: Column(
-                      children: [
-                        HeroWidget(
-                          title: "Register",
-                          //title: widget.title, //cause we are in a stateful widget.
-                        ),
-                        SizedBox(height: 20.0),
-                        TextField(
-                          buildCounter: (context, {required currentLength, required isFocused, required maxLength}) {
-                            maxLength=56;
+      appBar: AppBar(
+        title: Text("Create Account"),
+        centerTitle: true,
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return FractionallySizedBox(
+                  widthFactor: constraints.maxWidth > 500 ? 0.6 : 1.0,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const LogoWidget(title: "Register",),
 
-                            return Text(
-                                '$currentLength/$maxLength characters',
-                                style: TextStyle(
-                                  color: currentLength > (maxLength ?? 0) ? Colors.red : Colors.grey,
-                                )
-                            );
+                      const SizedBox(height: 40),
 
-                          },
-                          controller: controllerEmail,
-                          decoration: InputDecoration(
-                              hintText: 'Email',
-                              //helperText: "email@gmail.com",
-                              border: OutlineInputBorder()
-                          ),
-                          onEditingComplete:() => setState(() {}),
+                      TextField(
+                        controller: controllerEmail,
+                        decoration: InputDecoration(
+                          labelText: 'Email',
+                          border: UnderlineInputBorder(),
+                          prefixIcon: Icon(Icons.email),
                         ),
-                        SizedBox(height: 20.0),
-                        TextField(
+                        onEditingComplete: () => setState(() {}),
+                      ),
 
-                          controller: controllerPassword,
-                          decoration: InputDecoration(
-                              hintText: 'Password',
-                              border: OutlineInputBorder()
-                          ),
-                          onEditingComplete:() => setState(() {}),
+                      const SizedBox(height: 40),
+
+                      TextField(
+                        /*buildCounter: (context, {required currentLength, required isFocused, required maxLength}) {
+                          maxLength=10;
+                          return Text(
+                            '$currentLength/$maxLength characters',
+                            style: TextStyle(
+                              color: currentLength > maxLength  ? Colors.red : Colors.grey,
+                            ),
+                          );
+                        },*/
+                        controller: controllerPassword,
+                        obscureText: true,
+                        decoration: InputDecoration(
+                          labelText: 'Password',
+                          border: UnderlineInputBorder(),
+                          prefixIcon: Icon(Icons.lock),
                         ),
-                        SizedBox(height: 20.0,),
-                        TextField(
-                          controller: controllerNumber,
-                          decoration: InputDecoration(
-                              hintText: 'Number',
-                              border: OutlineInputBorder()
-                          ),
-                          onEditingComplete:() => setState(() {}),
+                        onEditingComplete: () => setState(() {}),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      TextField(
+                        controller: controllerPasswordConfirmation,
+                        obscureText: true,
+                        decoration: InputDecoration(
+                          labelText: 'Confirm Password',
+                          border: UnderlineInputBorder(),
+                          prefixIcon: Icon(Icons.lock_open),
                         ),
-                        SizedBox(height: 20.0,),
-                        FilledButton(
-                          onPressed: () {
-                            onRegisterPressed();
-                          },
-                          style: FilledButton.styleFrom(minimumSize: Size(double.infinity, 40.0)),
-                          child: Text("Register"),
+                        onEditingComplete: () => setState(() {}),
+                      ),
+
+                      const SizedBox(height: 30),
+
+                      FilledButton(
+                        onPressed: () {
+                          onRegisterPressed();
+                        },
+                        style: FilledButton.styleFrom(
+                          minimumSize: Size(double.infinity, 48),
                         ),
-                        SizedBox(height: 20.0,),
-                      ],
-                    ),
-                  );
-                },)
+                        child: Text(
+                          "Next",
+                          style: TextStyle(fontSize: 18),
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (_) => LoginPage()),
+                          );
+                        },
+                        child: Text(
+                          "Already have an account? Log in",
+                          style: TextStyle(fontSize: 16),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
-        )
+        ),
+      ),
     );
+
   }
   void onRegisterPressed() async {
     String email = controllerEmail.text.trim();
     String password = controllerPassword.text.trim();
-    String phone = controllerNumber.text.trim();
+    String passwordConfirmation=controllerPasswordConfirmation.text.trim();
 
-    var url = Uri.parse("https://beaulah-fabulous-delectably.ngrok-free.dev/api/register");
-
-    try {
-      var response = await http.post(
-        url,
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-        },
-        body: jsonEncode({
-          "email": email,
-          "password": password,
-          "phone": phone,
-        }),
-      );
-      //ADD CONFIRMATION PASSWORD AFTER THE REGISTER ASK FOR FIRST NAME,PHOTO
-      //ARRAY APARTMENT-> EACH ONE HAS ARRAY OF BOOKS
-      //EACH BOOK-> EXPIRED/WORKING
-      //
-      if (response.statusCode == 201) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              duration: Duration(seconds: 5),
-              content: Text("Registration Succeeded"),
-              behavior: SnackBarBehavior.floating,
-            )
+    var url = Uri.parse("https://apartment-reservations-application.onrender.com/api/checkIfEmailExist");
+    if(password==passwordConfirmation){
+      try {
+        var response = await http.post(
+          url,
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+          },
+          body: jsonEncode({
+            "email": email,
+            "password": password,
+            "password_confirmation":passwordConfirmation
+          }),
         );
-        Navigator.pushReplacement(
+
+        /*Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => LoginPage()),
-        );
-      } else {
-        print("Registration failed: ${response.body}");
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              duration: Duration(seconds: 5),
+          MaterialPageRoute(builder: (_) => UserInfoPage()),
+        );*/
+        if (response.statusCode == 201) {
+          ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                duration: Duration(seconds: 5),
+                content: Text("Registration Succeeded"),
+                behavior: SnackBarBehavior.floating,
+              )
+          );
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(builder: (_) => UserInfoPage(email: email,password: password,)),
+                (_) => false,
+          );
+        } else {
+          print("Registration failed: ${response.body}");
+          ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                duration: Duration(seconds: 5),
                 content: Text("Registration failed"),
-              behavior: SnackBarBehavior.floating,
-            )
-        );
+                behavior: SnackBarBehavior.floating,
+              )
+          );
+        }
+      } catch (e) {
+        print("Error: $e");
       }
-    } catch (e) {
-      print("Error: $e");
+    }else{
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            duration: Duration(seconds: 5),
+            content: Text("Password Incorrect"),
+            behavior: SnackBarBehavior.floating,
+          )
+      );
     }
-  }
-
+    }
 }
