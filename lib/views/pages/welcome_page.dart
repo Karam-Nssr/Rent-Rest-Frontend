@@ -1,4 +1,5 @@
 import 'package:rent_rest/views/pages/login_page.dart';
+import 'package:rent_rest/views/pages/register_page.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
@@ -32,7 +33,7 @@ class WelcomePage extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (context) {
-                          return LoginPage(title: 'Register');
+                          return RegisterPage();
                         },
                         ),
                       );
@@ -46,7 +47,7 @@ class WelcomePage extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(builder: (context) {
-                        return LoginPage(title: 'Login',);
+                        return LoginPage();
                       },
                       ),
                     );
