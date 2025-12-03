@@ -1,7 +1,9 @@
 import 'package:rent_rest/data/constants.dart';
 import 'package:rent_rest/data/notifiers.dart';
+import 'package:rent_rest/views/pages/home_page.dart';
 import 'package:rent_rest/views/pages/welcome_page.dart';
 import 'package:flutter/material.dart';
+import 'package:rent_rest/views/widget_tree.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   runApp(const MyApp());
@@ -14,6 +16,9 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
+
+
+
 class _MyAppState extends State<MyApp> {
   @override
   void initState() {
@@ -25,6 +30,7 @@ class _MyAppState extends State<MyApp> {
     final bool? repeat=prefs.getBool(KConstants.themeModeKey);
     isDarkMode.value=repeat ?? false;
   }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
@@ -37,7 +43,7 @@ class _MyAppState extends State<MyApp> {
               brightness: isDark ? Brightness.dark : Brightness.light,
             ),
             ),
-            home: WelcomePage(),
+            home: WelcomePage (),
           );
         }
     );
