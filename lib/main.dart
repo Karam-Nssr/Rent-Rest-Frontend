@@ -5,7 +5,11 @@ import 'package:rent_rest/views/pages/welcome_page.dart';
 import 'package:flutter/material.dart';
 import 'package:rent_rest/views/widget_tree.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'data/dio_helper.dart';
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  DioHelper.init();
   runApp(const MyApp());
 }
 
