@@ -15,8 +15,13 @@ class DetailsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-           // Image.asset(apartment.image),
-            const SizedBox(height: 20),
+            Image.network(
+              "https://apartment-reservations-application.onrender.com/storage/"+apartment.image,
+              //"https://apartment-reservations-application.onrender.com/storage/apartments/fr1HSurf12EEwsbzWlCYsKynATS6kn8xXDcPAdak.jpg",
+              width: double.infinity,
+              height: 320,
+              fit: BoxFit.fill,
+            ),            const SizedBox(height: 20),
             Text(apartment.description, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
             Text("Location: ${apartment.city}", style: TextStyle(fontSize: 16)),

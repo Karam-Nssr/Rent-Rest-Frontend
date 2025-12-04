@@ -6,12 +6,12 @@ import '../../data/apartment.dart';
 import 'package:rent_rest/views/pages/details_page.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
-
+   const HomePage({super.key});
   Future<List<Apartment>> fetchApartments() async {
     final response = await http.get(Uri.parse("https://apartment-reservations-application.onrender.com/api/apartment"));
     if (response.statusCode == 200) {
       final List<dynamic> data = json.decode(response.body);
+      print(data);
       return data.map((json) => Apartment.fromJson(json)).toList();
     } else {
       throw Exception("Failed to load apartments");
@@ -28,14 +28,15 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: 10),
             const HeroWidget(title: 'Apartments'),
             const SizedBox(height: 10),
-
             FutureBuilder<List<Apartment>>(
-              future: fetchApartments(),
+              future:
+              fetchApartments(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 } else if (snapshot.hasError) {
-                  return Center(child: Text("Error: ${snapshot.error}"));
+                  return Center(
+                      child: Text("Error: ${snapshot.error}"));
                 } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                   return const Center(child: Text("No apartments found"));
                 }
@@ -63,12 +64,13 @@ class HomePage extends StatelessWidget {
                           children: [
                             ClipRRect(
                               borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                              /*child: Image.network(
-                                apt.image,
+                              child: Image.network(
+                                "https://apartment-reservations-application.onrender.com/storage/"+apt.image,
+                                //"https://apartment-reservations-application.onrender.com/storage/apartments/O0e8M6i0WQzhZdYfu5MRRhpYqynroyPgEAf459s6.jpg",
                                 width: double.infinity,
                                 height: 150,
                                 fit: BoxFit.cover,
-                              ),*/
+                              ),
                             ),
                             Padding(
                               padding: const EdgeInsets.all(12.0),

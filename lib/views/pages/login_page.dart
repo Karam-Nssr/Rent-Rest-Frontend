@@ -13,8 +13,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   TextEditingController controllerEmail= TextEditingController();
   TextEditingController controllerPassword= TextEditingController();
-  String confirmedEmail="123";
-  String confirmedPassword="456";
+
   @override
   void initState() { //triggers when opening the page
     getData();

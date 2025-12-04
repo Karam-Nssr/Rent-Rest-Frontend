@@ -161,7 +161,8 @@ class _RegisterPageState extends State<RegisterPage> {
           context,
           MaterialPageRoute(builder: (_) => UserInfoPage()),
         );*/
-        if (response.statusCode == 201) {
+        print(response.statusCode);
+        if (response.statusCode == 200) {
           ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 duration: Duration(seconds: 5),
@@ -169,17 +170,16 @@ class _RegisterPageState extends State<RegisterPage> {
                 behavior: SnackBarBehavior.floating,
               )
           );
-          Navigator.pushAndRemoveUntil(
+          Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => UserInfoPage(email: email,password: password,)),
-                (_) => false,
           );
         } else {
           print("Registration failed: ${response.body}");
           ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 duration: Duration(seconds: 5),
-                content: Text("Registration failed"),
+                content: Text("Account is Already Registered"),
                 behavior: SnackBarBehavior.floating,
               )
           );

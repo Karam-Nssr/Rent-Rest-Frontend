@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:rent_rest/views/widgets/logo_widget.dart';
 import 'package:rent_rest/views/pages/home_page.dart';
+import '../widget_tree.dart';
 
 class PersonalInfoPage extends StatefulWidget {
   final String email;
@@ -186,7 +187,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
       return;
     }
 
-    var url = Uri.parse("https://your-backend-domain/api/register");
+    var url = Uri.parse("https://apartment-reservations-application.onrender.com/api/register");
 
     var request = http.MultipartRequest("POST", url)
       ..fields['email'] = widget.email
@@ -195,10 +196,9 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
       ..fields['first_name'] = widget.firstName
       ..fields['last_name'] = widget.lastName
       ..fields['phone'] = widget.phone
-      ..fields['BirthDate'] = birthday!.toIso8601String();
+      ..fields['BirthDate'] = "2005-09-22";
       //..files.add(await http.MultipartFile.fromPath("user_photo", userPhoto!.path))
      // ..files.add(await http.MultipartFile.fromPath("id_photo", idPhoto!.path));
-
     try {
       var response = await request.send();
 
@@ -206,9 +206,10 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Registration Succeeded")),
         );
-        Navigator.pushReplacement(
+        Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (_) => const HomePage()),
+          MaterialPageRoute(builder: (_) => WidgetTree()),
+              (_) => false,
         );
       } else {
         final respStr = await response.stream.bytesToString();
