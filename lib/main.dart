@@ -47,7 +47,7 @@ class _MyAppState extends State<MyApp> {
               brightness: isDark ? Brightness.dark : Brightness.light,
             ),
             ),
-            home: WelcomePage (),
+            home: WidgetTree (),
           );
         }
     );

@@ -8,7 +8,6 @@ class DioHelper {
     dio = Dio(
       BaseOptions(
         baseUrl: 'https://apartment-reservations-application.onrender.com/api/',
-
         receiveDataWhenStatusError: true,
       ),
     );
