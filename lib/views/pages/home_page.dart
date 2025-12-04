@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:rent_rest/views/widgets/hero_widget.dart';
 import '../../data/apartment.dart';
 import 'package:rent_rest/views/pages/details_page.dart';
+import 'package:rent_rest/views/pages/apartment_details_page.dart';
 
 class HomePage extends StatelessWidget {
    const HomePage({super.key});
@@ -55,7 +56,8 @@ class HomePage extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => DetailsPage(apartment: apt),
+                              //builder: (_) => DetailsPage(apartment: apt),
+                              builder: (_) => ApartmentDetailPage(apt: apt),
                             ),
                           );
                         },
