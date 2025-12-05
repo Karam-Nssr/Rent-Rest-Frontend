@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../data/constants.dart';
-<<<<<<< HEAD
 
-=======
->>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
 class ContainerWidget extends StatelessWidget {
   const ContainerWidget({
     super.key,
     required this.title,
     required this.description,
   });
+
   final String title;
   final String description;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -31,7 +30,7 @@ class ContainerWidget extends StatelessWidget {
               Text(
                 description,
                 style: KTextStyle.descriptionText,
-              )
+              ),
             ],
           ),
         ),
