@@ -11,7 +11,7 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ProfileCubit(),
+      create: (_) => ProfileCubit()..getProfile(),
       child: const _ProfileView(),
     );
   }
@@ -67,16 +67,18 @@ class _ProfileView extends StatelessWidget {
 
       body: BlocBuilder<ProfileCubit, ProfileState>(
         builder: (context, state) {
-          Uint8List? profileImage;
+          final cubit = context.read<ProfileCubit>();
+          final profile = cubit.profileModel;
 
+          Uint8List? profileImage;
           if (state is ProfileImageUpdated) profileImage = state.image;
 
           return SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 50),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
-              children:
-              [
+              children: [
+
                 Stack(
                   children: [
                     CircleAvatar(
@@ -84,11 +86,9 @@ class _ProfileView extends StatelessWidget {
                       backgroundImage: profileImage != null
                           ? MemoryImage(profileImage!)
                           : const NetworkImage(
-                                  'https://i.pinimg.com/474x/15/0f/a8/150fa8800b0a0d5633abc1d1c4db3d87.jpg',
-                                )
-                                as ImageProvider,
+                        'https://i.pinimg.com/474x/15/0f/a8/150fa8800b0a0d5633abc1d1c4db3d87.jpg',
+                      ) as ImageProvider,
                     ),
-
                     Positioned(
                       bottom: 0,
                       right: 0,
@@ -97,11 +97,8 @@ class _ProfileView extends StatelessWidget {
                         backgroundColor: Colors.teal,
                         child: IconButton(
                           padding: EdgeInsets.zero,
-                          icon: const Icon(
-                            Icons.camera_alt,
-                            color: Colors.white,
-                            size: 20,
-                          ),
+                          icon: const Icon(Icons.camera_alt,
+                              color: Colors.white, size: 20),
                           onPressed: () => _showImageOptions(context),
                         ),
                       ),
@@ -110,131 +107,45 @@ class _ProfileView extends StatelessWidget {
                 ),
 
                 const SizedBox(height: 20),
-                const Text(
-                  "User Name",
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+
+                Text(
+                  profile?.name ?? "Loading...",
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-
-                const SizedBox(height: 35),
-
-                // Row(
-                //   children: [
-                //     Expanded(
-                //       child: Column(
-                //         children: [
-                //           const Text(
-                //             'Front Side of ID',
-                //             style: TextStyle(
-                //               fontSize: 15,
-                //               fontWeight: FontWeight.bold,
-                //             ),
-                //           ),
-                //           const SizedBox(height: 5),
-                //           GestureDetector(
-                //             onTap: () {
-                //               Navigator.push(
-                //                 context,
-                //                 MaterialPageRoute(
-                //                   builder: (_) => const FullImagePage(
-                //                     imagePath:
-                //                         'https://i.imgur.com/5QFQ5Yk.png',
-                //                   ),
-                //                 ),
-                //               );
-                //             },
-                //             child: Container(
-                //               width: 280,
-                //               height: 130,
-                //               decoration: BoxDecoration(
-                //                 color: Colors.grey[300],
-                //                 borderRadius: BorderRadius.circular(4),
-                //               ),
-                //               child: Center(
-                //                 child: Image.network(
-                //                   'https://i.imgur.com/5QFQ5Yk.png',
-                //                   width: 280,
-                //                   height: 130,
-                //                 ),
-                //               ),
-                //             ),
-                //           ),
-                //         ],
-                //       ),
-                //     ),
-                //
-                //     const SizedBox(width: 15),
-                //
-                //     // Expanded(
-                //     //   child: Column(
-                //     //     children: [
-                //     //       const Text(
-                //     //         'Back Side of ID',
-                //     //         style: TextStyle(
-                //     //           fontSize: 15,
-                //     //           fontWeight: FontWeight.bold,
-                //     //         ),
-                //     //       ),
-                //     //       const SizedBox(height: 5),
-                //     //       GestureDetector(
-                //     //         onTap: () {
-                //     //           Navigator.push(
-                //     //             context,
-                //     //             MaterialPageRoute(
-                //     //               builder: (_) => const FullImagePage(
-                //     //                 imagePath:
-                //     //                     'https://i.imgur.com/7cW6G3V.png',
-                //     //               ),
-                //     //             ),
-                //     //           );
-                //     //         },
-                //     //         child: Container(
-                //     //           width: 280,
-                //     //           height: 130,
-                //     //           decoration: BoxDecoration(
-                //     //             color: Colors.grey[300],
-                //     //             borderRadius: BorderRadius.circular(4),
-                //     //           ),
-                //     //           child: Center(
-                //     //             child: Image.network(
-                //     //               'https://i.imgur.com/7cW6G3V.png',
-                //     //               width: 280,
-                //     //               height: 130,
-                //     //             ),
-                //     //           ),
-                //     //         ),
-                //     //       ),
-                //     //     ],
-                //     //   ),
-                //     // ),
-                //   ],
-                // ),
 
                 const SizedBox(height: 50),
 
-                const Align(
+                Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    "Date of birth:  15/7/2004",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    "Date of birth:  ${profile?.birthDate ?? '--'}",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
 
                 const SizedBox(height: 100),
 
-                const Align(
+                Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    "Phone number:  0934577",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    "Phone number:  ${profile?.phone ?? '--'}",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
+
                 const SizedBox(height: 160),
 
                 ElevatedButton(
-                  onPressed: () {
-
-                    //Navigator.pop(context);
-                  },
+                  onPressed: () {},
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                     padding: const EdgeInsets.symmetric(
@@ -257,6 +168,7 @@ class _ProfileView extends StatelessWidget {
           );
         },
       ),
+
     );
   }
 }
