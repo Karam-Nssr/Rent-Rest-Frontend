@@ -1,5 +1,6 @@
 import 'package:rent_rest/data/constants.dart';
 import 'package:rent_rest/data/notifiers.dart';
+<<<<<<< HEAD
 import 'package:rent_rest/views/pages/home_page.dart';
 import 'package:rent_rest/views/pages/welcome_page.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,12 @@ import 'data/dio_helper.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   DioHelper.init();
+=======
+import 'package:rent_rest/views/pages/welcome_page.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+void main() {
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
   runApp(const MyApp());
 }
 
@@ -20,9 +27,12 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
+<<<<<<< HEAD
 
 
 
+=======
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
 class _MyAppState extends State<MyApp> {
   @override
   void initState() {
@@ -34,7 +44,10 @@ class _MyAppState extends State<MyApp> {
     final bool? repeat=prefs.getBool(KConstants.themeModeKey);
     isDarkMode.value=repeat ?? false;
   }
+<<<<<<< HEAD
 
+=======
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
@@ -47,7 +60,11 @@ class _MyAppState extends State<MyApp> {
               brightness: isDark ? Brightness.dark : Brightness.light,
             ),
             ),
+<<<<<<< HEAD
             home: WidgetTree (),
+=======
+            home: WelcomePage(),
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
           );
         }
     );

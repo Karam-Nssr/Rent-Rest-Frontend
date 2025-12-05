@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../data/constants.dart';
+<<<<<<< HEAD
 
+=======
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
 class ContainerWidget extends StatelessWidget {
   const ContainerWidget({
     super.key,

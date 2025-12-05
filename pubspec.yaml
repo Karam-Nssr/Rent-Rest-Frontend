@@ -31,17 +31,25 @@ dependencies:
   lottie: ^3.3.2
   flutter:
     sdk: flutter
+<<<<<<< HEAD
 
   shared_preferences: ^2.5.3
 
+=======
+  image_picker: ^1.2.1
+  shared_preferences: ^2.5.3
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   http: ^1.6.0
+<<<<<<< HEAD
   image_picker: ^1.2.1
   flutter_bloc: ^9.1.1
   dio: ^5.9.0
 
+=======
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
 dev_dependencies:
   flutter_test:
     sdk: flutter

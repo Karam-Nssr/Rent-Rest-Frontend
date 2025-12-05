@@ -1,4 +1,8 @@
 import 'package:rent_rest/views/pages/login_page.dart';
+<<<<<<< HEAD
+=======
+import 'package:rent_rest/views/pages/register_page.dart';
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
@@ -32,7 +36,11 @@ class WelcomePage extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (context) {
+<<<<<<< HEAD
                           return LoginPage(title: 'Register');
+=======
+                          return RegisterPage();
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
                         },
                         ),
                       );
@@ -46,7 +54,11 @@ class WelcomePage extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(builder: (context) {
+<<<<<<< HEAD
                         return LoginPage(title: 'Login',);
+=======
+                        return LoginPage();
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
                       },
                       ),
                     );

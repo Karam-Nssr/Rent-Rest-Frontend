@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
+<<<<<<< HEAD
         android:label="rentandrest"
+=======
+        android:label="rent_rest"
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

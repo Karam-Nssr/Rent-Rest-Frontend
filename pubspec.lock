@@ -17,6 +17,7 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.13.0"
+<<<<<<< HEAD
   bloc:
     dependency: transitive
     description:
@@ -25,6 +26,8 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "9.1.0"
+=======
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
   boolean_selector:
     dependency: transitive
     description:
@@ -81,6 +84,7 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.8"
+<<<<<<< HEAD
   dio:
     dependency: "direct main"
     description:
@@ -97,6 +101,8 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.1"
+=======
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
   fake_async:
     dependency: transitive
     description:
@@ -158,6 +164,7 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+<<<<<<< HEAD
   flutter_bloc:
     dependency: "direct main"
     description:
@@ -166,6 +173,8 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "9.1.1"
+=======
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
   flutter_lints:
     dependency: "direct dev"
     description:
@@ -332,10 +341,17 @@ packages:
     dependency: transitive
     description:
       name: meta
+<<<<<<< HEAD
       sha256: "23f08335362185a5ea2ad3a4e597f1375e78bce8a040df5c600c8d3552ef2394"
       url: "https://pub.dev"
     source: hosted
     version: "1.17.0"
+=======
+      sha256: e3641ec5d63ebf0d9b41bd43201a66e3fc79a65db5f61fc181f04cd27aab950c
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.16.0"
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
   mime:
     dependency: transitive
     description:
@@ -344,6 +360,7 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.0"
+<<<<<<< HEAD
   nested:
     dependency: transitive
     description:
@@ -352,6 +369,8 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"
+=======
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
   path:
     dependency: transitive
     description:
@@ -408,6 +427,7 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.0.3"
+<<<<<<< HEAD
   provider:
     dependency: transitive
     description:
@@ -416,6 +436,8 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.5+1"
+=======
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
   shared_preferences:
     dependency: "direct main"
     description:
@@ -428,10 +450,17 @@ packages:
     dependency: transitive
     description:
       name: shared_preferences_android
+<<<<<<< HEAD
       sha256: "46a46fd64659eff15f4638bbe19de43f9483f0e0bf024a9fb6b3582064bacc7b"
       url: "https://pub.dev"
     source: hosted
     version: "2.4.17"
+=======
+      sha256: "83af5c682796c0f7719c2bbf74792d113e40ae97981b8f266fa84574573556bc"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.4.18"
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
   shared_preferences_foundation:
     dependency: transitive
     description:
@@ -521,10 +550,17 @@ packages:
     dependency: transitive
     description:
       name: test_api
+<<<<<<< HEAD
       sha256: ab2726c1a94d3176a45960b6234466ec367179b87dd74f1611adb1f3b5fb9d55
       url: "https://pub.dev"
     source: hosted
     version: "0.7.7"
+=======
+      sha256: "522f00f556e73044315fa4585ec3270f1808a4b186c936e612cab0b565ff1e00"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.7.6"
+>>>>>>> fdac90ac6798c8ea687fea0e4fc2da7236a8de6c
   typed_data:
     dependency: transitive
     description:
