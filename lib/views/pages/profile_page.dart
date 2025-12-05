@@ -116,6 +116,14 @@ class _ProfileView extends StatelessWidget {
                   ),
                 ),
 
+                Text(
+                  profile?.email ?? "Loading...",
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
                 const SizedBox(height: 50),
 
                 Align(
