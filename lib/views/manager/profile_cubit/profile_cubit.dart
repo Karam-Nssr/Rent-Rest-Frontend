@@ -28,7 +28,7 @@ class ProfileCubit extends Cubit<ProfileState> {
 
     DioHelper.getData(
       url: 'user',
-      token: 'Bearer1|8PSqNqYPBbdH1wPqYqFbPwq8NaUB51dSFdgMkkaY09586da8',
+      token: 'Bearer7|v7iIfdDMRk9AvwN9iTDZpJb6EnSVTMAq68DNjg1s4383e855',
     ).then((value) {
       profileModel = ProfileModel.fromJson(value.data);
       emit(GetProfileSuccessState());

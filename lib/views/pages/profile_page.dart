@@ -109,7 +109,7 @@ class _ProfileView extends StatelessWidget {
                 const SizedBox(height: 20),
 
                 Text(
-                  profile?.name ?? "Loading...",
+                  profile?.firstName ?? "Loading...",
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,

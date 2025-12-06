@@ -7,7 +7,7 @@ class DioHelper {
   static void init() {
     dio = Dio(
       BaseOptions(
-        baseUrl: 'https://apartment-reservations-application.onrender.com/api/',
+        baseUrl: 'http://renrest-001-site1.qtempurl.com/api/',
         receiveDataWhenStatusError: true,
       ),
     );
