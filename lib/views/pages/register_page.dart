@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:rent_rest/views/pages/user_info_page.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-
+import '../../data/base_url.dart';
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
   @override
@@ -134,14 +134,13 @@ class _RegisterPageState extends State<RegisterPage> {
         ),
       ),
     );
-
   }
   void onRegisterPressed() async {
     String email = controllerEmail.text.trim();
     String password = controllerPassword.text.trim();
     String passwordConfirmation=controllerPasswordConfirmation.text.trim();
 
-    var url = Uri.parse("https://apartment-reservations-application.onrender.com/api/checkIfEmailExist");
+    final url = Uri.parse("${BaseUrl.base_url}api/checkIfEmailExist");
     if(password==passwordConfirmation){
       try {
         var response = await http.post(

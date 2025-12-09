@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import '../../data/apartment.dart';
-
+import '../../data/base_url.dart';
 class ApartmentDetailPage extends StatefulWidget {
   final Apartment apt;
 
@@ -17,7 +17,6 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
 
   bool isFavorite = false;
   int currentPage = 0;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -31,7 +30,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
           Stack(
           children: [
             Image.network(
-              "https://apartment-reservations-application.onrender.com/storage/"+widget.apt.image,
+              "${BaseUrl.base_url}storage/${widget.apt.image}",
               //"https://apartment-reservations-application.onrender.com/storage/apartments/fr1HSurf12EEwsbzWlCYsKynATS6kn8xXDcPAdak.jpg",
               width: double.infinity,
               height: 320,
@@ -175,7 +174,6 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
 
     const SizedBox(height: 20),
 
-    //Title
     Text(
     widget.apt.description,
     style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
@@ -183,16 +181,15 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
 
     const SizedBox(height: 10),
 
-    // 💰 Rent
-    Text(
-    "\$${widget.apt.price} / month",
-    style: const TextStyle(fontSize: 20, color: Colors.green),
-    ),
+
+      Text(
+        "\$${(double.parse(widget.apt.price) * 30).toStringAsFixed(2)} / month",
+        style: const TextStyle(fontSize: 20, color: Colors.green),
+      ),
 
     const SizedBox(height: 10),
 
 
-    // 📍 Location
     Card(
     elevation: 2,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -315,8 +312,6 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
 
     const SizedBox(height: 10),
 
-
-                //Quality
                 Card(
                   elevation: 2,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

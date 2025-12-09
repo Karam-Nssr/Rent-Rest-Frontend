@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:rent_rest/views/widgets/logo_widget.dart';
 import '../widget_tree.dart';
+import '../../data/base_url.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -98,9 +99,7 @@ class _LoginPageState extends State<LoginPage> {
   void onLoginPressed() async {
     String login = controllerEmail.text.trim();
     String password = controllerPassword.text.trim();
-
-    var url = Uri.parse("https://apartment-reservations-application.onrender.com/api/login");
-
+    final url = Uri.parse("${BaseUrl.base_url}api/login");
     try {
       var response = await http.post(
         url,

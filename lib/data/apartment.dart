@@ -3,14 +3,12 @@ class Apartment {
   final String price;
   final String city;
   final String image;
-
   Apartment({
     required this.description,
     required this.price,
     required this.city,
     required this.image,
   });
-
   factory Apartment.fromJson(Map<String, dynamic> json) {
     return Apartment(
       description: json['description'] ?? '',

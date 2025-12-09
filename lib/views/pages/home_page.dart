@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:rent_rest/views/widgets/hero_widget.dart';
+import 'package:rent_rest/views/widgets/apartment_card_widget.dart';
 import '../../data/apartment.dart';
-import 'package:rent_rest/views/pages/details_page.dart';
-import 'package:rent_rest/views/pages/apartment_details_page.dart';
-
+import '../../data/base_url.dart';
 class HomePage extends StatelessWidget {
    const HomePage({super.key});
   Future<List<Apartment>> fetchApartments() async {
-    final response = await http.get(Uri.parse("https://apartment-reservations-application.onrender.com/api/apartment"));
+    final response = await http.get(Uri.parse("${BaseUrl.base_url}api/apartment"));
     if (response.statusCode == 200) {
       final List<dynamic> data = json.decode(response.body);
       print(data);
@@ -49,47 +48,7 @@ class HomePage extends StatelessWidget {
                   itemCount: apartments.length,
                   itemBuilder: (context, index) {
                     final apt = apartments[index];
-                    return Card(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              //builder: (_) => DetailsPage(apartment: apt),
-                              builder: (_) => ApartmentDetailPage(apt: apt),
-                            ),
-                          );
-                        },
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ClipRRect(
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                              child: Image.network(
-                                "https://apartment-reservations-application.onrender.com/storage/"+apt.image,
-                                //"https://apartment-reservations-application.onrender.com/storage/apartments/O0e8M6i0WQzhZdYfu5MRRhpYqynroyPgEAf459s6.jpg",
-                                width: double.infinity,
-                                height: 150,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.all(12.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(apt.description,
-                                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                                  const SizedBox(height: 4),
-                                  Text("${apt.city} • \$${apt.price}"),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
+                    return ApartmentCardWidget(apt: apt);
                   },
                 );
               },
