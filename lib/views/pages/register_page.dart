@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:rent_rest/views/pages/user_info_page.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-
+import '../../data/base_url.dart';
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
   @override
@@ -134,14 +134,13 @@ class _RegisterPageState extends State<RegisterPage> {
         ),
       ),
     );
-
   }
   void onRegisterPressed() async {
     String email = controllerEmail.text.trim();
     String password = controllerPassword.text.trim();
     String passwordConfirmation=controllerPasswordConfirmation.text.trim();
 
-    var url = Uri.parse("https://apartment-reservations-application.onrender.com/api/checkIfEmailExist");
+    final url = Uri.parse("${BaseUrl.base_url}api/checkIfEmailExist");
     if(password==passwordConfirmation){
       try {
         var response = await http.post(
@@ -161,7 +160,8 @@ class _RegisterPageState extends State<RegisterPage> {
           context,
           MaterialPageRoute(builder: (_) => UserInfoPage()),
         );*/
-        if (response.statusCode == 201) {
+        print(response.statusCode);
+        if (response.statusCode == 200) {
           ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 duration: Duration(seconds: 5),
@@ -169,17 +169,16 @@ class _RegisterPageState extends State<RegisterPage> {
                 behavior: SnackBarBehavior.floating,
               )
           );
-          Navigator.pushAndRemoveUntil(
+          Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => UserInfoPage(email: email,password: password,)),
-                (_) => false,
           );
         } else {
           print("Registration failed: ${response.body}");
           ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 duration: Duration(seconds: 5),
-                content: Text("Registration failed"),
+                content: Text("Account is Already Registered"),
                 behavior: SnackBarBehavior.floating,
               )
           );

@@ -4,7 +4,6 @@ import 'package:rent_rest/views/widgets/drawer.dart';
 import 'package:rent_rest/views/widgets/navbar.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../data/constants.dart';
 import '../data/notifiers.dart';
 
