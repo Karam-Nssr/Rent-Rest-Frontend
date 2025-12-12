@@ -17,19 +17,19 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     final url = Uri.parse("${BaseUrl.base_url}api/login");
 
     try {
-      // var response = await http.post(
-      //   url,
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //     "Accept": "application/json",
-      //   },
-      //   body: jsonEncode({
-      //     "login": event.login,
-      //     "password": event.password,
-      //   }),
-      // );
+      var response = await http.post(
+        url,
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        body: jsonEncode({
+          "login": event.login,
+          "password": event.password,
+        }),
+      );
 
-      if (/*response.statusCode == 200||*/true) {
+      if (response.statusCode == 200) {
         emit(LoginSuccess());
       } else {
         emit(LoginFailure("Invalid Email or Password"));
