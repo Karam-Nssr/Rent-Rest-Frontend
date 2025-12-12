@@ -35,6 +35,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
               height: 320,
               fit: BoxFit.fill,
             ),
+
             /*CarouselSlider(
           items: widget.apt.imageUrls.map((path) {
       return Image.asset(
@@ -341,7 +342,153 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
               ],
           ),
       ),
-    );
+
+          // Floating Rent Now bar with margin
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
+        child: InkWell(
+          onTap: () {
+            DateTime? startDate;
+            DateTime? endDate;
+
+            showDialog(
+              context: context,
+              builder: (context) {
+                return StatefulBuilder(
+                  builder: (context, setState) {
+                    return AlertDialog(
+                      title: const Text("Select Rental Period"),
+                      content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.calendar_today),
+                            title: Text(
+                              startDate == null
+                                  ? "Select Start Date"
+                                  : "Start: ${startDate!.toLocal().toString().split(' ')[0]}",
+                            ),
+                            onTap: () async {
+                              final picked = await showDatePicker(
+                                context: context,
+                                initialDate: DateTime.now(),
+                                firstDate: DateTime.now(),
+                                lastDate: DateTime(2100),
+                              );
+                              if (picked != null) {
+                                setState(() {
+                                  startDate = picked;
+                                  // reset endDate if it's before startDate
+                                  if (endDate != null && endDate!.isBefore(startDate!)) {
+                                    endDate = null;
+                                  }
+                                });
+                              }
+                            },
+                          ),
+                          ListTile(
+                            leading: const Icon(Icons.calendar_today),
+                            title: Text(
+                              endDate == null
+                                  ? "Select End Date"
+                                  : "End: ${endDate!.toLocal().toString().split(' ')[0]}",
+                            ),
+                            onTap: () async {
+                              final picked = await showDatePicker(
+                                context: context,
+                                initialDate: startDate ?? DateTime.now(),
+                                firstDate: startDate ?? DateTime.now(),
+                                lastDate: DateTime(2100),
+                              );
+                              if (picked != null) {
+                                setState(() {
+                                  endDate = picked;
+                                });
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text("Cancel"),
+                        ),
+                        ElevatedButton(
+                          onPressed: (startDate != null && endDate != null)
+                              ? () {
+                            final days =
+                                endDate!.difference(startDate!).inDays + 1;
+                            final pricePerDay =
+                                double.tryParse(widget.apt.price) ?? 0;
+                            final total = days * pricePerDay;
+
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  "Rented for $days days. Total: \$${total.toStringAsFixed(2)}",
+                                ),
+                              ),
+                            );
+                          }
+                              : null,
+                          child: Text(
+                            (startDate != null && endDate != null)
+                                ? "Yes, Rent Now (\$${((endDate!.difference(startDate!).inDays + 1) * (double.tryParse(widget.apt.price) ?? 0)).toStringAsFixed(2)})"
+                                : "Yes, Rent Now",
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+            decoration: BoxDecoration(
+              color: Colors.yellow[700],
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  "Rent Now!!",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                Text(
+                  "\$${widget.apt.price} / day",
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.green,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+
+
+        );
+
+
+
   }
 
   //widget for features

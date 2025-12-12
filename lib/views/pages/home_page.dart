@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:rent_rest/views/pages/apartment_details_page.dart';
 import 'package:rent_rest/views/widgets/hero_widget.dart';
 import 'package:rent_rest/views/widgets/apartment_card_widget.dart';
 import '../../data/apartment.dart';
@@ -18,7 +19,26 @@ class _HomePageState extends State<HomePage> {
      'Size': false,
      'Rating': false,
    };
-
+   List<Apartment> fakeApartments = [
+     Apartment(
+       description: "Luxury apartment with city view",
+       price: "1200",
+       city: "Damascus",
+       image: "https://picsum.photos/600/400?1",
+     ),
+     Apartment(
+       description: "Affordable studio near downtown",
+       price: "300",
+       city: "Damascus",
+       image: "https://picsum.photos/600/400?2",
+     ),
+     Apartment(
+       description: "Spacious family home with garden",
+       price: "800",
+       city: "Damascus",
+       image: "https://picsum.photos/600/400?3",
+     ),
+   ];
   Future<List<Apartment>> fetchApartments() async {
     final response = await http.get(Uri.parse("${BaseUrl.base_url}api/apartment"));
     if (response.statusCode == 200) {
@@ -37,6 +57,16 @@ class _HomePageState extends State<HomePage> {
       child: SingleChildScrollView(
         child: Column(
           children: [
+            FilledButton(
+              onPressed: () {
+                // Navigate to the target page
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => ApartmentDetailPage(apt:fakeApartments[0])),
+                );
+              },
+              child: Text("Go to Target Page"),
+            ),
             const SizedBox(height: 10),
             const HeroWidget(title: 'Apartments'),
             const SizedBox(height: 10),
