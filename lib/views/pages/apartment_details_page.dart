@@ -30,8 +30,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
           Stack(
           children: [
             Image.network(
-              "${BaseUrl.base_url}storage/${widget.apt.image}",
-              //"https://apartment-reservations-application.onrender.com/storage/apartments/fr1HSurf12EEwsbzWlCYsKynATS6kn8xXDcPAdak.jpg",
+              widget.apt.image,
               width: double.infinity,
               height: 320,
               fit: BoxFit.fill,
@@ -388,4 +387,3 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
     return Colors.grey;
   }
 }
-

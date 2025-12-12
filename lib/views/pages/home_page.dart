@@ -5,8 +5,20 @@ import 'package:rent_rest/views/widgets/hero_widget.dart';
 import 'package:rent_rest/views/widgets/apartment_card_widget.dart';
 import '../../data/apartment.dart';
 import '../../data/base_url.dart';
-class HomePage extends StatelessWidget {
-   const HomePage({super.key});
+class HomePage extends StatefulWidget {
+    const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+   final Map<String, bool> _filters = {
+     'Price': false,
+     'Size': false,
+     'Rating': false,
+   };
+
   Future<List<Apartment>> fetchApartments() async {
     final response = await http.get(Uri.parse("${BaseUrl.base_url}api/apartment"));
     if (response.statusCode == 200) {
@@ -28,6 +40,23 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: 10),
             const HeroWidget(title: 'Apartments'),
             const SizedBox(height: 10),
+            Wrap(
+              spacing: 8.0,
+              runSpacing: 4.0,
+              children: _filters.keys.map((String filterName) {
+                return FilterChip(
+                  label: Text(filterName),
+                  selected: _filters[filterName]!,
+                  onSelected: (bool value) {
+                    setState(() {
+                      _filters[filterName] = value;
+                    });
+                  },
+                  selectedColor: Colors.teal.shade200,
+                  checkmarkColor: Colors.teal,
+                );
+              }).toList(),
+            ),
             FutureBuilder<List<Apartment>>(
               future:
               fetchApartments(),

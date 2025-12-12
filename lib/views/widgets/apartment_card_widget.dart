@@ -32,8 +32,7 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
             ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
               child: Image.network(
-                "${BaseUrl.base_url}storage/${widget.apt.image}",
-                //"https://apartment-reservations-application.onrender.com/storage/apartments/O0e8M6i0WQzhZdYfu5MRRhpYqynroyPgEAf459s6.jpg",
+                widget.apt.image,
                 width: double.infinity,
                 height: 150,
                 fit: BoxFit.cover,
