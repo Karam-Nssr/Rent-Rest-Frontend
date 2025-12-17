@@ -39,8 +39,12 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               onEditingComplete:() => setState(() {}),
             ),
-            Text(controller.text)
-          ],
+
+            Text(controller.text),
+
+
+
+      ],
         ),
       ),
     );

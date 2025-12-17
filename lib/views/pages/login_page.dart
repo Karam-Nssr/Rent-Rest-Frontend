@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rent_rest/data/apartment.dart';
 import '../../bloc/login/login_bloc.dart';
 import '../../bloc/login/login_event.dart';
 import '../../bloc/login/login_state.dart';
@@ -53,6 +54,7 @@ class _LoginPageState extends State<LoginPage> {
               padding: const EdgeInsets.all(10.0),
               child: Column(
                 children: [
+
                   LogoWidget(title: "Login"),
                   const SizedBox(height: 20),
 

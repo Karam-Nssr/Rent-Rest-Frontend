@@ -6,18 +6,18 @@ import 'package:rent_rest/views/widgets/apartment_card_widget.dart';
 import '../../data/apartment.dart';
 import '../../data/base_url.dart';
 class HomePage extends StatefulWidget {
-    const HomePage({super.key});
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-   final Map<String, bool> _filters = {
-     'Price': false,
-     'Size': false,
-     'Rating': false,
-   };
+  final Map<String, bool> _filters = {
+    'Price': false,
+    'Size': false,
+    'Rating': false,
+  };
 
   Future<List<Apartment>> fetchApartments() async {
     final response = await http.get(Uri.parse("${BaseUrl.base_url}api/apartment"));
