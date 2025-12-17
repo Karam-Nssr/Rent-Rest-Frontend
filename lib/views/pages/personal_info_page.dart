@@ -192,13 +192,21 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
     var request = http.MultipartRequest("POST", url)
       ..fields['email'] = widget.email
       ..fields['password'] = widget.password
-      ..fields['password_confirmation']=widget.password
+      ..fields['password_confirmation'] = widget.password
       ..fields['first_name'] = widget.firstName
       ..fields['last_name'] = widget.lastName
       ..fields['phone'] = widget.phone
-      ..fields['BirthDate'] = birthday!.toIso8601String().substring(0, 10);
-      //..files.add(await http.MultipartFile.fromPath("user_photo", userPhoto!.path))
-      // ..files.add(await http.MultipartFile.fromPath("id_photo", idPhoto!.path));
+      ..fields['BirthDate'] =
+      birthday!.toIso8601String().substring(0, 10)
+      ..files.add(await http.MultipartFile.fromPath(
+        "personal_image",
+        userPhoto!.path,
+      ))
+      ..files.add(await http.MultipartFile.fromPath(
+        "id_image",
+        idPhoto!.path,
+      ));
+
     try {
       var response = await request.send();
 
