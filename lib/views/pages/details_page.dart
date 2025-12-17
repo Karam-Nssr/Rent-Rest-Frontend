@@ -17,7 +17,6 @@ class DetailsPage extends StatelessWidget {
           children: [
             Image.network(
               "https://apartment-reservations-application.onrender.com/storage/"+apartment.image,
-              //"https://apartment-reservations-application.onrender.com/storage/apartments/fr1HSurf12EEwsbzWlCYsKynATS6kn8xXDcPAdak.jpg",
               width: double.infinity,
               height: 320,
               fit: BoxFit.fill,

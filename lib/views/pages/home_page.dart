@@ -23,7 +23,7 @@ class _HomePageState extends State<HomePage> {
     final response = await http.get(Uri.parse("${BaseUrl.base_url}api/apartment"));
     if (response.statusCode == 200) {
       final List<dynamic> data = json.decode(response.body);
-      print(data);
+      //print(data);
       return data.map((json) => Apartment.fromJson(json)).toList();
     } else {
       throw Exception("Failed to load apartments");

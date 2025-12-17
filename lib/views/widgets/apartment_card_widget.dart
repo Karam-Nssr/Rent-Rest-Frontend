@@ -46,7 +46,7 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
                   Text(widget.apt.description,
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
-                  Text("${widget.apt.city} • \$${widget.apt.price}"),
+                  Text("${widget.apt.city} • \$${(double.parse(widget.apt.price) * 30).toStringAsFixed(2)}"),
                 ],
               ),
             ),
