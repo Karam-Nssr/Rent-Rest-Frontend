@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../data/constants.dart';
-
 class ContainerWidget extends StatelessWidget {
   const ContainerWidget({
     super.key,

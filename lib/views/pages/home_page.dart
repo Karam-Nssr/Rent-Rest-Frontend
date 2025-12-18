@@ -1,24 +1,87 @@
-import 'package:rent_rest/data/constants.dart';
-import 'package:rent_rest/views/widgets/container_widget.dart';
-import 'package:rent_rest/views/widgets/hero_widget.dart';
 import 'package:flutter/material.dart';
-class HomePage extends StatelessWidget {
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'package:rent_rest/views/widgets/hero_widget.dart';
+import 'package:rent_rest/views/widgets/apartment_card_widget.dart';
+import '../../data/apartment.dart';
+import '../../data/base_url.dart';
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final Map<String, bool> _filters = {
+    'Price': false,
+    'Size': false,
+    'Rating': false,
+  };
+
+  Future<List<Apartment>> fetchApartments() async {
+    final response = await http.get(Uri.parse("${BaseUrl.base_url}api/apartment"));
+    if (response.statusCode == 200) {
+      final List<dynamic> data = json.decode(response.body);
+      //print(data);
+      return data.map((json) => Apartment.fromJson(json)).toList();
+    } else {
+      throw Exception("Failed to load apartments");
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.0),
+      padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: SingleChildScrollView(
         child: Column(
           children: [
-            SizedBox(height: 10.0,),
-            HeroWidget(title: 'Welcome',),
-            SizedBox(height: 5.0,),
-            ...List.generate(5, (index) {
-              return ContainerWidget(
-                title:"Basic Layout",description:"The Description NIGGA",
-              );
-            },)
+            const SizedBox(height: 10),
+            const HeroWidget(title: 'Apartments'),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8.0,
+              runSpacing: 4.0,
+              children: _filters.keys.map((String filterName) {
+                return FilterChip(
+                  label: Text(filterName),
+                  selected: _filters[filterName]!,
+                  onSelected: (bool value) {
+                    setState(() {
+                      _filters[filterName] = value;
+                    });
+                  },
+                  selectedColor: Colors.teal.shade200,
+                  checkmarkColor: Colors.teal,
+                );
+              }).toList(),
+            ),
+            FutureBuilder<List<Apartment>>(
+              future:
+              fetchApartments(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  return Center(
+                      child: Text("Error: ${snapshot.error}"));
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const Center(child: Text("No apartments found"));
+                }
+
+                final apartments = snapshot.data!;
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: apartments.length,
+                  itemBuilder: (context, index) {
+                    final apt = apartments[index];
+                    return ApartmentCardWidget(apt: apt);
+                  },
+                );
+              },
+            ),
           ],
         ),
       ),
