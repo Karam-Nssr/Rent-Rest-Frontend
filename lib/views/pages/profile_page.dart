@@ -109,40 +109,41 @@ class _ProfileView extends StatelessWidget {
                 const SizedBox(height: 20),
 
                 Text(
-                  profile?.firstName ?? "Loading...",
+                  "${profile?.firstName} ${profile?.lastName}",
+
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
 
-                Text(
-                  profile?.email ?? "Loading...",
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 50),
-
+                const SizedBox(height: 60),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    "Date of birth:  ${profile?.birthDate ?? '--'}",
+                    "Phone number:  ${profile?.phone ?? '--'}",
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-
-                const SizedBox(height: 100),
-
+                const SizedBox(height: 60),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    "Phone number:  ${profile?.phone ?? '--'}",
+                    "Email:  ${profile?.email ?? '--'}",
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 60),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "Date of birth:  ${profile?.birthDate ?? '--'}",
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
