@@ -20,15 +20,24 @@ class _HomePageState extends State<HomePage> {
   };
 
   Future<List<Apartment>> fetchApartments() async {
-    final response = await http.get(Uri.parse("${BaseUrl.base_url}api/apartment"));
+    final String token = "1|AwK4IfQnuZcfWvzlYG9085SFYuU2oMcYKP9wWltI5843e78d";
+    final response = await http.get(
+      Uri.parse("${BaseUrl.base_url}api/apartment"),
+      headers: {
+        "Authorization": "Bearer $token",
+        "Accept": "application/json",
+      },
+    );
+
     if (response.statusCode == 200) {
-      final List<dynamic> data = json.decode(response.body);
-      //print(data);
+      final Map<String, dynamic> jsonData = json.decode(response.body);
+      final List<dynamic> data = jsonData['data'];
       return data.map((json) => Apartment.fromJson(json)).toList();
     } else {
       throw Exception("Failed to load apartments");
     }
   }
+
 
   @override
   Widget build(BuildContext context) {

@@ -28,6 +28,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
           "password": event.password,
         }),
       );
+      print("---------------------------------------");
+      print(response.statusCode);
 
       if (response.statusCode == 200) {
         emit(LoginSuccess());
