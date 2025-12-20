@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rent_rest/data/apartment.dart';
-import '../../bloc/login/login_bloc.dart';
-import '../../bloc/login/login_event.dart';
-import '../../bloc/login/login_state.dart';
-import '../widget_tree.dart';
 import '../widgets/logo_widget.dart';
+import '../../bloc/auth/auth_bloc.dart';
+import '../../bloc/auth/auth_event.dart';
+import '../../bloc/auth/auth_state.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -27,22 +25,15 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<LoginBloc, LoginState>(
+    return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (state is LoginSuccess) {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => WidgetTree()),
-                (_) => false,
-          );
+        if (state is AuthAuthenticated) {
+          Navigator.of(context).pop();
         }
 
-        if (state is LoginFailure) {
+        if (state is AuthFailure) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              duration: Duration(seconds: 5),
-            ),
+            SnackBar(content: Text(state.message)),
           );
         }
       },
@@ -50,63 +41,56 @@ class _LoginPageState extends State<LoginPage> {
         appBar: AppBar(),
         body: Center(
           child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: Column(
-                children: [
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              children: [
+                const LogoWidget(title: "Login"),
+                const SizedBox(height: 20),
 
-                  LogoWidget(title: "Login"),
-                  const SizedBox(height: 20),
-
-                  TextField(
-                    controller: controllerEmail,
-                    decoration: InputDecoration(
-                      labelText: 'Email or Phone',
-                      prefixIcon: Icon(Icons.contact_mail_rounded),
-                    ),
+                TextField(
+                  controller: controllerEmail,
+                  decoration: const InputDecoration(
+                    labelText: 'Email or Phone',
+                    prefixIcon: Icon(Icons.contact_mail_rounded),
                   ),
+                ),
 
-                  const SizedBox(height: 40),
+                const SizedBox(height: 40),
 
-                  TextField(
-                    controller: controllerPassword,
-                    obscureText: true,
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: Icon(Icons.lock),
-                    ),
+                TextField(
+                  controller: controllerPassword,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Password',
+                    prefixIcon: Icon(Icons.lock),
                   ),
+                ),
 
-                  const SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                  BlocBuilder<LoginBloc, LoginState>(
-                    builder: (context, state) {
-                      if (state is LoginLoading) {
-                        return CircularProgressIndicator();
-                      }
+                BlocBuilder<AuthBloc, AuthState>(
+                  builder: (context, state) {
+                    if (state is AuthLoading) {
+                      return const CircularProgressIndicator();
+                    }
 
-                      return FilledButton(
-                        onPressed: () {
-                          final login = controllerEmail.text.trim();
-                          final password = controllerPassword.text.trim();
+                    return FilledButton(
+                      onPressed: () {
+                        final login = controllerEmail.text.trim();
+                        final password = controllerPassword.text.trim();
 
-                          context.read<LoginBloc>().add(
-                            LoginButtonPressed(
-                              login: login,
-                              password: password,
-                            ),
-                          );
-                        },
-                        style: FilledButton.styleFrom(
-                          minimumSize: Size(double.infinity, 40),
-                        ),
-                        child: Text("Login"),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                ],
-              ),
+                        context.read<AuthBloc>().add(
+                          AuthLoginRequested(login, password),
+                        );
+                      },
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 40),
+                      ),
+                      child: const Text("Login"),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
         ),

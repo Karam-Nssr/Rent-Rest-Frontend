@@ -5,6 +5,8 @@ import 'package:rent_rest/views/widgets/hero_widget.dart';
 import 'package:rent_rest/views/widgets/apartment_card_widget.dart';
 import '../../data/apartment.dart';
 import '../../data/base_url.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -19,12 +21,31 @@ class _HomePageState extends State<HomePage> {
     'Rating': false,
   };
 
+  String? _token;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadToken();
+  }
+
+  Future<void> _loadToken() async {
+    final storage = FlutterSecureStorage();
+    final token = await storage.read(key: "Token");
+    setState(() {
+      _token = token;
+    });
+  }
+
   Future<List<Apartment>> fetchApartments() async {
-    final String token = "1|AwK4IfQnuZcfWvzlYG9085SFYuU2oMcYKP9wWltI5843e78d";
+    if (_token == null) {
+      throw Exception("User token not found");
+    }
+
     final response = await http.get(
       Uri.parse("${BaseUrl.base_url}api/apartment"),
       headers: {
-        "Authorization": "Bearer $token",
+        "Authorization": "Bearer $_token",
         "Accept": "application/json",
       },
     );
@@ -38,9 +59,12 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
+    if (_token == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
       child: SingleChildScrollView(
@@ -67,14 +91,12 @@ class _HomePageState extends State<HomePage> {
               }).toList(),
             ),
             FutureBuilder<List<Apartment>>(
-              future:
-              fetchApartments(),
+              future: fetchApartments(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 } else if (snapshot.hasError) {
-                  return Center(
-                      child: Text("Error: ${snapshot.error}"));
+                  return Center(child: Text("Error: ${snapshot.error}"));
                 } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                   return const Center(child: Text("No apartments found"));
                 }

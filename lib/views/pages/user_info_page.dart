@@ -108,49 +108,5 @@ class _UserInfoPageState extends State<UserInfoPage> {
       context,
       MaterialPageRoute(builder: (_) => PersonalInfoPage(email: widget.email,password: widget.password,firstName: firstName,lastName: lastName,phone: phone,)),
     );
-    /*var url = Uri.parse("https://beaulah-fabulous-delectably.ngrok-free.dev/api/register");
-
-    try {
-      var response = await http.post(
-        url,
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-        },
-        body: jsonEncode({
-          "email": widget.email,
-          "password": widget.password,
-          //"password_confirmation":passwordConfirmation,
-          "first_name": firstName,
-          "last": lastName,
-          "phone": phone,
-        }),
-      );
-
-      if (response.statusCode == 201) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              duration: Duration(seconds: 5),
-              content: Text("Registration Succeeded"),
-              behavior: SnackBarBehavior.floating,
-            )
-        );
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => UserInfoPage(email: widget.email,password: widget.password,)),
-        );
-      } else {
-        print("Registration failed: ${response.body}");
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              duration: Duration(seconds: 5),
-              content: Text("Registration failed"),
-              behavior: SnackBarBehavior.floating,
-            )
-        );
-      }
-    } catch (e) {
-      print("Error: $e");
-    }*/
   }
 }

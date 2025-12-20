@@ -19,7 +19,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       AuthCheckStatus event,
       Emitter<AuthState> emit,
       ) async {
-    final token = await storage.read(key: "token");
+    emit(AuthLoading());
+
+    final token = await storage.read(key: "Token");
 
     if (token != null && token.isNotEmpty) {
       emit(AuthAuthenticated(token));
@@ -27,6 +29,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(AuthUnauthenticated());
     }
   }
+
 
   Future<void> _login(
       AuthLoginRequested event,
@@ -46,11 +49,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         }),
       );
 
+      print(response.body);
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final token = data["token"]; // adjust if backend returns differently
+        final token = data["Token"];
 
-        await storage.write(key: "token", value: token);
+        await storage.write(key: "Token", value: token);
 
         emit(AuthAuthenticated(token));
       } else {
@@ -65,7 +70,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       AuthLogoutRequested event,
       Emitter<AuthState> emit,
       ) async {
-    await storage.delete(key: "token");
+    await storage.delete(key: "Token");
     emit(AuthUnauthenticated());
   }
 }

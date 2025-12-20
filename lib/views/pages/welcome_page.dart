@@ -13,63 +13,53 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<NavigationBloc, NavigationState>(
-      listener: (context, state) {
-        if (state is NavigateToRegister) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => RegisterPage()),
-          );
-        }
-        if (state is NavigateToLogin) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => BlocProvider(
-                create: (_) => LoginBloc(),
-                child: LoginPage(),
-              ),
-            ),
-          );
+    return Scaffold(
+      body: Center(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Lottie.asset('assets/lotties/Home 3d illustration.json'),
 
-        }
-      },
-      child: Scaffold(
-        body: Center(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Lottie.asset('assets/lotties/Home 3d illustration.json'),
-                  FittedBox(
-                    child: Text(
-                      'Rent&Rest',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 50.0,
-                        letterSpacing: 25.0,
-                      ),
+                const FittedBox(
+                  child: Text(
+                    'Rent&Rest',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 50.0,
+                      letterSpacing: 25.0,
                     ),
                   ),
-                  SizedBox(height: 20.0),
-                  FilledButton(
-                    onPressed: () {
-                      context.read<NavigationBloc>().add(GoToRegisterEvent());
-                    },
-                    style: FilledButton.styleFrom(minimumSize: Size(double.infinity, 40.0)),
-                    child: Text('Get Started'),
+                ),
+
+                const SizedBox(height: 20),
+
+                FilledButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const RegisterPage()),
+                    );
+                  },
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 40),
                   ),
-                  TextButton(
-                    onPressed: () {
-                      context.read<NavigationBloc>().add(GoToLoginEvent());
-                    },
-                    style: FilledButton.styleFrom(minimumSize: Size(double.infinity, 40.0)),
-                    child: Text('Login'),
-                  )
-                ],
-              ),
+                  child: const Text('Get Started'),
+                ),
+
+                TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LoginPage()),
+                    );
+                  },
+                  child: const Text('Login'),
+                ),
+
+              ],
             ),
           ),
         ),

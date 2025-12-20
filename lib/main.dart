@@ -5,16 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'bloc/navigation/navigation_bloc.dart';
-
+import 'bloc/auth/auth_bloc.dart';
+import 'bloc/auth/auth_event.dart';
+import 'bloc/auth/auth_state.dart';
+import 'package:rent_rest/views/widget_tree.dart';
 void main() {
   runApp(
     BlocProvider(
-      create: (_) => NavigationBloc(),
+      create: (_) => AuthBloc()..add(AuthCheckStatus()),
       child: MyApp(),
     ),
   );
 }
-
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -29,26 +31,45 @@ class _MyAppState extends State<MyApp> {
     initThemeMode();
     super.initState();
   }
-  void initThemeMode()async{
-    final SharedPreferences prefs=await SharedPreferences.getInstance();
-    final bool? repeat=prefs.getBool(KConstants.themeModeKey);
-    isDarkMode.value=repeat ?? false;
+
+  void initThemeMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    isDarkMode.value = prefs.getBool(KConstants.themeModeKey) ?? false;
   }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
-        valueListenable: isDarkMode,
-        builder: (context, isDark, child) {
-          return MaterialApp(
-            debugShowCheckedModeBanner: false,
-            theme: ThemeData(colorScheme: ColorScheme.fromSeed(
+      valueListenable: isDarkMode,
+      builder: (context, isDark, _) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
               seedColor: Colors.teal,
               brightness: isDark ? Brightness.dark : Brightness.light,
             ),
-            ),
-            home: WelcomePage(),
-          );
-        }
+          ),
+
+
+          home: BlocBuilder<AuthBloc, AuthState>(
+            builder: (context, state) {
+              if (state is AuthLoading) {
+                return const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                );
+              }
+
+              if (state is AuthAuthenticated) {
+                return const WidgetTree();
+              }
+
+              return const WelcomePage();
+            },
+          ),
+        );
+      },
     );
   }
 }
+
