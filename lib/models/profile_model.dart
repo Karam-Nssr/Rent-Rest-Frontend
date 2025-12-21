@@ -5,8 +5,8 @@ class ProfileModel {
   String? phone;
   String? email;
   String? birthDate;
-  Null? role;
-  Null? emailVerifiedAt;
+  String? role;
+  String? emailVerifiedAt;
   String? createdAt;
   String? updatedAt;
 

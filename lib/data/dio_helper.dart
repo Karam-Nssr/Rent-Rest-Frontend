@@ -7,7 +7,7 @@ class DioHelper {
   static void init() {
     dio = Dio(
       BaseOptions(
-        baseUrl: 'http://renrest-001-site1.qtempurl.com/api/',
+        baseUrl: 'http://165.227.162.173/api/',
         receiveDataWhenStatusError: true,
       ),
     );
