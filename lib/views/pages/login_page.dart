@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rent_rest/data/apartment.dart';
-import '../../bloc/login/login_bloc.dart';
-import '../../bloc/login/login_event.dart';
-import '../../bloc/login/login_state.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+import 'package:rent_rest/views/widgets/logo_widget.dart';
 import '../widget_tree.dart';
-import '../widgets/logo_widget.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -15,8 +13,13 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final controllerEmail = TextEditingController();
-  final controllerPassword = TextEditingController();
+  TextEditingController controllerEmail = TextEditingController();
+  TextEditingController controllerPassword = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+  }
 
   @override
   void dispose() {
@@ -27,90 +30,112 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<LoginBloc, LoginState>(
-      listener: (context, state) {
-        if (state is LoginSuccess) {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => WidgetTree()),
-                (_) => false,
-          );
-        }
+    return Scaffold(
+      appBar: AppBar(),
+      body: Center(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return FractionallySizedBox(
+                  widthFactor: constraints.maxWidth > 500 ? 0.5 : 1.0,
+                  child: Column(
+                    children: [
+                      const LogoWidget(title: "Login"),
+                      const SizedBox(height: 20),
 
-        if (state is LoginFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              duration: Duration(seconds: 5),
-            ),
-          );
-        }
-      },
-      child: Scaffold(
-        appBar: AppBar(),
-        body: Center(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: Column(
-                children: [
+                      // Email / Phone Input
+                      TextField(
+                        controller: controllerEmail,
+                        decoration: const InputDecoration(
+                          labelText: 'Email or Phone',
+                          border: UnderlineInputBorder(),
+                          prefixIcon: Icon(Icons.contact_mail_rounded),
+                        ),
+                        onEditingComplete: () => setState(() {}),
+                      ),
 
-                  LogoWidget(title: "Login"),
-                  const SizedBox(height: 20),
+                      const SizedBox(height: 40),
 
-                  TextField(
-                    controller: controllerEmail,
-                    decoration: InputDecoration(
-                      labelText: 'Email or Phone',
-                      prefixIcon: Icon(Icons.contact_mail_rounded),
-                    ),
-                  ),
+                      // Password Input
+                      TextField(
+                        controller: controllerPassword,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Password',
+                          border: UnderlineInputBorder(),
+                          prefixIcon: Icon(Icons.lock),
+                        ),
+                        onEditingComplete: () => setState(() {}),
+                      ),
 
-                  const SizedBox(height: 40),
+                      const SizedBox(height: 30),
 
-                  TextField(
-                    controller: controllerPassword,
-                    obscureText: true,
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: Icon(Icons.lock),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  BlocBuilder<LoginBloc, LoginState>(
-                    builder: (context, state) {
-                      if (state is LoginLoading) {
-                        return CircularProgressIndicator();
-                      }
-
-                      return FilledButton(
+                      FilledButton(
                         onPressed: () {
-                          final login = controllerEmail.text.trim();
-                          final password = controllerPassword.text.trim();
-
-                          context.read<LoginBloc>().add(
-                            LoginButtonPressed(
-                              login: login,
-                              password: password,
-                            ),
-                          );
+                          onLoginPressed();
                         },
                         style: FilledButton.styleFrom(
-                          minimumSize: Size(double.infinity, 40),
+                          minimumSize: const Size(double.infinity, 40),
                         ),
-                        child: Text("Login"),
-                      );
-                    },
+                        child: const Text("Login"),
+                      ),
+
+                      const SizedBox(height: 20),
+                    ],
                   ),
-                  const SizedBox(height: 20),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ),
       ),
     );
+  }
+
+  void onLoginPressed() async {
+    String login = controllerEmail.text.trim();
+    String password = controllerPassword.text.trim();
+
+    var url = Uri.parse(
+      "https://apartment-reservations-application.onrender.com/api/login",
+    );
+
+    try {
+      var response = await http.post(
+        url,
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        body: jsonEncode({
+          "login": login,
+          "password": password,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        var data = jsonDecode(response.body);
+        print("Login successful: $data");
+
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => WidgetTree()),
+              (_) => false,
+        );
+      } else {
+        print("Login failed: ${response.body}");
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            duration: Duration(seconds: 5),
+            content: Text('Invalid Email or Password!'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      print("Error: $e");
+    }
   }
 }
