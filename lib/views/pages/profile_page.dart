@@ -85,8 +85,8 @@ class _ProfileView extends StatelessWidget {
                       radius: 65,
                       backgroundImage: profileImage != null
                           ? MemoryImage(profileImage!)
-                          : const NetworkImage(
-                        'https://i.pinimg.com/474x/15/0f/a8/150fa8800b0a0d5633abc1d1c4db3d87.jpg',
+                          : NetworkImage(
+                          "${profile?.personal_image_url ?? 'https://i.pinimg.com/474x/15/0f/a8/150fa8800b0a0d5633abc1d1c4db3d87.jpg'}"
                       ) as ImageProvider,
                     ),
                     Positioned(

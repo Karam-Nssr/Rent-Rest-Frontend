@@ -1,4 +1,5 @@
 import 'package:rent_rest/data/constants.dart';
+import 'package:rent_rest/data/dio_helper.dart';
 import 'package:rent_rest/data/notifiers.dart';
 import 'package:rent_rest/views/pages/welcome_page.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'bloc/auth/auth_event.dart';
 import 'bloc/auth/auth_state.dart';
 import 'package:rent_rest/views/widget_tree.dart';
 void main() {
+  DioHelper.init();
   runApp(
     BlocProvider(
       create: (_) => AuthBloc()..add(AuthCheckStatus()),

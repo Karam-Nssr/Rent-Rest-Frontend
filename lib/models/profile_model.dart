@@ -9,6 +9,10 @@ class ProfileModel {
   String? emailVerifiedAt;
   String? createdAt;
   String? updatedAt;
+  String? id_image_public_id;
+  String? id_image_url;
+  String? personal_image_public_id;
+  String? personal_image_url;
 
   ProfileModel(
       {this.id,
@@ -20,7 +24,13 @@ class ProfileModel {
         this.role,
         this.emailVerifiedAt,
         this.createdAt,
-        this.updatedAt});
+        this.updatedAt,
+        this.id_image_public_id,
+        this.id_image_url,
+        this.personal_image_public_id,
+        this.personal_image_url,
+      });
+
 
   ProfileModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -33,6 +43,10 @@ class ProfileModel {
     emailVerifiedAt = json['email_verified_at'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
+    personal_image_public_id= json['personal_image_public_id'];
+    personal_image_url= json['personal_image_url'];
+    id_image_public_id=json ['id_image_public_id'];
+    id_image_url=json ['id_image_url'];
   }
 
   Map<String, dynamic> toJson() {
@@ -47,6 +61,7 @@ class ProfileModel {
     data['email_verified_at'] = this.emailVerifiedAt;
     data['created_at'] = this.createdAt;
     data['updated_at'] = this.updatedAt;
+
     return data;
   }
 }
