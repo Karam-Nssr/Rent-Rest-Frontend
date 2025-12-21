@@ -1,3 +1,3 @@
 class BaseUrl {
-  static const String base_url = "http://renrest-001-site1.qtempurl.com/";
+  static const String base_url = "http://165.227.162.173/";
 }

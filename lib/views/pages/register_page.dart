@@ -156,7 +156,7 @@ class _RegisterPageState extends State<RegisterPage> {
     String passwordConfirmation=controllerPasswordConfirmation.text.trim();
 
     final url = Uri.parse("${BaseUrl.base_url}api/checkIfEmailExist");
-    if(password==passwordConfirmation){
+    if(password==passwordConfirmation && password.isNotEmpty && email.isNotEmpty){
       try {
         var response = await http.post(
           url,
@@ -205,7 +205,7 @@ class _RegisterPageState extends State<RegisterPage> {
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             duration: Duration(seconds: 5),
-            content: Text("Password Incorrect"),
+            content: Text("Password or Email Incorrect"),
             behavior: SnackBarBehavior.floating,
           )
       );
