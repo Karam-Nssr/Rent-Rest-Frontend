@@ -32,6 +32,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> _loadToken() async {
     final storage = FlutterSecureStorage();
     final token = await storage.read(key: "Token");
+    print(token);
     setState(() {
       _token = token;
     });
@@ -53,6 +54,7 @@ class _HomePageState extends State<HomePage> {
     if (response.statusCode == 200) {
       final Map<String, dynamic> jsonData = json.decode(response.body);
       final List<dynamic> data = jsonData['data'];
+      print(data);
       return data.map((json) => Apartment.fromJson(json)).toList();
     } else {
       throw Exception("Failed to load apartments");

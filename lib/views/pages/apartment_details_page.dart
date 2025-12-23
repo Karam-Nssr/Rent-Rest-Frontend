@@ -183,7 +183,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
 
 
       Text(
-        "\$${(double.parse(widget.apt.price) * 30).toStringAsFixed(2)} / month",
+        "\$${(double.parse(widget.apt.price) * 30).toStringAsFixed(2)} / Day",
         style: const TextStyle(fontSize: 20, color: Colors.green),
       ),
 
@@ -221,9 +221,9 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
     child: Row(
     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
     children: [
-    //buildFeature(Icons.bed, "${widget.apt.bedNum} Beds"),
+    // buildFeature(Icons.bed, "${widget.apt.bedNum} Beds"),
       buildFeature(Icons.bed, "3 Beds"),
-    //buildFeature(Icons.bathtub, "${widget.apt.bathroomNum} Baths"),
+    // buildFeature(Icons.bathtub, "${widget.apt.bathroomNum} Baths"),
       buildFeature(Icons.bathtub, "2 Baths"),
     //buildFeature(Icons.meeting_room, "${widget.apt.roomNum} Rooms"),
       buildFeature(Icons.meeting_room, "4 Rooms"),
