@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../data/apartment.dart';
-import '../../data/base_url.dart';
 import 'package:rent_rest/views/pages/apartment_details_page.dart';
 
 class ApartmentCardWidget extends StatefulWidget {
@@ -12,7 +11,6 @@ class ApartmentCardWidget extends StatefulWidget {
 }
 
 class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
-
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -22,7 +20,7 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => ApartmentDetailPage(apt: widget.apt),
+              builder: (_) => ApartmentDetailPage(apartmentId:  widget.apt.id),
             ),
           );
         },
@@ -30,7 +28,9 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
               child: Image.network(
                 widget.apt.image,
                 width: double.infinity,
@@ -43,10 +43,17 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(widget.apt.description,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  Text(
+                    widget.apt.description,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text("${widget.apt.city} • \$${(double.parse(widget.apt.price) * 30).toStringAsFixed(2)}"),
+                  Text(
+                    "${widget.apt.city} • \$${(double.parse(widget.apt.price) * 30).toStringAsFixed(2)}",
+                  ),
                 ],
               ),
             ),
