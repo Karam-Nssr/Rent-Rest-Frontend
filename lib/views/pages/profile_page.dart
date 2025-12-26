@@ -27,6 +27,7 @@ class _ProfilePageState extends State<ProfilePage> {
             IconButton(
               icon: const Icon(Icons.logout),
               tooltip: 'Logout',
+
               onPressed: () {
                 context.read<AuthBloc>().add(AuthLogoutRequested());
                 selectedPageNotifier.value = 0;
@@ -46,11 +47,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               onEditingComplete:() => setState(() {}),
             ),
-
             Text(controller.text),
-
-
-
       ],
         ),
       ),

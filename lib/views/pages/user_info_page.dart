@@ -1,112 +1,104 @@
-import 'package:rent_rest/views/pages/personal_info_page.dart';
-import 'package:rent_rest/views/widgets/logo_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../bloc/register/register_bloc.dart';
+import '../../../bloc/register/register_event.dart';
+import 'personal_info_page.dart';
+import 'package:rent_rest/views/widgets/logo_widget.dart';
+
 class UserInfoPage extends StatefulWidget {
-  final String email;
-  final String password;
-  const UserInfoPage({super.key ,required this.email,required this.password});
+  const UserInfoPage({super.key});
 
   @override
   State<UserInfoPage> createState() => _UserInfoPageState();
 }
 
 class _UserInfoPageState extends State<UserInfoPage> {
-  TextEditingController controllerFirstName= TextEditingController();
-  TextEditingController controllerLastName= TextEditingController();
-  TextEditingController controllerNumber= TextEditingController();
+  final controllerFirstName = TextEditingController();
+  final controllerLastName = TextEditingController();
+  final controllerPhone = TextEditingController();
+
   @override
-  void initState() { //triggers when opening the page
-    super.initState();
-  }
-  @override
-  void dispose() { //triggers after closing the page
+  void dispose() {
     controllerFirstName.dispose();
     controllerLastName.dispose();
-    controllerNumber.dispose();
+    controllerPhone.dispose();
     super.dispose();
   }
+
+  void _onNextPressed(BuildContext context) {
+    final firstName = controllerFirstName.text.trim();
+    final lastName = controllerLastName.text.trim();
+    final phone = controllerPhone.text.trim();
+
+    if (firstName.isEmpty || lastName.isEmpty || phone.isEmpty) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text("All fields are required")));
+      return;
+    }
+
+    context.read<RegisterBloc>().add(
+      SaveUserInfo(firstName: firstName, lastName: lastName, phone: phone),
+    );
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BlocProvider.value(
+          value: context.read<RegisterBloc>(),
+          child: const PersonalInfoPage(),
+        ),
+      ),
+    );
+
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-       appBar: AppBar(),
-        body: Center(
-          child: SingleChildScrollView(
-            child: Padding(
-                padding: const EdgeInsets.all(10.0),
-                child: LayoutBuilder(builder: (context, constraints) {
-                  return FractionallySizedBox(
-                    widthFactor: constraints.maxWidth > 500 ? 0.5 : 1.0,//screenWidth>500
-                    child: Column(
-                      children: [
-                        LogoWidget(title: "Information",),
-                        SizedBox(height: 20.0),
-                        TextField(
-                          buildCounter: (context, {required currentLength, required isFocused, required maxLength}) {
-                            maxLength=12;
-                            return Text(
-                              '$currentLength/$maxLength characters',
-                              style: TextStyle(
-                                color: currentLength > maxLength  ? Colors.red : Colors.grey,
-                              ),
-                            );
-                          },
-                          controller: controllerFirstName,
-                          decoration: InputDecoration(
-                              labelText: "First Name",
-                              prefixIcon: Icon(Icons.account_box_outlined),
-                              border: UnderlineInputBorder()
-                          ),
-                          onEditingComplete:() => setState(() {}),
-                        ),
-                        SizedBox(height: 20.0,),
-
-                        TextField(
-                          controller: controllerLastName,
-                          decoration: InputDecoration(
-                              labelText: 'Last Name',
-                              prefixIcon: Icon(Icons.account_box_outlined),
-                              border: UnderlineInputBorder()
-                          ),
-                          onEditingComplete:() => setState(() {}),
-                        ),
-                        SizedBox(height: 20.0,),
-
-                        TextField(
-                          controller: controllerNumber,
-                          decoration: InputDecoration(
-                            prefixIcon: Icon(Icons.phone),
-                              labelText: 'Number',
-                              border: UnderlineInputBorder()
-                          ),
-                          onEditingComplete:() => setState(() {}),
-                        ),
-                        SizedBox(height: 20.0,),
-                        FilledButton(
-                          onPressed: () {
-                            onRegisterPressed();
-                          },
-                          style: FilledButton.styleFrom(minimumSize: Size(double.infinity, 40.0)),
-                          child: Text("Next"),
-
-                        ),
-                        SizedBox(height: 20.0,),
-                      ],
-                    ),
-                  );
-                },)
-            ),
+      appBar: AppBar(title: const Text("User Information")),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const LogoWidget(title: "Information"),
+              const SizedBox(height: 30),
+              TextField(
+                controller: controllerFirstName,
+                decoration: const InputDecoration(
+                  labelText: "First Name",
+                  prefixIcon: Icon(Icons.person),
+                ),
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: controllerLastName,
+                decoration: const InputDecoration(
+                  labelText: "Last Name",
+                  prefixIcon: Icon(Icons.person_outline),
+                ),
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: controllerPhone,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: "Phone",
+                  prefixIcon: Icon(Icons.phone),
+                ),
+              ),
+              const SizedBox(height: 40),
+              FilledButton(
+                onPressed: () => _onNextPressed(context),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 48),
+                ),
+                child: const Text("Next"),
+              ),
+            ],
           ),
-        )
-    );
-  }
-  void onRegisterPressed() async {
-    String firstName = controllerFirstName.text.trim();
-    String lastName = controllerLastName.text.trim();
-    String phone = controllerNumber.text.trim();
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => PersonalInfoPage(email: widget.email,password: widget.password,firstName: firstName,lastName: lastName,phone: phone,)),
+        ),
+      ),
     );
   }
 }
