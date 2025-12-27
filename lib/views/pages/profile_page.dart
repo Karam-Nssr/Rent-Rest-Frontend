@@ -1,4 +1,4 @@
-import 'dart:typed_data' show Uint8List;
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -25,46 +25,68 @@ class _ProfileView extends StatelessWidget {
 
     showModalBottomSheet(
       context: context,
-      builder: (_) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.photo_camera),
-            title: const Text('Take Photo'),
-            onTap: () {
-              Navigator.pop(context);
-              cubit.pickProfileImage(ImageSource.camera);
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library),
-            title: const Text('Choose from Gallery'),
-            onTap: () {
-              Navigator.pop(context);
-              cubit.pickProfileImage(ImageSource.gallery);
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.delete),
-            title: const Text('Remove Photo'),
-            onTap: () {
-              Navigator.pop(context);
-              cubit.removeProfileImage();
-            },
-          ),
-        ],
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _optionTile(
+              icon: Icons.camera_alt,
+              title: 'Take Photo',
+              onTap: () {
+                Navigator.pop(context);
+                cubit.pickProfileImage(ImageSource.camera);
+              },
+            ),
+            _optionTile(
+              icon: Icons.photo_library,
+              title: 'Choose from Gallery',
+              onTap: () {
+                Navigator.pop(context);
+                cubit.pickProfileImage(ImageSource.gallery);
+              },
+            ),
+            _optionTile(
+              icon: Icons.delete,
+              title: 'Remove Photo',
+              color: Colors.red,
+              onTap: () {
+                Navigator.pop(context);
+                cubit.removeProfileImage();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Widget _optionTile({
+    required IconData icon,
+    required String title,
+    Color color = Colors.teal,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      leading: Icon(icon, color: color),
+      title: Text(title),
+      onTap: onTap,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xffF6F8FA),
       appBar: AppBar(
         title: const Text('Profile'),
+        //centerTitle: true,
         backgroundColor: Colors.teal,
+        elevation: 0,
       ),
-
       body: BlocBuilder<ProfileCubit, ProfileState>(
         builder: (context, state) {
           final cubit = context.read<ProfileCubit>();
@@ -74,101 +96,91 @@ class _ProfileView extends StatelessWidget {
           if (state is ProfileImageUpdated) profileImage = state.image;
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 50),
+            padding: const EdgeInsets.all(24),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-
                 Stack(
+                  alignment: Alignment.bottomRight,
                   children: [
-                    CircleAvatar(
-                      radius: 65,
-                      backgroundImage: profileImage != null
-                          ? MemoryImage(profileImage!)
-                          : NetworkImage(
-                          "${profile?.personal_image_url ?? 'https://i.pinimg.com/474x/15/0f/a8/150fa8800b0a0d5633abc1d1c4db3d87.jpg'}"
-                      ) as ImageProvider,
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.15),
+                            blurRadius: 12,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
                       child: CircleAvatar(
-                        radius: 18,
-                        backgroundColor: Colors.teal,
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.camera_alt,
-                              color: Colors.white, size: 20),
-                          onPressed: () => _showImageOptions(context),
-                        ),
+                        radius: 70,
+                        backgroundImage: profileImage != null
+                            ? MemoryImage(profileImage)
+                            : NetworkImage(
+                          profile?.personal_image_url ??
+                              'https://i.pinimg.com/474x/15/0f/a8/150fa8800b0a0d5633abc1d1c4db3d87.jpg',
+                        ) as ImageProvider,
+                      ),
+                    ),
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: Colors.teal,
+                      child: IconButton(
+                        icon: const Icon(Icons.camera_alt,
+                            color: Colors.white, size: 18),
+                        onPressed: () => _showImageOptions(context),
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
                 Text(
-                  "${profile?.firstName} ${profile?.lastName}",
-
+                  "${profile?.firstName ?? ''} ${profile?.lastName ?? ''}",
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
 
-                const SizedBox(height: 60),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Phone number:  ${profile?.phone ?? '--'}",
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                const SizedBox(height: 30),
+
+                _infoCard(
+                  icon: Icons.phone,
+                  label: "Phone Number",
+                  value: profile?.phone ?? '--',
                 ),
-                const SizedBox(height: 60),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Email:  ${profile?.email ?? '--'}",
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                _infoCard(
+                  icon: Icons.email,
+                  label: "Email",
+                  value: profile?.email ?? '--',
                 ),
-                const SizedBox(height: 60),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Date of birth:  ${profile?.birthDate ?? '--'}",
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                _infoCard(
+                  icon: Icons.cake,
+                  label: "Date of Birth",
+                  value: profile?.birthDate ?? '--',
                 ),
 
-                const SizedBox(height: 160),
+                const SizedBox(height: 40),
 
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 140, vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    "Logout",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    icon: const Icon(Icons.logout),
+                    label: const Text("Logout"),
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.redAccent,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -177,7 +189,30 @@ class _ProfileView extends StatelessWidget {
           );
         },
       ),
+    );
+  }
 
+  static Widget _infoCard({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: Colors.teal.withOpacity(0.1),
+          child: Icon(icon, color: Colors.teal),
+        ),
+        title: Text(
+          label,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(value),
+      ),
     );
   }
 }

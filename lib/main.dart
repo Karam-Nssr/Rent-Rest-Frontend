@@ -1,6 +1,8 @@
 import 'package:rent_rest/data/constants.dart';
 import 'package:rent_rest/data/dio_helper.dart';
 import 'package:rent_rest/data/notifiers.dart';
+import 'package:rent_rest/views/pages/add_apartment_page.dart';
+import 'package:rent_rest/views/pages/owner_home_page.dart';
 import 'package:rent_rest/views/pages/welcome_page.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,22 +55,22 @@ class _MyAppState extends State<MyApp> {
             ),
           ),
 
+          home: const OwnerHomePage(),
 
-          home: BlocBuilder<AuthBloc, AuthState>(
-            builder: (context, state) {
-              if (state is AuthLoading) {
-                return const Scaffold(
-                  body: Center(child: CircularProgressIndicator()),
-                );
-              }
-
-              if (state is AuthAuthenticated) {
-                return const WidgetTree();
-              }
-
-              return const WelcomePage();
-            },
-          ),
+          // home: BlocBuilder<AuthBloc, AuthState>(
+          //   builder: (context, state) {
+          //     if (state is AuthLoading) {
+          //       return const Scaffold(
+          //         body: Center(child: CircularProgressIndicator()),
+          //       );
+          //     }
+          //
+          //     if (state is AuthAuthenticated) {
+          //       return const WidgetTree();
+          //     }
+          //     return const WelcomePage();
+          //   },
+          // ),
         );
       },
     );

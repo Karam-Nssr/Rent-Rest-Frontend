@@ -1,3 +1,4 @@
+import 'package:rent_rest/views/pages/add_apartment_page.dart';
 import 'package:rent_rest/views/pages/home_page.dart';
 import 'package:rent_rest/views/pages/profile_page.dart';
 import 'package:rent_rest/views/widgets/drawer.dart';
@@ -9,7 +10,8 @@ import '../data/notifiers.dart';
 
 List<Widget>pages=[
   HomePage(),
-  ProfilePage()
+  ProfilePage(),
+  AddApartmentPage(),
 ];
 class WidgetTree extends StatelessWidget {
   const WidgetTree({super.key});

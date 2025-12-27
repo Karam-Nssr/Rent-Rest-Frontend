@@ -1,5 +1,6 @@
 // lib/shared/network/remote/dio_helper.dart
 import 'package:dio/dio.dart';
+import 'package:rent_rest/data/base_url.dart';
 
 class DioHelper {
   static Dio? dio;
@@ -7,7 +8,7 @@ class DioHelper {
   static void init() {
     dio = Dio(
       BaseOptions(
-        baseUrl: 'http://165.227.162.173/api/',
+        baseUrl: '${BaseUrl.base_url}/api/',
         receiveDataWhenStatusError: true,
       ),
     );
