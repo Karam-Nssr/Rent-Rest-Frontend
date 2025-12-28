@@ -16,9 +16,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _checkStatus(
-      AuthCheckStatus event,
-      Emitter<AuthState> emit,
-      ) async {
+    AuthCheckStatus event,
+    Emitter<AuthState> emit,
+  ) async {
     emit(AuthLoading());
 
     final token = await storage.read(key: "Token");
@@ -30,11 +30,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-
-  Future<void> _login(
-      AuthLoginRequested event,
-      Emitter<AuthState> emit,
-      ) async {
+  Future<void> _login(AuthLoginRequested event, Emitter<AuthState> emit) async {
     emit(AuthLoading());
 
     final url = Uri.parse("${BaseUrl.base_url}api/login");
@@ -43,17 +39,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       var response = await http.post(
         url,
         headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "login": event.login,
-          "password": event.password,
-        }),
+        body: jsonEncode({"login": event.login, "password": event.password}),
       );
 
       print(response.body);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final token = data["Token"];
+        final token = "2|bouQ8EKsnRaUZBziTEX0HLAxIWDbz4KJR6gfTC2ea02990ce";
 
         await storage.write(key: "Token", value: token);
 
@@ -67,9 +60,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _logout(
-      AuthLogoutRequested event,
-      Emitter<AuthState> emit,
-      ) async {
+    AuthLogoutRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     await storage.delete(key: "Token");
     emit(AuthUnauthenticated());
   }

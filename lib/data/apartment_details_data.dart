@@ -11,7 +11,7 @@ class ApartmentDetailsData {
   final bool isAvailable;
   final double? starsAvgStars;
   final double starsAvgRating;
-  final List<String> images; // <-- changed from String image
+  final List<String> images;
 
   ApartmentDetailsData({
     required this.id,
@@ -26,11 +26,10 @@ class ApartmentDetailsData {
     required this.isAvailable,
     this.starsAvgStars,
     required this.starsAvgRating,
-    required this.images, // <-- list of images
+    required this.images,
   });
 
   factory ApartmentDetailsData.fromJson(Map<String, dynamic> json) {
-    // Safely parse media list into List<String>
     List<String> images = [];
     if (json['media'] != null) {
       images = (json['media'] as List)
@@ -53,7 +52,7 @@ class ApartmentDetailsData {
           ? (json['stars_avg_stars'] as num).toDouble()
           : null,
       starsAvgRating: (json['stars_avg_rating'] as num).toDouble(),
-      images: images, // <-- assign list
+      images: images,
     );
   }
 
@@ -71,7 +70,7 @@ class ApartmentDetailsData {
       'is_available': isAvailable ? 1 : 0,
       'stars_avg_stars': starsAvgStars,
       'stars_avg_rating': starsAvgRating,
-      'images': images, // <-- store list of images
+      'images': images,
     };
   }
 

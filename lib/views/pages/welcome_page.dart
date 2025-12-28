@@ -1,10 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
-import '../../../bloc/navigation/navigation_bloc.dart';
-import '../../../bloc/navigation/navigation_event.dart';
-import '../../../bloc/navigation/navigation_state.dart';
-import '../../bloc/login/login_bloc.dart';
 import 'login_page.dart';
 import 'register_page.dart';
 
@@ -58,7 +53,6 @@ class WelcomePage extends StatelessWidget {
                   },
                   child: const Text('Login'),
                 ),
-
               ],
             ),
           ),

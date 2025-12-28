@@ -1,18 +1,43 @@
+import 'package:rent_rest/bloc/book/booking_bloc.dart';
+import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/data/constants.dart';
 import 'package:rent_rest/data/notifiers.dart';
 import 'package:rent_rest/views/pages/welcome_page.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'bloc/navigation/navigation_bloc.dart';
 import 'bloc/auth/auth_bloc.dart';
 import 'bloc/auth/auth_event.dart';
 import 'bloc/auth/auth_state.dart';
 import 'package:rent_rest/views/widget_tree.dart';
+import '../../data/base_url.dart';
+
 void main() {
   runApp(
-    BlocProvider(
-      create: (_) => AuthBloc()..add(AuthCheckStatus()),
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => AuthBloc()..add(AuthCheckStatus())),
+        BlocProvider<BookingBloc>(
+          create: (context) => BookingBloc(
+            baseUrl: BaseUrl.base_url,
+            authBloc: context.read<AuthBloc>(),
+          ),
+        ),
+
+        BlocProvider(
+          create: (context) {
+            final authBloc = context.read<AuthBloc>();
+            final authState = authBloc.state;
+            if (authState is AuthAuthenticated) {
+              String token = authState.token;
+            }
+            return BookingBloc(
+              baseUrl: BaseUrl.base_url,
+              authBloc: context.read<AuthBloc>(),
+            );
+          },
+        ),
+      ],
       child: MyApp(),
     ),
   );
@@ -51,7 +76,6 @@ class _MyAppState extends State<MyApp> {
             ),
           ),
 
-
           home: BlocBuilder<AuthBloc, AuthState>(
             builder: (context, state) {
               if (state is AuthLoading) {
@@ -72,4 +96,3 @@ class _MyAppState extends State<MyApp> {
     );
   }
 }
-
