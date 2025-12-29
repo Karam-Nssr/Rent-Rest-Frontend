@@ -46,7 +46,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final token = "2|bouQ8EKsnRaUZBziTEX0HLAxIWDbz4KJR6gfTC2ea02990ce";
+        final token = data['Token'];
 
         await storage.write(key: "Token", value: token);
 
