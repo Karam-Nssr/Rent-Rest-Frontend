@@ -10,6 +10,7 @@ class RegisterRepository {
   Future<void> register({
     required String email,
     required String password,
+    required String role,
     required String firstName,
     required String lastName,
     required String phone,
@@ -30,6 +31,7 @@ class RegisterRepository {
       'email': email,
       'password': password,
       'password_confirmation': password,
+      'role': role,
       'first_name': firstName,
       'last_name': lastName,
       'phone': phone,

@@ -11,8 +11,10 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
       emit(state.copyWith(
         email: e.email,
         password: e.password,
+        role: e.role,
       ));
     });
+
 
 
     on<SaveUserInfo>((e, emit) {
@@ -45,6 +47,7 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
       await repository.register(
         email: state.email!,
         password: state.password!,
+        role: state.role!,
         firstName: state.firstName!,
         lastName: state.lastName!,
         phone: state.phone!,
@@ -57,7 +60,7 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
     } catch (e) {
       emit(state.copyWith(
         loading: false,
-        error: "Registration failed",
+        error: e.toString(),
       ));
     }
   }

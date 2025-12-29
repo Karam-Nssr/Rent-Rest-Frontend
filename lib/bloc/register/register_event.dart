@@ -5,9 +5,15 @@ abstract class RegisterEvent {}
 class SaveAccountData extends RegisterEvent {
   final String email;
   final String password;
+  final String role;
 
-  SaveAccountData(this.email, this.password);
+   SaveAccountData({
+    required this.email,
+    required this.password,
+    required this.role,
+  });
 }
+
 
 class SaveUserInfo extends RegisterEvent {
   final String firstName;

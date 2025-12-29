@@ -11,11 +11,19 @@ class RegisterPage extends StatefulWidget {
   @override
   State<RegisterPage> createState() => _RegisterPageState();
 }
-
+enum AccountType {
+  tenant,
+  landlord,
+}
 class _RegisterPageState extends State<RegisterPage> {
   final controllerEmail = TextEditingController();
   final controllerPassword = TextEditingController();
   final controllerPasswordConfirmation = TextEditingController();
+  AccountType _accountType = AccountType.tenant;
+
+
+  String selectedRole = "tenant";
+
 
   @override
   void dispose() {
@@ -42,7 +50,14 @@ class _RegisterPageState extends State<RegisterPage> {
       return;
     }
 
-    context.read<RegisterBloc>().add(SaveAccountData(email, password));
+    context.read<RegisterBloc>().add(
+      SaveAccountData(
+        email: email,
+        password: password,
+        role: selectedRole,
+      ),
+    );
+
 
     Navigator.push(
       context,
@@ -65,7 +80,7 @@ class _RegisterPageState extends State<RegisterPage> {
           child: Column(
             children: [
               const LogoWidget(title: "Register"),
-              const SizedBox(height: 40),
+              const SizedBox(height: 30),
               TextField(
                 controller: controllerEmail,
                 decoration: const InputDecoration(
@@ -91,7 +106,31 @@ class _RegisterPageState extends State<RegisterPage> {
                   prefixIcon: Icon(Icons.lock_outline),
                 ),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 20),
+
+              RadioGroup<AccountType>(
+                groupValue: _accountType,
+                onChanged: (value) {
+                  setState(() {
+                    _accountType = value!;
+                  });
+                },
+                child: Column(
+                  children: const [
+                    RadioListTile<AccountType>(
+                      value: AccountType.tenant,
+                      title: Text("Tenant"),
+                    ),
+                    RadioListTile<AccountType>(
+                      value: AccountType.landlord,
+                      title: Text("Landlord"),
+                    ),
+                  ],
+                ),
+              ),
+
+
+
               FilledButton(
                 onPressed: () => _onNextPressed(context),
                 style: FilledButton.styleFrom(

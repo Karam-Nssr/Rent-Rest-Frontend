@@ -6,6 +6,7 @@ class RegisterState {
 
   final String? email;
   final String? password;
+  final String? role;
   final String? firstName;
   final String? lastName;
   final String? phone;
@@ -18,6 +19,7 @@ class RegisterState {
     this.error,
     this.email,
     this.password,
+    this.role,
     this.firstName,
     this.lastName,
     this.phone,
@@ -31,6 +33,7 @@ class RegisterState {
     String? error,
     String? email,
     String? password,
+    String? role,
     String? firstName,
     String? lastName,
     String? phone,
@@ -43,6 +46,7 @@ class RegisterState {
       error: error,
       email: email ?? this.email,
       password: password ?? this.password,
+      role: role ?? this.role,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       phone: phone ?? this.phone,

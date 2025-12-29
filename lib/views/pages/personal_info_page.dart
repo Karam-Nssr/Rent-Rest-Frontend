@@ -104,7 +104,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                                     child: userPhoto == null
                                         ? const Center(
                                       child: Text("Profile Photo",
-                                          style: TextStyle(fontSize: 15)),
+                                          style: TextStyle(color: Colors.black,fontSize: 15)),
                                     )
                                         : ClipRRect(
                                       borderRadius:
@@ -133,7 +133,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                                     child: idPhoto == null
                                         ? const Center(
                                       child: Text("ID Card",
-                                          style: TextStyle(fontSize: 15)),
+                                          style: TextStyle(fontSize: 15,color: Colors.black)),
                                     )
                                         : ClipRRect(
                                       borderRadius:
@@ -155,6 +155,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                         ListTile(
                           tileColor: Colors.grey.shade200,
                           title: Text(
+                            style: TextStyle(color: Colors.black),
                             birthday == null
                                 ? "Select Birthday"
                                 : "Birthday: ${birthday!.toLocal().toIso8601String().substring(0, 10)}",
