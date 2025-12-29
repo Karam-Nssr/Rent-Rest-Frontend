@@ -11,14 +11,13 @@ class Navbar extends StatelessWidget {
       builder: (context, selectedPage, child) {
         return NavigationBar(
           destinations: const [
+            NavigationDestination(icon: Icon(Icons.home_filled), label: 'Home'),
             NavigationDestination(
-              icon: Icon(Icons.home_filled),
-              label: 'Home',
+              icon: Icon(Icons.favorite_border),
+              selectedIcon: Icon(Icons.favorite, color: Colors.red),
+              label: 'My Listings',
             ),
-            NavigationDestination(
-              icon: Icon(Icons.person),
-              label: 'Profile',
-            ),
+            NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
           ],
           onDestinationSelected: (int value) {
             selectedPageNotifier.value = value;

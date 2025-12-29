@@ -106,6 +106,7 @@ class OwnerHomePage extends StatelessWidget {
                 city: context.read<OwnerApartmentCubit>().myAppartmentModel[index].city ?? '',
                 description: context.read<OwnerApartmentCubit>().myAppartmentModel[index].description ?? '',
                 price: context.read<OwnerApartmentCubit>().myAppartmentModel[index].price.toString() ?? '',
+                id: context.read<OwnerApartmentCubit>().myAppartmentModel[index].id ?? 0,
               ),
             );
           },

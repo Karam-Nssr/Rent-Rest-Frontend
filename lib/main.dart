@@ -1,8 +1,5 @@
 import 'package:rent_rest/data/constants.dart';
-import 'package:rent_rest/data/dio_helper.dart';
 import 'package:rent_rest/data/notifiers.dart';
-import 'package:rent_rest/views/pages/add_apartment_page.dart';
-import 'package:rent_rest/views/pages/owner_home_page.dart';
 import 'package:rent_rest/views/pages/welcome_page.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,11 +8,37 @@ import 'bloc/auth/auth_bloc.dart';
 import 'bloc/auth/auth_event.dart';
 import 'bloc/auth/auth_state.dart';
 import 'package:rent_rest/views/widget_tree.dart';
+import '../../data/base_url.dart';
+import 'bloc/book/booking_bloc.dart';
+import 'data/dio_helper.dart';
+
 void main() {
   DioHelper.init();
   runApp(
-    BlocProvider(
-      create: (_) => AuthBloc()..add(AuthCheckStatus()),
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => AuthBloc()..add(AuthCheckStatus())),
+        BlocProvider<BookingBloc>(
+          create: (context) => BookingBloc(
+            baseUrl: BaseUrl.base_url,
+            authBloc: context.read<AuthBloc>(),
+          ),
+        ),
+
+        BlocProvider(
+          create: (context) {
+            final authBloc = context.read<AuthBloc>();
+            final authState = authBloc.state;
+            if (authState is AuthAuthenticated) {
+              String token = authState.token;
+            }
+            return BookingBloc(
+              baseUrl: BaseUrl.base_url,
+              authBloc: context.read<AuthBloc>(),
+            );
+          },
+        ),
+      ],
       child: MyApp(),
     ),
   );

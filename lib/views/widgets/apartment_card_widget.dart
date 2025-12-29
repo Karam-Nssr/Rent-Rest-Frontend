@@ -23,7 +23,7 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => ApartmentDetailPage(apt: widget.apt),
+              builder: (_) => ApartmentDetailPage(apartmentId: widget.apt.id,),
             ),
           );
         },
@@ -31,7 +31,9 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
               child: Image.network(
                 widget.apt.image,
                 width: double.infinity,
@@ -39,7 +41,6 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
                 fit: BoxFit.cover,
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.all(12.0),
               child: Row(
