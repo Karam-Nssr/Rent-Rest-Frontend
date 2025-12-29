@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../data/dio_helper.dart';
@@ -8,7 +9,9 @@ import '../../../models/profile_model.dart';
 part 'profile_state.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {
-  ProfileCubit() : super(ProfileInitial());
+
+  ProfileCubit() : super(ProfileInitial())
+  { loadToken();}
 
   final ImagePicker picker = ImagePicker();
 
@@ -21,23 +24,34 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
+  String? token;
+
+  Future<String> loadToken() async {
+    final storage = FlutterSecureStorage();
+    token = await storage.read(key: "Token");
+    return token ?? '';
+  }
+
   ProfileModel? profileModel;
 
-  void getProfile() {
+  Future<void> getProfile() async {
     emit(GetProfileLoadingState());
+
+    if (token == null) {
+      await loadToken();
+    }
 
     DioHelper.getData(
       url: 'user',
-      token: 'Bearer 3|cY1sOlFQpp6xHcdMfSDDZRK6g2Mz1Iy3JlF6XPuG24825520',
+      token: 'Bearer $token',
     ).then((value) {
       profileModel = ProfileModel.fromJson(value.data);
-      print("Profile profile succsess: $value");
       emit(GetProfileSuccessState());
     }).catchError((error) {
-      print("Profile error: $error");
       emit(GetProfileFailureState());
     });
   }
+
 
   void removeProfileImage() {
     emit(ProfileImageUpdated(null));

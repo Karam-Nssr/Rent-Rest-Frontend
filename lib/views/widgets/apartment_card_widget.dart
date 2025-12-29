@@ -5,7 +5,9 @@ import 'package:rent_rest/views/pages/apartment_details_page.dart';
 
 class ApartmentCardWidget extends StatefulWidget {
   final Apartment apt;
-  const ApartmentCardWidget({super.key, required this.apt});
+  final bool showDelete;
+  final VoidCallback? onDeleteTap;
+  const ApartmentCardWidget({super.key, required this.apt, this.showDelete = false, this.onDeleteTap});
 
   @override
   State<ApartmentCardWidget> createState() => _ApartmentCardWidgetState();
@@ -38,15 +40,26 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
                 fit: BoxFit.cover,
               ),
             ),
+
             Padding(
               padding: const EdgeInsets.all(12.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Text(widget.apt.description,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text("${widget.apt.city} • \$${(double.parse(widget.apt.price) * 30).toStringAsFixed(2)}"),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(widget.apt.description,
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        Text("${widget.apt.city} • \$${(double.parse(widget.apt.price) * 30).toStringAsFixed(2)}"),
+                      ],
+                    ),
+                  ),
+                  if(widget.showDelete) IconButton(
+                    onPressed: widget.onDeleteTap,
+                    icon:Icon(Icons.delete, color: Colors.red,),
+                  )
                 ],
               ),
             ),

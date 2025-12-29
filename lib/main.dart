@@ -55,7 +55,7 @@ class _MyAppState extends State<MyApp> {
             ),
           ),
 
-          home: const OwnerHomePage(),
+         home: const OwnerHomePage(),
 
           // home: BlocBuilder<AuthBloc, AuthState>(
           //   builder: (context, state) {
