@@ -78,7 +78,7 @@ class _HomePageState extends State<HomePage> {
       query['roomNum'] = [roomNum.toString()];
     }
     if (stars > 0) {
-      query['min_stars'] = [stars.toString()];
+      query['stars'] = [stars.toString()];
     }
     if (isFurnished) {
       query['is_furnished'] = ['1'];
@@ -104,6 +104,8 @@ class _HomePageState extends State<HomePage> {
         "Accept": "application/json",
       },
     );
+    print("--------------------");
+    print(response.body);
 
     if (response.statusCode == 200) {
       final Map<String, dynamic> jsonData = json.decode(response.body);

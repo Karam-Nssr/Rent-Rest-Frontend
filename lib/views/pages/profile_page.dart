@@ -83,13 +83,6 @@ class _ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xffF6F8FA),
-      appBar: AppBar(
-        title: const Text('Profile'),
-        //centerTitle: true,
-        backgroundColor: Colors.teal,
-        elevation: 0,
-      ),
       body: BlocBuilder<ProfileCubit, ProfileState>(
         builder: (context, state) {
           final cubit = context.read<ProfileCubit>();

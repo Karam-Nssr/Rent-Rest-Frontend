@@ -21,7 +21,7 @@ class WidgetTree extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Nigga'),
+        title: Text('Rent & Rest'),
         centerTitle: true,
         actions: [
           IconButton(onPressed: () async{
