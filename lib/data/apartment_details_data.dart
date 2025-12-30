@@ -12,6 +12,7 @@ class ApartmentDetailsData {
   final double? starsAvgStars;
   final double starsAvgRating;
   final List<String> images;
+  final String type;
 
   ApartmentDetailsData({
     required this.id,
@@ -27,6 +28,7 @@ class ApartmentDetailsData {
     this.starsAvgStars,
     required this.starsAvgRating,
     required this.images,
+    required this.type,
   });
 
   factory ApartmentDetailsData.fromJson(Map<String, dynamic> json) {
@@ -38,21 +40,28 @@ class ApartmentDetailsData {
     }
 
     return ApartmentDetailsData(
-      id: json['id'],
-      city: json['city'],
-      price: json['price'],
-      description: json['description'],
-      roomNum: json['roomNum'],
-      bedNum: json['bedNum'],
-      bathNum: json['bathNum'],
-      size: json['size'],
+      id: json['id'] ?? 0,
+      city: json['city'] ?? '',
+      price: json['price'].toString(),
+      description: json['description'] ?? '',
+      roomNum: json['roomNum'] ?? 0,
+      bedNum: json['bedNum'] ?? 0,
+      bathNum: json['bathNum'] ?? 0,
+      size: json['size'] ?? 0,
       isFurnished: json['is_furnished'] == 1,
       isAvailable: json['is_available'] == 1,
+
       starsAvgStars: json['stars_avg_stars'] != null
           ? (json['stars_avg_stars'] as num).toDouble()
           : null,
-      starsAvgRating: (json['stars_avg_rating'] as num).toDouble(),
+
+      starsAvgRating: json['stars_avg_stars'] != null
+          ? (json['stars_avg_stars'] as num).toDouble()
+          : 0.0,
+
       images: images,
+
+      type: json['type'] ?? "apartment",
     );
   }
 
@@ -71,6 +80,7 @@ class ApartmentDetailsData {
       'stars_avg_stars': starsAvgStars,
       'stars_avg_rating': starsAvgRating,
       'images': images,
+      'type': type,
     };
   }
 
@@ -90,7 +100,8 @@ ApartmentDetailsData(
   isAvailable: $isAvailable,
   starsAvgStars: $starsAvgStars,
   starsAvgRating: $starsAvgRating,
-  images: $images
+  images: $images,
+  type: $type
 )
 ''';
   }

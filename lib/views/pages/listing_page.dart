@@ -60,7 +60,6 @@ class _FavoritesPageState extends State<FavoritesPage>
     final authState = context.read<AuthBloc>().state as AuthAuthenticated;
     final token = authState.token;
 
-    // 1. Load favorite IDs
     final favRes = await http.get(
       Uri.parse("${BaseUrl.base_url}api/favorites"),
       headers: {"Authorization": "Bearer $token", "Accept": "application/json"},
@@ -74,7 +73,6 @@ class _FavoritesPageState extends State<FavoritesPage>
     final favList = jsonDecode(favRes.body) as List;
     final ids = favList.map((e) => e['id'] as int).toList();
 
-    // 2. Load full apartment details
     List<ApartmentDetailsData> list = [];
 
     for (final id in ids) {
@@ -104,13 +102,11 @@ class _FavoritesPageState extends State<FavoritesPage>
 
     final url = "${BaseUrl.base_url}api/favorites/$id";
 
-    // 1. Remove from backend (same as details page)
     await http.delete(
       Uri.parse(url),
       headers: {"Authorization": "Bearer $token", "Accept": "application/json"},
     );
 
-    // 2. Remove from UI instantly
     setState(() {
       favoriteApartments.removeAt(index);
     });
@@ -167,7 +163,6 @@ class _BookingsPageState extends State<BookingsPage>
   void didChangeDependencies() {
     super.didChangeDependencies();
     print("BookingsPage: loading bookings");
-    // Load bookings every time the page becomes active
     context.read<BookingBloc>().add(LoadUserBookings());
   }
 

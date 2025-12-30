@@ -77,25 +77,23 @@ class _MyAppState extends State<MyApp> {
             ),
           ),
 
-         //home: const OwnerHomePage(),
+          //home: const OwnerHomePage(),
+          home: BlocBuilder<AuthBloc, AuthState>(
+            builder: (context, state) {
+              if (state is AuthLoading) {
+                return const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                );
+              }
 
-           home: BlocBuilder<AuthBloc, AuthState>(
-             builder: (context, state) {
-               if (state is AuthLoading) {
-                 return const Scaffold(
-                   body: Center(child: CircularProgressIndicator()),
-                 );
-               }
-
-               if (state is AuthAuthenticated) {
-                 return const WidgetTree();
-               }
-               return const WelcomePage();
-             },
-           ),
+              if (state is AuthAuthenticated) {
+                return const WidgetTree();
+              }
+              return const WelcomePage();
+            },
+          ),
         );
       },
     );
   }
 }
-

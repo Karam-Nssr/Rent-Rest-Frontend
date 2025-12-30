@@ -42,8 +42,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         body: jsonEncode({"login": event.login, "password": event.password}),
       );
 
-      print(response.body);
-
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final token = data['Token'];

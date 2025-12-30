@@ -33,38 +33,32 @@ class ApartmentDetailsBloc
 
     final token = authState.token;
 
-    try {
-      final res = await http.get(
-        Uri.parse("${BaseUrl.base_url}api/apartment/${event.id}"),
-        headers: {
-          "Authorization": "Bearer $token",
-          "Accept": "application/json",
-        },
+    // try {
+    final res = await http.get(
+      Uri.parse("${BaseUrl.base_url}api/apartment/${event.id}"),
+      headers: {"Authorization": "Bearer $token", "Accept": "application/json"},
+    );
+
+    if (res.statusCode == 200) {
+      final jsonData = jsonDecode(res.body);
+      print("Apartment raw response: $jsonData");
+      final apt = ApartmentDetailsData.fromJson(jsonData);
+
+      final current = state;
+
+      final existingFavorites = current is ApartmentDetailsLoaded
+          ? current.favoriteIds
+          : <int>[];
+
+      emit(
+        ApartmentDetailsLoaded(apartment: apt, favoriteIds: existingFavorites),
       );
-
-      if (res.statusCode == 200) {
-        print("============Res:$res");
-        final jsonData = jsonDecode(res.body);
-        final apt = ApartmentDetailsData.fromJson(jsonData);
-
-        final current = state;
-
-        final existingFavorites = current is ApartmentDetailsLoaded
-            ? current.favoriteIds
-            : <int>[];
-
-        emit(
-          ApartmentDetailsLoaded(
-            apartment: apt,
-            favoriteIds: existingFavorites,
-          ),
-        );
-      } else {
-        emit(ApartmentDetailsError("Failed to load apartment"));
-      }
-    } catch (e) {
-      emit(ApartmentDetailsError("Network error"));
+    } else {
+      emit(ApartmentDetailsError("Failed to load apartment"));
     }
+    // } catch (e) {
+    //   emit(ApartmentDetailsError("Network error"));
+    // }
   }
 
   //favorite

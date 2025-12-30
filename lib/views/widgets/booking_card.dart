@@ -19,7 +19,11 @@ class BookingCard extends StatefulWidget {
   State<BookingCard> createState() => _BookingCardState();
 }
 
-class _BookingCardState extends State<BookingCard> {
+class _BookingCardState extends State<BookingCard>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   ApartmentDetailsData? apartment;
   bool loading = true;
 
@@ -50,6 +54,123 @@ class _BookingCardState extends State<BookingCard> {
     }
   }
 
+  Future<void> _editPendingBookingWithDates(
+    DateTime start,
+    DateTime end,
+  ) async {
+    final authState = context.read<AuthBloc>().state as AuthAuthenticated;
+    final token = authState.token;
+
+    final url = Uri.parse(
+      "${BaseUrl.base_url}api/book/${widget.booking['id']}/pending",
+    );
+
+    final res = await http.put(
+      url,
+      headers: {
+        "Authorization": "Bearer $token",
+        "Accept": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: {
+        "startDate": start.toIso8601String().split('T')[0],
+        "endDate": end.toIso8601String().split('T')[0],
+      },
+    );
+
+    if (!mounted) return;
+
+    print("Status: ${res.statusCode}");
+    print("Response: ${res.body}");
+
+    if (res.statusCode == 200) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Booking updated successfully")));
+      context.read<BookingBloc>().add(LoadUserBookings());
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Failed to update booking")));
+    }
+  }
+
+  void _showEditDialog() {
+    DateTime startDate = DateTime.parse(widget.booking['startDate']);
+    DateTime endDate = DateTime.parse(widget.booking['endDate']);
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: const Text("Edit Booking"),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Start date picker
+                  ListTile(
+                    leading: const Icon(Icons.calendar_today),
+                    title: Text("Start: ${startDate.toString().split(' ')[0]}"),
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: startDate,
+                        firstDate: startDate, // FIXED
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          startDate = picked;
+                          if (endDate.isBefore(startDate)) {
+                            endDate = startDate;
+                          }
+                        });
+                      }
+                    },
+                  ),
+
+                  // End date picker
+                  ListTile(
+                    leading: const Icon(Icons.calendar_today),
+                    title: Text("End: ${endDate.toString().split(' ')[0]}"),
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: endDate,
+                        firstDate: startDate, // FIXED
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          endDate = picked;
+                        });
+                      }
+                    },
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text("Cancel"),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _editPendingBookingWithDates(startDate, endDate);
+                  },
+                  child: const Text("Save Changes"),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   Future<void> _cancelBooking(int id) async {
     final authState = context.read<AuthBloc>().state as AuthAuthenticated;
     final token = authState.token;
@@ -60,10 +181,7 @@ class _BookingCardState extends State<BookingCard> {
       url,
       headers: {"Authorization": "Bearer $token", "Accept": "application/json"},
     );
-
-    print("Status Code: ${res.statusCode}");
-    print("Response Body: ${res.body}");
-
+    if (!mounted) return;
     if (res.statusCode == 200) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Booking canceled successfully")),
@@ -74,6 +192,69 @@ class _BookingCardState extends State<BookingCard> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Failed to cancel booking: ${res.statusCode}")),
       );
+    }
+  }
+
+  // EDIT LOGIC
+  void _editBooking() {
+    final status = widget.booking['status'];
+
+    if (status == "pending") {
+      _editPendingBooking();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("This booking cannot be edited")),
+      );
+    }
+  }
+
+  Future<void> _editPendingBooking() async {
+    final authState = context.read<AuthBloc>().state as AuthAuthenticated;
+    final token = authState.token;
+
+    final url = Uri.parse(
+      "${BaseUrl.base_url}api/book/${widget.booking['id']}/pending",
+    );
+
+    try {
+      final res = await http.put(
+        url,
+        headers: {
+          "Authorization": "Bearer $token",
+          "Accept": "application/json",
+          "Content-Type":
+              "application/x-www-form-urlencoded", // ✅ Required for Flutter Web
+        },
+        body: {
+          "startDate": widget.booking['startDate'],
+          "endDate": widget.booking['endDate'],
+        },
+      );
+
+      if (!mounted) return;
+
+      print("Status: ${res.statusCode}");
+      print("Response: ${res.body}");
+
+      if (res.statusCode == 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Booking updated successfully")),
+        );
+        context.read<BookingBloc>().add(LoadUserBookings());
+      } else {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Failed to update booking")));
+      }
+    } catch (e) {
+      print("---- ERROR ----");
+      print(e);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Network error: $e")));
     }
   }
 
@@ -94,6 +275,8 @@ class _BookingCardState extends State<BookingCard> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+
     if (loading) {
       return const Padding(
         padding: EdgeInsets.all(16),
@@ -102,6 +285,8 @@ class _BookingCardState extends State<BookingCard> {
     }
 
     final status = widget.booking['status'];
+
+    final bool showMenu = status == "pending";
 
     return Card(
       elevation: 3,
@@ -148,40 +333,46 @@ class _BookingCardState extends State<BookingCard> {
                         ),
                       ),
 
-                      PopupMenuButton<String>(
-                        onSelected: (value) {
-                          if (value == "edit") {
-                            // TODO: edit
-                          } else if (value == "cancel") {
-                            _cancelBooking(widget.booking['id']);
-                          }
-                        },
-                        itemBuilder: (context) => [
-                          const PopupMenuItem(
-                            value: "edit",
-                            child: Row(
-                              children: [
-                                Icon(Icons.edit, size: 18),
-                                SizedBox(width: 8),
-                                Text("Edit"),
-                              ],
+                      // MENU ONLY FOR PENDING
+                      if (showMenu)
+                        PopupMenuButton<String>(
+                          onSelected: (value) {
+                            if (value == "edit") {
+                              _showEditDialog();
+                            } else if (value == "cancel") {
+                              _cancelBooking(widget.booking['id']);
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            const PopupMenuItem(
+                              value: "edit",
+                              child: Row(
+                                children: [
+                                  Icon(Icons.edit, size: 18),
+                                  SizedBox(width: 8),
+                                  Text("Edit"),
+                                ],
+                              ),
                             ),
-                          ),
-                          const PopupMenuItem(
-                            value: "cancel",
-                            child: Row(
-                              children: [
-                                Icon(Icons.cancel, size: 18, color: Colors.red),
-                                SizedBox(width: 8),
-                                Text(
-                                  "Cancel",
-                                  style: TextStyle(color: Colors.red),
-                                ),
-                              ],
+                            const PopupMenuItem(
+                              value: "cancel",
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.cancel,
+                                    size: 18,
+                                    color: Colors.red,
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    "Cancel",
+                                    style: TextStyle(color: Colors.red),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
                     ],
                   ),
 

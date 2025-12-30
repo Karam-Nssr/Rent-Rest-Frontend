@@ -32,28 +32,35 @@ class AddApartmentPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                         child: cubit.apartmentImage != null
                             ? Image.memory(
-                          cubit.apartmentImage!,
-                          height: 200,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        )
+                                cubit.apartmentImage!,
+                                height: 200,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                              )
                             : Image.network(
-                          'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2',
-                          height: 200,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        ),
+                                'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2',
+                                height: 200,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                              ),
                       ),
                       CircleAvatar(
                         radius: 22,
                         backgroundColor: Colors.teal,
                         child: IconButton(
-                          icon: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
+                          icon: const Icon(
+                            Icons.camera_alt,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                           onPressed: () {
                             showModalBottomSheet(
                               context: context,
                               shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(20),
+                                ),
+                              ),
                               builder: (_) => Padding(
                                 padding: const EdgeInsets.all(12),
                                 child: Column(
@@ -95,28 +102,73 @@ class AddApartmentPage extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  _buildCard(title: "Apartment Info", children: [
-                    _field("Description", cubit.descriptionController, Icons.description),
-                    _field("Monthly Price", cubit.priceController, Icons.attach_money, TextInputType.number),
-                    _field("Area (m²)", cubit.sizeController, Icons.square_foot, TextInputType.number),
-                  ]),
-                  _buildCard(title: "Rooms Details", children: [
-                    _field("Rooms Count", cubit.roomNumberController, Icons.meeting_room, TextInputType.number),
-                    _field("Beds Count", cubit.bedNumberController, Icons.bed, TextInputType.number),
-                    _field("Bathrooms Count", cubit.bathNumberController, Icons.bathtub, TextInputType.number),
-                  ]),
+                  _buildCard(
+                    title: "Apartment Info",
+                    children: [
+                      _field(
+                        "Description",
+                        cubit.descriptionController,
+                        Icons.description,
+                      ),
+                      _field(
+                        "Monthly Price",
+                        cubit.priceController,
+                        Icons.attach_money,
+                        TextInputType.number,
+                      ),
+                      _field(
+                        "Area (m²)",
+                        cubit.sizeController,
+                        Icons.square_foot,
+                        TextInputType.number,
+                      ),
+                    ],
+                  ),
+                  _buildCard(
+                    title: "Rooms Details",
+                    children: [
+                      _field(
+                        "Rooms Count",
+                        cubit.roomNumberController,
+                        Icons.meeting_room,
+                        TextInputType.number,
+                      ),
+                      _field(
+                        "Beds Count",
+                        cubit.bedNumberController,
+                        Icons.bed,
+                        TextInputType.number,
+                      ),
+                      _field(
+                        "Bathrooms Count",
+                        cubit.bathNumberController,
+                        Icons.bathtub,
+                        TextInputType.number,
+                      ),
+                    ],
+                  ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Availability', style: TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text(cubit.isAvailable ? 'Available' : 'Not Available'),
+                    title: const Text(
+                      'Availability',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      cubit.isAvailable ? 'Available' : 'Not Available',
+                    ),
                     activeColor: Colors.teal,
                     value: cubit.isAvailable,
                     onChanged: cubit.changeAvailability,
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Furnished', style: TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text(cubit.isAvailable ? 'Furnished' : 'Not Furnished'),
+                    title: const Text(
+                      'Furnished',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      cubit.isAvailable ? 'Furnished' : 'Not Furnished',
+                    ),
                     activeColor: Colors.teal,
                     value: cubit.isAvailable,
                     onChanged: cubit.changeFurnished,
@@ -129,8 +181,13 @@ class AddApartmentPage extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.teal,
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       child: state is CreateAppartmentLoadingState
                           ? const CircularProgressIndicator(color: Colors.white)
@@ -152,17 +209,27 @@ class AddApartmentPage extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Padding(
         padding: const EdgeInsets.all(18),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 16),
-          ...children
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            ...children,
+          ],
+        ),
       ),
     );
   }
 
-  Widget _field(String label, TextEditingController controller, IconData icon,
-      [TextInputType type = TextInputType.text]) {
+  Widget _field(
+    String label,
+    TextEditingController controller,
+    IconData icon, [
+    TextInputType type = TextInputType.text,
+  ]) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: TextField(
@@ -173,13 +240,21 @@ class AddApartmentPage extends StatelessWidget {
           prefixIcon: Icon(icon, color: Colors.blueGrey),
           filled: true,
           fillColor: Colors.grey.shade50,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide.none,
+          ),
         ),
       ),
     );
   }
 
-  Widget _optionTile({required IconData icon, required String title, Color color = Colors.teal, required VoidCallback onTap}) {
+  Widget _optionTile({
+    required IconData icon,
+    required String title,
+    Color color = Colors.teal,
+    required VoidCallback onTap,
+  }) {
     return ListTile(
       leading: Icon(icon, color: color),
       title: Text(title),

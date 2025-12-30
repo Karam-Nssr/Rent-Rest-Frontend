@@ -6,7 +6,6 @@ import 'dart:convert';
 
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/bloc/book/booking_state.dart';
-import 'package:rent_rest/data/base_url.dart';
 
 class BookingBloc extends Bloc<BookingEvent, BookingState> {
   final String baseUrl;
@@ -34,23 +33,21 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     }
 
     final token = authState.token;
-    print("TOKEN = $token");
     try {
-    final res = await http.get(
-      Uri.parse("http://165.227.162.173/api/indexUserBooking"),
-      headers: {"Authorization": "Bearer $token", "Accept": "application/json"},
-    );
-    print("STATUS = ${res.statusCode}");
-    print("RAW BODY = ${res.body}");
-    if (res.statusCode == 200) {
-      final data = jsonDecode(res.body);
-      print("THE_BOOKING_DATA ==============================");
-      print(data);
+      final res = await http.get(
+        Uri.parse("http://165.227.162.173/api/indexUserBooking"),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Accept": "application/json",
+        },
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
 
-      emit(BookingLoaded(data));
-    } else {
-      emit(BookingFailure("Failed to load user bookings"));
-    }
+        emit(BookingLoaded(data));
+      } else {
+        emit(BookingFailure("Failed to load user bookings"));
+      }
     } catch (e) {
       emit(BookingFailure(e.toString()));
     }
@@ -103,7 +100,7 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
       return;
     }
     final token = authState.token;
-    print("THE TOKEN $token ====================");
+
     try {
       final res = await http.post(
         Uri.parse("${baseUrl}api/book"),
@@ -128,6 +125,8 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
             "Sorry, the apartment is already booked on that date!!",
           ),
         );
+      } else if (res.statusCode == 422) {
+        emit(BookingFailure("Sorry, End date must be after start date"));
       } else {
         emit(BookingFailure("Failed to create booking. (${res.statusCode})"));
       }

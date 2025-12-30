@@ -28,7 +28,7 @@ class ApartmentInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const SizedBox(height: 10),
+        const SizedBox(height: 15),
 
         // Location
         _buildCard(
@@ -49,14 +49,14 @@ class ApartmentInfo extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 20),
+        const SizedBox(height: 10),
 
         // Features
         _buildCard(
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildFeature(Icons.bed, "$bedNum Beds"),
+              _buildFeature(Icons.king_bed, "$bedNum Beds"),
               _buildFeature(Icons.bathtub, "$bathNum Baths"),
               _buildFeature(Icons.meeting_room, "$roomNum Rooms"),
               _buildFeature(Icons.square_foot, "$size m²"),
@@ -64,12 +64,20 @@ class ApartmentInfo extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 20),
+        const SizedBox(height: 10),
 
         // Description
-        _buildCard(Text(description, style: const TextStyle(fontSize: 18))),
-
-        const SizedBox(height: 20),
+        _buildCard(
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              description,
+              style: const TextStyle(fontSize: 18),
+              textAlign: TextAlign.left,
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
 
         // Owner
         _buildCard(
@@ -139,6 +147,7 @@ class ApartmentInfo extends StatelessWidget {
   // Helper: Card wrapper
   Widget _buildCard(Widget child) {
     return Card(
+      color: Colors.grey.shade50,
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(padding: const EdgeInsets.all(12.0), child: child),
