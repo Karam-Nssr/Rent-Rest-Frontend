@@ -33,6 +33,69 @@ class _BookingCardState extends State<BookingCard>
     _loadApartment();
   }
 
+  Future<void> _submitRating(
+    int apartmentId,
+    int stars,
+    bool hasRated,
+    BuildContext dialogContext,
+  ) async {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is! AuthAuthenticated) return;
+
+    final token = authState.token;
+
+    final url = Uri.parse(
+      "${BaseUrl.base_url}api/apartments/$apartmentId/star",
+    );
+
+    final headers = {
+      "Authorization": "Bearer $token",
+      "Accept": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
+    };
+
+    final body = {"stars": stars.toString()};
+
+    final res = hasRated
+        ? await http.put(url, headers: headers, body: body)
+        : await http.post(url, headers: headers, body: body);
+
+    Navigator.pop(dialogContext);
+
+    setState(() {});
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(hasRated ? "Rating updated!" : "Rating submitted!"),
+      ),
+    );
+  }
+
+  Future<int?> fetchUserRating(int apartmentId) async {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is! AuthAuthenticated) return null;
+
+    final token = authState.token;
+    final url = Uri.parse(
+      "${BaseUrl.base_url}api/apartments/$apartmentId/mystar",
+    );
+
+    final res = await http.get(
+      url,
+      headers: {"Authorization": "Bearer $token", "Accept": "application/json"},
+    );
+
+    if (res.statusCode == 200) {
+      final data = jsonDecode(res.body);
+      return int.tryParse(data['stars'].toString());
+    } else if (res.statusCode == 420) {
+      return null;
+    } else {
+      print("Error: ${res.statusCode} ${res.body}");
+      return null;
+    }
+  }
+
   Future<void> _loadApartment() async {
     final authState = context.read<AuthBloc>().state as AuthAuthenticated;
     final token = authState.token;
@@ -95,6 +158,87 @@ class _BookingCardState extends State<BookingCard>
     }
   }
 
+  void _showRatingPopup(
+    BuildContext context,
+    int apartmentId,
+    bool hasRated,
+    int previousStars,
+  ) {
+    int selectedStars = previousStars;
+    int hoveredStars = 0;
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: const Text("Rate This Apartment"),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (index) {
+                      final starIndex = index + 1;
+                      final isFilled =
+                          starIndex <=
+                          (selectedStars > 0 ? selectedStars : hoveredStars);
+
+                      return MouseRegion(
+                        onEnter: (_) => setState(() {
+                          hoveredStars = starIndex;
+                        }),
+                        onExit: (_) => setState(() {
+                          hoveredStars = 0;
+                        }),
+                        child: GestureDetector(
+                          onTap: () => setState(() {
+                            selectedStars = starIndex;
+                          }),
+                          child: Icon(
+                            starIndex <=
+                                    (hoveredStars > 0
+                                        ? hoveredStars
+                                        : selectedStars)
+                                ? Icons.star
+                                : Icons.star_border,
+                            color: Colors.amber,
+                            size: 32,
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: selectedStars > 0
+                        ? () => _submitRating(
+                            apartmentId,
+                            selectedStars,
+                            hasRated,
+                            dialogContext,
+                          )
+                        : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                    ),
+                    child: const Text("Submit Rating"),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _showEditDialog() {
     DateTime startDate = DateTime.parse(widget.booking['startDate']);
     DateTime endDate = DateTime.parse(widget.booking['endDate']);
@@ -117,7 +261,7 @@ class _BookingCardState extends State<BookingCard>
                       final picked = await showDatePicker(
                         context: context,
                         initialDate: startDate,
-                        firstDate: startDate, // FIXED
+                        firstDate: startDate,
                         lastDate: DateTime(2100),
                       );
                       if (picked != null) {
@@ -139,7 +283,7 @@ class _BookingCardState extends State<BookingCard>
                       final picked = await showDatePicker(
                         context: context,
                         initialDate: endDate,
-                        firstDate: startDate, // FIXED
+                        firstDate: startDate,
                         lastDate: DateTime(2100),
                       );
                       if (picked != null) {
@@ -195,81 +339,18 @@ class _BookingCardState extends State<BookingCard>
     }
   }
 
-  // EDIT LOGIC
-  void _editBooking() {
-    final status = widget.booking['status'];
-
-    if (status == "pending") {
-      _editPendingBooking();
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("This booking cannot be edited")),
-      );
-    }
-  }
-
-  Future<void> _editPendingBooking() async {
-    final authState = context.read<AuthBloc>().state as AuthAuthenticated;
-    final token = authState.token;
-
-    final url = Uri.parse(
-      "${BaseUrl.base_url}api/book/${widget.booking['id']}/pending",
-    );
-
-    try {
-      final res = await http.put(
-        url,
-        headers: {
-          "Authorization": "Bearer $token",
-          "Accept": "application/json",
-          "Content-Type":
-              "application/x-www-form-urlencoded", // ✅ Required for Flutter Web
-        },
-        body: {
-          "startDate": widget.booking['startDate'],
-          "endDate": widget.booking['endDate'],
-        },
-      );
-
-      if (!mounted) return;
-
-      print("Status: ${res.statusCode}");
-      print("Response: ${res.body}");
-
-      if (res.statusCode == 200) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Booking updated successfully")),
-        );
-        context.read<BookingBloc>().add(LoadUserBookings());
-      } else {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text("Failed to update booking")));
-      }
-    } catch (e) {
-      print("---- ERROR ----");
-      print(e);
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Network error: $e")));
-    }
-  }
-
   Color _statusColor(String status) {
     switch (status) {
       case "pending":
-        return Colors.orange;
+        return const Color(0xFFF4A259);
       case "booked":
-        return Colors.green;
+        return const Color(0xFF4CAF50);
       case "canceled":
-        return Colors.red;
-      case "old":
-        return Colors.grey;
+        return const Color(0xFFE57373);
+      case "completed":
+        return const Color(0xFF64B5F6);
       default:
-        return Colors.blueGrey;
+        return const Color(0xFF78909C);
     }
   }
 
@@ -285,7 +366,7 @@ class _BookingCardState extends State<BookingCard>
     }
 
     final status = widget.booking['status'];
-
+    final isCompleted = widget.booking['status'] == 'completed';
     final bool showMenu = status == "pending";
 
     return Card(
@@ -333,7 +414,7 @@ class _BookingCardState extends State<BookingCard>
                         ),
                       ),
 
-                      // MENU ONLY FOR PENDING
+                      // MENU FOR PENDING
                       if (showMenu)
                         PopupMenuButton<String>(
                           onSelected: (value) {
@@ -403,6 +484,53 @@ class _BookingCardState extends State<BookingCard>
                       ),
                     ),
                   ),
+                  if (isCompleted)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8.0, right: 12),
+                        child: FutureBuilder<int?>(
+                          future: fetchUserRating(apartment!.id),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const CircularProgressIndicator();
+                            }
+
+                            final userRating = snapshot.data;
+                            final hasRated = userRating != null;
+
+                            return ElevatedButton.icon(
+                              onPressed: () => _showRatingPopup(
+                                context,
+                                apartment!.id,
+                                hasRated,
+                                userRating ?? 0,
+                              ),
+                              icon: const Icon(Icons.star_rate, size: 18),
+                              label: Text(
+                                hasRated ? "Edit Rating" : "Rate Apartment",
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xff37474f),
+                                foregroundColor: const Color(0xFFFFD700),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 10,
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
