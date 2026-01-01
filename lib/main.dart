@@ -79,39 +79,16 @@ class _MyAppState extends State<MyApp> {
     return ValueListenableBuilder(
       valueListenable: isDarkMode,
       builder: (context, isDark, _) {
-        final baseTheme = isDark ? ThemeData.dark() : ThemeData.light();
-
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: baseTheme.copyWith(
+          theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(
               seedColor: Colors.teal,
               brightness: isDark ? Brightness.dark : Brightness.light,
             ),
-            scaffoldBackgroundColor: isDark
-                ? const Color(0xFF121212)
-                : Colors.white,
-            cardColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-            appBarTheme: AppBarTheme(
-              backgroundColor: isDark ? const Color(0xFF1A1A1A) : Colors.teal,
-              foregroundColor: Colors.white,
-              elevation: 0,
-            ),
-            textTheme: Theme.of(context).textTheme.apply(
-              bodyColor: isDark ? Colors.white : Colors.black,
-              displayColor: isDark ? Colors.white : Colors.black,
-            ),
-            elevatedButtonTheme: ElevatedButtonThemeData(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark ? Colors.tealAccent : Colors.teal,
-                foregroundColor: isDark ? Colors.black : Colors.white,
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
           ),
+
+          // home: const OwnerHomePage(),
           home: BlocBuilder<AuthBloc, AuthState>(
             builder: (context, state) {
               if (state is AuthLoading) {
@@ -119,6 +96,7 @@ class _MyAppState extends State<MyApp> {
                   body: Center(child: CircularProgressIndicator()),
                 );
               }
+
               if (state is AuthAuthenticated) {
                 return const WidgetTree();
               }
