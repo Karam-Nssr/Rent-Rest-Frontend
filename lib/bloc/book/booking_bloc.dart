@@ -18,6 +18,7 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     on<CreateBooking>(_onCreateBooking);
     on<CancelBooking>(_onCancelBooking);
     on<AcceptBooking>(_onAcceptBooking);
+    on<LoadApartmentBookingsBooked>(_onLoadApartmentBookingsBooked);
   }
 
   Future<void> _onLoadUserBookings(
@@ -82,6 +83,43 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
         emit(BookingLoaded(data));
       } else {
         emit(BookingFailure("Failed to load apartment bookings"));
+      }
+    } catch (e) {
+      print("BookingBloc: exception = $e");
+      emit(BookingFailure(e.toString()));
+    }
+  }
+
+  Future<void> _onLoadApartmentBookingsBooked(
+    LoadApartmentBookingsBooked event,
+    Emitter<BookingState> emit,
+  ) async {
+    emit(BookingLoading());
+    final authState = authBloc.state;
+    if (authState is! AuthAuthenticated) {
+      emit(BookingFailure("User not authenticated"));
+      return;
+    }
+
+    final token = authState.token;
+
+    try {
+      final url =
+          "${baseUrl}api/indexApartmentBookedBooks/${event.apartmentId}";
+
+      final res = await http.get(
+        Uri.parse(url),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Accept": "application/json",
+        },
+      );
+
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        emit(BookingLoaded(data));
+      } else {
+        emit(BookingFailure("Failed to load apartment Booked bookings"));
       }
     } catch (e) {
       print("BookingBloc: exception = $e");

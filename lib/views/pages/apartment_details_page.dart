@@ -162,7 +162,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                       ElevatedButton(
                         onPressed: () {
                           context.read<BookingBloc>().add(
-                            LoadApartmentBookings(widget.apartmentId),
+                            LoadApartmentBookingsBooked(widget.apartmentId),
                           );
                           _showBookingsBottomSheet(context, apt.type);
                         },
@@ -181,9 +181,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: const BorderSide(
-                              color: Color(
-                                0xFFCBD5E1,
-                              ), // subtle cool-grey border
+                              color: Color(0xFFCBD5E1),
                               width: 1,
                             ),
                           ),
@@ -253,9 +251,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                 }
 
                 if (state is BookingLoaded) {
-                  final bookings = state.bookings
-                      .where((b) => b['status'] == 'booked')
-                      .toList();
+                  final bookings = state.bookings.toList();
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

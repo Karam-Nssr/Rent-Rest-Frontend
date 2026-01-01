@@ -14,6 +14,13 @@ class LoadApartmentBookings extends BookingEvent {
   @override
   List<Object?> get props => [apartmentId];
 }
+class LoadApartmentBookingsBooked extends BookingEvent {
+  final int apartmentId;
+  LoadApartmentBookingsBooked(this.apartmentId);
+
+  @override
+  List<Object?> get props => [apartmentId];
+}
 
 class CreateBooking extends BookingEvent {
   final int apartmentId;
