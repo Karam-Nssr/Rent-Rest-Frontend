@@ -18,3 +18,4 @@ class AuthLoginRequested extends AuthEvent {
 class AuthCheckStatus extends AuthEvent {}
 
 class AuthLogoutRequested extends AuthEvent {}
+class AuthPollStatus extends AuthEvent {}

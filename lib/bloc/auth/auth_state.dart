@@ -8,6 +8,11 @@ abstract class AuthState extends Equatable {
 class AuthInitial extends AuthState {}
 
 class AuthLoading extends AuthState {}
+class AuthPending extends AuthState {}
+
+class AuthTenantAuthenticated extends AuthState {}
+
+class AuthLandlordAuthenticated extends AuthState {}
 
 class AuthAuthenticated extends AuthState {
   final String token;

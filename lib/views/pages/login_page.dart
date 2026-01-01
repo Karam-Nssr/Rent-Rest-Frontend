@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rent_rest/views/pages/waiting_page.dart';
+import '../landlord_widget_tree.dart';
 import '../widget_tree.dart';
 import '../widgets/logo_widget.dart';
 import '../../bloc/auth/auth_bloc.dart';
@@ -28,13 +30,24 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (state is AuthAuthenticated) {
+        if (state is AuthLandlordAuthenticated) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const LandlordWidgetTree()),
+                (route) => false,
+          );
+        }
+        if (state is AuthTenantAuthenticated) {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (_) => const WidgetTree()),
                 (route) => false,
           );
         }
-
+        if (state is AuthPending) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const WaitingPage()),
+                (route) => false,
+          );
+        }
         if (state is AuthFailure) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message)),

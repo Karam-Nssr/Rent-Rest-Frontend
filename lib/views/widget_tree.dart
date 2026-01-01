@@ -1,4 +1,3 @@
-import 'package:rent_rest/views/pages/add_apartment_page.dart';
 import 'package:rent_rest/views/pages/home_page.dart';
 import 'package:rent_rest/views/pages/listing_page.dart';
 import 'package:rent_rest/views/pages/profile_page.dart';

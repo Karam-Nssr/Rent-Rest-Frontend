@@ -2,6 +2,7 @@ import 'dart:io';
 
 class RegisterState {
   final bool loading;
+  final bool success;
   final String? error;
 
   final String? email;
@@ -10,12 +11,10 @@ class RegisterState {
   final String? firstName;
   final String? lastName;
   final String? phone;
-  final DateTime? birthday;
-  final File? userPhoto;
-  final File? idPhoto;
 
   const RegisterState({
     this.loading = false,
+    this.success = false,
     this.error,
     this.email,
     this.password,
@@ -23,13 +22,11 @@ class RegisterState {
     this.firstName,
     this.lastName,
     this.phone,
-    this.birthday,
-    this.userPhoto,
-    this.idPhoto,
   });
 
   RegisterState copyWith({
     bool? loading,
+    bool? success,
     String? error,
     String? email,
     String? password,
@@ -37,12 +34,10 @@ class RegisterState {
     String? firstName,
     String? lastName,
     String? phone,
-    DateTime? birthday,
-    File? userPhoto,
-    File? idPhoto,
   }) {
     return RegisterState(
       loading: loading ?? this.loading,
+      success: success ?? this.success,
       error: error,
       email: email ?? this.email,
       password: password ?? this.password,
@@ -50,12 +45,10 @@ class RegisterState {
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       phone: phone ?? this.phone,
-      birthday: birthday ?? this.birthday,
-      userPhoto: userPhoto ?? this.userPhoto,
-      idPhoto: idPhoto ?? this.idPhoto,
     );
   }
 }
+
 class RegisterInitial extends RegisterState {}
 
 class RegisterLoading extends RegisterState {}

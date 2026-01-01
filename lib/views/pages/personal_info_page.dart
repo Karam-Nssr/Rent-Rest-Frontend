@@ -1,13 +1,14 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:rent_rest/views/pages/waiting_page.dart';
 import '../widget_tree.dart';
 import '../../bloc/register/register_bloc.dart';
 import '../../bloc/register/register_event.dart';
 import '../../bloc/register/register_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../widgets/logo_widget.dart';
+
 class PersonalInfoPage extends StatefulWidget {
   const PersonalInfoPage({super.key});
 
@@ -59,10 +60,10 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
   Widget build(BuildContext context) {
     return BlocListener<RegisterBloc, RegisterState>(
       listener: (context, state) {
-        if (state is RegisterSuccess) {
+        if (state.success) {
           Navigator.pushAndRemoveUntil(
             context,
-            MaterialPageRoute(builder: (_) => const WidgetTree()),
+            MaterialPageRoute(builder: (_) => const WaitingPage()),
                 (_) => false,
           );
         }
@@ -171,7 +172,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                       builder: (context, state) {
                         if (state.loading) return const CircularProgressIndicator();
                         return FilledButton(
-                          onPressed: () {
+                          onPressed: state.loading ? null : () {
                             if (userPhoto == null || idPhoto == null || birthday == null) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text("Please complete all fields")),

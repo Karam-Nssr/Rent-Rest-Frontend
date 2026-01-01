@@ -83,6 +83,9 @@ class _ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Profile'),
+      ),
       body: BlocBuilder<ProfileCubit, ProfileState>(
         builder: (context, state) {
           final cubit = context.read<ProfileCubit>();
@@ -169,12 +172,12 @@ class _ProfileView extends StatelessWidget {
                     onPressed: () {
                       context.read<AuthBloc>().add(AuthLogoutRequested());
                       selectedPageNotifier.value = 0;
-                      Navigator.pushReplacement(
+                      Navigator.pushAndRemoveUntil(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => const WelcomePage(),
-                        ),
+                        MaterialPageRoute(builder: (context) => const WelcomePage()),
+                            (route) => false,
                       );
+
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.redAccent,
