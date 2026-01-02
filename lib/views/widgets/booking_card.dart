@@ -2,12 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:rent_rest/bloc/auth/auth_bloc.dart';
 import 'package:http/http.dart' as http;
-import 'package:rent_rest/bloc/auth/auth_state.dart';
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/data/apartment_details_data.dart';
+import 'package:rent_rest/utils/token_loader.dart';
 import '../../data/base_url.dart';
 
 class BookingCard extends StatefulWidget {
@@ -39,11 +38,8 @@ class _BookingCardState extends State<BookingCard>
     bool hasRated,
     BuildContext dialogContext,
   ) async {
-    final authState = context.read<AuthBloc>().state;
-    if (authState is! AuthAuthenticated) return;
-
-    final token = authState.token;
-
+    final token = await loadToken();
+    if (token == null) return null;
     final url = Uri.parse(
       "${BaseUrl.base_url}api/apartments/$apartmentId/star",
     );
@@ -72,10 +68,8 @@ class _BookingCardState extends State<BookingCard>
   }
 
   Future<int?> fetchUserRating(int apartmentId) async {
-    final authState = context.read<AuthBloc>().state;
-    if (authState is! AuthAuthenticated) return null;
-
-    final token = authState.token;
+    final token = await loadToken();
+    if (token == null) return null;
     final url = Uri.parse(
       "${BaseUrl.base_url}api/apartments/$apartmentId/mystar",
     );
@@ -97,8 +91,8 @@ class _BookingCardState extends State<BookingCard>
   }
 
   Future<void> _loadApartment() async {
-    final authState = context.read<AuthBloc>().state as AuthAuthenticated;
-    final token = authState.token;
+    final token = await loadToken();
+    if (token == null) return null;
 
     final res = await http.get(
       Uri.parse(
@@ -121,8 +115,8 @@ class _BookingCardState extends State<BookingCard>
     DateTime start,
     DateTime end,
   ) async {
-    final authState = context.read<AuthBloc>().state as AuthAuthenticated;
-    final token = authState.token;
+    final token = await loadToken();
+    if (token == null) return null;
 
     final url = Uri.parse(
       "${BaseUrl.base_url}api/book/${widget.booking['id']}/pending",
@@ -184,7 +178,6 @@ class _BookingCardState extends State<BookingCard>
                       final isFilled =
                           starIndex <=
                           (selectedStars > 0 ? selectedStars : hoveredStars);
-
                       return MouseRegion(
                         onEnter: (_) => setState(() {
                           hoveredStars = starIndex;
@@ -274,7 +267,6 @@ class _BookingCardState extends State<BookingCard>
                       }
                     },
                   ),
-
                   // End date picker
                   ListTile(
                     leading: const Icon(Icons.calendar_today),
@@ -316,8 +308,8 @@ class _BookingCardState extends State<BookingCard>
   }
 
   Future<void> _cancelBooking(int id) async {
-    final authState = context.read<AuthBloc>().state as AuthAuthenticated;
-    final token = authState.token;
+    final token = await loadToken();
+    if (token == null) return null;
 
     final url = Uri.parse("${BaseUrl.base_url}api/books/$id/cancel");
 

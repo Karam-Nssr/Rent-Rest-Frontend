@@ -5,21 +5,19 @@ abstract class BookingEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class LoadUserBookings extends BookingEvent {}
+class LoadUserBookings extends BookingEvent {
+  @override
+  List<Object?> get props => [];
+}
 
 class LoadApartmentBookings extends BookingEvent {
   final int apartmentId;
-  LoadApartmentBookings(this.apartmentId);
+  final List<String>? statuses;
+
+  LoadApartmentBookings(this.apartmentId, {this.statuses});
 
   @override
-  List<Object?> get props => [apartmentId];
-}
-class LoadApartmentBookingsBooked extends BookingEvent {
-  final int apartmentId;
-  LoadApartmentBookingsBooked(this.apartmentId);
-
-  @override
-  List<Object?> get props => [apartmentId];
+  List<Object?> get props => [apartmentId, statuses];
 }
 
 class CreateBooking extends BookingEvent {

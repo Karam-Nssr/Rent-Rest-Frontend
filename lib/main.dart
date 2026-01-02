@@ -1,11 +1,10 @@
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:rent_rest/api/firebase_api.dart';
+import 'package:flutter/material.dart';
 import 'package:rent_rest/data/constants.dart';
 import 'package:rent_rest/data/notifiers.dart';
+import 'package:rent_rest/firebase_options.dart';
 import 'package:rent_rest/services/local_notification_service.dart';
-import 'package:rent_rest/views/pages/owner_home_page.dart';
-import 'package:flutter/material.dart';
+import 'package:rent_rest/views/landlord_widget_tree.dart';
+import 'package:rent_rest/views/pages/waiting_page.dart';
 import 'package:rent_rest/views/pages/welcome_page.dart';
 import 'package:rent_rest/views/widget_tree.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,41 +15,38 @@ import 'bloc/auth/auth_state.dart';
 import '../../data/base_url.dart';
 import 'bloc/book/booking_bloc.dart';
 import 'data/dio_helper.dart';
-import 'firebase_options.dart';
+import 'bloc/auth/profile_repository.dart';
+import 'bloc/auth/auth_repository.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:rent_rest/api/firebase_api.dart';
 
 void main() async {
   DioHelper.init();
+
   WidgetsFlutterBinding.ensureInitialized();
   FirebaseMessaging.onBackgroundMessage(handleBackgroundMessage);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   LocalNotificationService.init();
   await FirebaseApi().initNotifications();
+
+  final profileRepo = ProfileRepository();
+  final authRepo = AuthRepository();
+
   runApp(
     MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => AuthBloc()..add(AuthCheckStatus())),
-        BlocProvider<BookingBloc>(
-          create: (context) => BookingBloc(
-            baseUrl: BaseUrl.base_url,
-            authBloc: context.read<AuthBloc>(),
-          ),
+        BlocProvider<AuthBloc>(
+          create: (_) =>
+              AuthBloc(profileRepo: profileRepo, authRepo: authRepo)
+                ..add(AuthCheckStatus()),
         ),
 
-        BlocProvider(
-          create: (context) {
-            final authBloc = context.read<AuthBloc>();
-            final authState = authBloc.state;
-            if (authState is AuthAuthenticated) {
-              String token = authState.token;
-            }
-            return BookingBloc(
-              baseUrl: BaseUrl.base_url,
-              authBloc: context.read<AuthBloc>(),
-            );
-          },
+        BlocProvider<BookingBloc>(
+          create: (context) => BookingBloc(baseUrl: BaseUrl.base_url),
         ),
       ],
-      child: MyApp(),
+      child: const MyApp(),
     ),
   );
 }
@@ -97,9 +93,18 @@ class _MyAppState extends State<MyApp> {
                 );
               }
 
-              if (state is AuthAuthenticated) {
+              if (state is AuthPending) {
+                return const WaitingPage();
+              }
+
+              if (state is AuthTenantAuthenticated) {
                 return const WidgetTree();
               }
+
+              if (state is AuthLandlordAuthenticated) {
+                return const LandlordWidgetTree();
+              }
+
               return const WelcomePage();
             },
           ),

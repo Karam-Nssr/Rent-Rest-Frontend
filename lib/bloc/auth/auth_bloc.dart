@@ -2,17 +2,27 @@ import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:rent_rest/bloc/auth/profile_repository.dart';
 import '../../data/base_url.dart';
 import 'auth_event.dart';
+import 'auth_repository.dart';
 import 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  final storage = FlutterSecureStorage();
+  final FlutterSecureStorage storage;
+  final ProfileRepository profileRepo;
+  final AuthRepository authRepo;
 
-  AuthBloc() : super(AuthInitial()) {
+  AuthBloc({
+    required this.profileRepo,
+    required this.authRepo,
+    FlutterSecureStorage? storage,
+  }) : storage = storage ?? const FlutterSecureStorage(),
+       super(AuthInitial()) {
     on<AuthCheckStatus>(_checkStatus);
     on<AuthLoginRequested>(_login);
     on<AuthLogoutRequested>(_logout);
+    on<AuthPollStatus>(_pollStatus);
   }
 
   Future<void> _checkStatus(
@@ -21,13 +31,40 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
 
-    final token = await storage.read(key: "Token");
+    try {
+      final token = await storage.read(key: "Token");
+      if (token == null || token.isEmpty) {
+        emit(AuthUnauthenticated());
+        return;
+      }
 
-    if (token != null && token.isNotEmpty) {
-      emit(AuthAuthenticated(token));
-    } else {
+      final profile = await profileRepo.getProfile(token);
+
+      if (profile.status == 'pending') {
+        emit(AuthPending());
+        return;
+      }
+
+      if (profile.status == 'active') {
+        if (profile.role == 'tenant') {
+          emit(AuthTenantAuthenticated());
+        } else {
+          emit(AuthLandlordAuthenticated());
+        }
+        return;
+      }
+
+      emit(AuthUnauthenticated());
+    } catch (e) {
       emit(AuthUnauthenticated());
     }
+  }
+
+  Future<void> _pollStatus(
+    AuthPollStatus event,
+    Emitter<AuthState> emit,
+  ) async {
+    await _checkStatus(AuthCheckStatus(), emit);
   }
 
   Future<void> _login(AuthLoginRequested event, Emitter<AuthState> emit) async {
@@ -47,8 +84,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         final token = data['Token'];
 
         await storage.write(key: "Token", value: token);
-
-        emit(AuthAuthenticated(token));
+        add(AuthCheckStatus());
       } else {
         emit(AuthFailure("Invalid Email or Password"));
       }

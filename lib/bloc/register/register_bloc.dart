@@ -15,8 +15,6 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
       ));
     });
 
-
-
     on<SaveUserInfo>((e, emit) {
       emit(state.copyWith(
         firstName: e.firstName,
@@ -32,16 +30,21 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
       SubmitRegistration event,
       Emitter<RegisterState> emit,
       ) async {
+
     if (state.email == null ||
         state.password == null ||
+        state.role == null ||
         state.firstName == null ||
         state.lastName == null ||
         state.phone == null) {
-      emit(state.copyWith(error: "Missing required registration data"));
+      emit(state.copyWith(error: "Missing required data"));
       return;
     }
 
-    emit(state.copyWith(loading: true, error: null));
+    emit(state.copyWith(
+      loading: true,
+      error: null,
+    ));
 
     try {
       await repository.register(
@@ -56,7 +59,11 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
         idPhoto: event.idPhoto,
       );
 
-      emit(const RegisterSuccess());
+      emit(state.copyWith(
+        loading: false,
+        success: true,
+      ));
+
     } catch (e) {
       emit(state.copyWith(
         loading: false,
@@ -64,5 +71,6 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
       ));
     }
   }
+
 }
 

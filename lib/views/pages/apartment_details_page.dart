@@ -28,7 +28,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ApartmentDetailsBloc(BlocProvider.of<AuthBloc>(context))
+      create: (_) => ApartmentDetailsBloc()
         ..add(LoadFavorites())
         ..add(LoadApartmentDetails(widget.apartmentId)),
       child: Scaffold(
@@ -162,7 +162,10 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                       ElevatedButton(
                         onPressed: () {
                           context.read<BookingBloc>().add(
-                            LoadApartmentBookingsBooked(widget.apartmentId),
+                            LoadApartmentBookings(
+                              widget.apartmentId,
+                              statuses: ["booked"],
+                            ),
                           );
                           _showBookingsBottomSheet(context, apt.type);
                         },
