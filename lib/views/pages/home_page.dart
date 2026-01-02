@@ -16,8 +16,8 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  late Future<List<Apartment>> _apartmentsFuture;
   String? _token;
-
 
   static const double MIN_PRICE = 0;
   static const double MAX_PRICE = 500;
@@ -49,6 +49,14 @@ class _HomePageState extends State<HomePage> {
     final token = await storage.read(key: "Token");
     setState(() {
       _token = token;
+      _apartmentsFuture=fetchApartments();
+
+    });
+  }
+
+  Future<void> _refreshApartments() async {
+    setState(() {
+      _apartmentsFuture = fetchApartments();
     });
   }
 
@@ -362,15 +370,17 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     if (_token == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: SingleChildScrollView(
-        child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: RefreshIndicator(
+        onRefresh: _refreshApartments,
+        child: ListView(
           children: [
             const SizedBox(height: 10),
             const HeroWidget(title: 'Apartments'),
@@ -385,23 +395,31 @@ class _HomePageState extends State<HomePage> {
             ),
 
             FutureBuilder<List<Apartment>>(
-              future: fetchApartments(),
+              future: _apartmentsFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const CircularProgressIndicator();
-                } else if (snapshot.hasError) {
+                  return const Padding(
+                    padding: EdgeInsets.only(top: 40),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+
+                if (snapshot.hasError) {
                   return Text("Error: ${snapshot.error}");
-                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                }
+
+                if (!snapshot.hasData || snapshot.data!.isEmpty) {
                   return const Text("No apartments found");
                 }
 
-                final apartments = snapshot.data!;
                 return ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: apartments.length,
+                  itemCount: snapshot.data!.length,
                   itemBuilder: (context, index) {
-                    return ApartmentCardWidget(apt: apartments[index]);
+                    return ApartmentCardWidget(
+                      apt: snapshot.data![index],
+                    );
                   },
                 );
               },
@@ -411,4 +429,5 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+
 }
