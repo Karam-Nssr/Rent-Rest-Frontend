@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:rent_rest/views/pages/waiting_page.dart';
-import '../widget_tree.dart';
 import '../../bloc/register/register_bloc.dart';
 import '../../bloc/register/register_event.dart';
 import '../../bloc/register/register_state.dart';
@@ -23,23 +23,37 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
 
   final ImagePicker picker = ImagePicker();
 
+  Future<File> _saveImagePermanently(XFile image) async {
+    final directory = await getApplicationDocumentsDirectory();
+    final name = image.name;
+    final newPath = '${directory.path}/$name';
+
+    return File(image.path).copy(newPath);
+  }
+
   Future<void> pickUserPhoto() async {
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      setState(() {
-        userPhoto = File(image.path);
-      });
-    }
+    if (image == null) return;
+
+    final savedImage = await _saveImagePermanently(image);
+
+    setState(() {
+      userPhoto = savedImage;
+    });
   }
+
 
   Future<void> pickIdPhoto() async {
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      setState(() {
-        idPhoto = File(image.path);
-      });
-    }
+    if (image == null) return;
+
+    final savedImage = await _saveImagePermanently(image);
+
+    setState(() {
+      idPhoto = savedImage;
+    });
   }
+
 
   Future<void> pickBirthday() async {
     DateTime? selected = await showDatePicker(

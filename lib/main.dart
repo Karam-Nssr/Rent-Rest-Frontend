@@ -15,9 +15,11 @@ import 'bloc/book/booking_bloc.dart';
 import 'data/dio_helper.dart';
 import 'bloc/auth/profile_repository.dart';
 import 'bloc/auth/auth_repository.dart';
-
+import 'package:flutter/services.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   DioHelper.init();
 
   final profileRepo = ProfileRepository();
