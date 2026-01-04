@@ -124,12 +124,12 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  Widget _chip(String label, StateSetter setModalState) {
-    return FilterChip(
+  Widget _topTypeChip(String label) {
+    return ChoiceChip(
       label: Text(label),
       selected: selectedType == label,
       onSelected: (_) {
-        setModalState(() {
+        setState(() {
           selectedType = label;
 
           if (label == 'All') {
@@ -140,10 +140,13 @@ class _HomePageState extends State<HomePage> {
             isFurnished = false;
             isAvailable = false;
           }
+
+          _apartmentsFuture = fetchApartments();
         });
       },
     );
   }
+
 
   void _openFilterSheet(BuildContext context) {
     showModalBottomSheet(
@@ -186,22 +189,6 @@ class _HomePageState extends State<HomePage> {
                       child: Text(
                         "Filter Apartments",
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    const Text("Property Type"),
-                    const SizedBox(height: 10),
-                    Center(
-                      child: Wrap(
-                        spacing: 10,
-                        children: [
-                          _chip("All", setModalState),
-                          _chip("Apartment", setModalState),
-                          _chip("Villa", setModalState),
-                          _chip("Suite", setModalState),
-                        ],
                       ),
                     ),
 
@@ -353,9 +340,12 @@ class _HomePageState extends State<HomePage> {
                       height: 48,
                       child: ElevatedButton(
                         onPressed: () {
-                          setState(() {});
+                          setState(() {
+                            _apartmentsFuture = fetchApartments();
+                          });
                           Navigator.pop(context);
                         },
+
                         child: const Text("Apply Filters"),
                       ),
                     ),
@@ -386,13 +376,30 @@ class _HomePageState extends State<HomePage> {
             const HeroWidget(title: 'Apartments'),
             const SizedBox(height: 10),
 
-            Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                icon: const Icon(Icons.filter_list, size: 28),
-                onPressed: () => _openFilterSheet(context),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.filter_list, size: 28),
+                    onPressed: () => _openFilterSheet(context),
+                  ),
+
+                  const SizedBox(width: 8),
+
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      _topTypeChip('All'),
+                      _topTypeChip('Apartment'),
+                      _topTypeChip('Villa'),
+                      _topTypeChip('Suite'),
+                    ],
+                  ),
+                ],
               ),
             ),
+
 
             FutureBuilder<List<Apartment>>(
               future: _apartmentsFuture,
