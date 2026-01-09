@@ -1,27 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rent_rest/data/apartment.dart';
-import 'package:rent_rest/views/manager/owner_apartment_cubit/owner_apartment_cubit.dart';
+import 'package:rent_rest/models/my_apartment_model.dart';
 import 'package:rent_rest/views/pages/add_apartment_page.dart';
-import 'package:rent_rest/views/widgets/apartment_card_widget.dart';
+import 'package:rent_rest/views/widgets/appartment_widget.dart';
+import '../manager/owner_apartment_cubit/owner_apartment_cubit.dart';
 
 class OwnerHomePage extends StatelessWidget {
   const OwnerHomePage({super.key});
 
-  // final bool hasApartments = true;
-
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return BlocProvider<OwnerApartmentCubit>(
       create: (context) => OwnerApartmentCubit()..getApartment(),
       child: Scaffold(
-        backgroundColor: const Color(0xffF6F8FA),
-        appBar: AppBar(
-          title: const Text('My Apartments'),
-          backgroundColor: Colors.teal,
-          elevation: 0,
-        ),
-
+        backgroundColor: theme.scaffoldBackgroundColor,
         floatingActionButton: FloatingActionButton.extended(
           backgroundColor: Colors.teal,
           icon: const Icon(Icons.add),
@@ -35,13 +29,14 @@ class OwnerHomePage extends StatelessWidget {
             );
           },
         ),
-
         body: _apartmentsList(),
       ),
     );
   }
 
   Widget _emptyState(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -51,13 +46,12 @@ class OwnerHomePage extends StatelessWidget {
             Icon(
               Icons.apartment,
               size: 90,
-              color: Colors.grey.shade400,
+              color: theme.colorScheme.onSurface.withOpacity(0.3),
             ),
             const SizedBox(height: 20),
-            const Text(
+            Text(
               'No apartments yet',
-              style: TextStyle(
-                fontSize: 20,
+              style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -65,9 +59,8 @@ class OwnerHomePage extends StatelessWidget {
             Text(
               'Start by adding your first apartment',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 15,
-                color: Colors.grey.shade600,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurface.withOpacity(0.6),
               ),
             ),
           ],
@@ -79,34 +72,46 @@ class OwnerHomePage extends StatelessWidget {
   Widget _apartmentsList() {
     return BlocBuilder<OwnerApartmentCubit, OwnerApartmentState>(
       builder: (context, state) {
-        if(state is GetAppartmentLoadingState){
-          return Center(child: CircularProgressIndicator());
+        final cubit = context.read<OwnerApartmentCubit>();
+
+        if (state is GetAppartmentLoadingState) {
+          return const Center(child: CircularProgressIndicator());
         }
-        if(state is GetAppartmentFailureState){
+
+        if (state is GetAppartmentFailureState) {
           return Center(
             child: Text(
-              'Error'
+              'Error loading apartments',
+              style: Theme.of(context).textTheme.bodyLarge,
             ),
           );
         }
 
-        if(context.read<OwnerApartmentCubit>().myAppartmentModel.isEmpty == true){
+        if (cubit.myAppartmentModel.isEmpty) {
           return _emptyState(context);
         }
 
         return ListView.builder(
           padding: const EdgeInsets.all(16),
-          itemCount: context.read<OwnerApartmentCubit>().myAppartmentModel.length ?? 0,
+          itemCount: cubit.myAppartmentModel.length,
           itemBuilder: (context, index) {
-            return ApartmentCardWidget(
+            final apt = cubit.myAppartmentModel[index];
+
+            return AppartmentWidget(
               showDelete: true,
-              onDeleteTap: () => context.read<OwnerApartmentCubit>().deleteApartment(id: context.read<OwnerApartmentCubit>().myAppartmentModel[index].id ?? 0),
-              apt: Apartment(
-                image: context.read<OwnerApartmentCubit>().myAppartmentModel[index].mainImage?.path ?? '',
-                city: context.read<OwnerApartmentCubit>().myAppartmentModel[index].city ?? '',
-                description: context.read<OwnerApartmentCubit>().myAppartmentModel[index].description ?? '',
-                price: context.read<OwnerApartmentCubit>().myAppartmentModel[index].price.toString() ?? '',
-                id: context.read<OwnerApartmentCubit>().myAppartmentModel[index].id ?? 0,
+              onDeleteTap: () => cubit.deleteApartment(id: apt.id ?? 0),
+              apt: MyAppartmentModel(
+                mainImage: apt.mainImage,
+                city: apt.city ?? '',
+                bathNum: apt.bathNum,
+                bedNum: apt.bedNum,
+                size: apt.size,
+                isAvailable: apt.isAvailable,
+                isFurnished: apt.isFurnished,
+                roomNum: apt.roomNum,
+                description: apt.description ?? '',
+                price: apt.price?.toString() ?? '',
+                id: apt.id ?? 0,
               ),
             );
           },

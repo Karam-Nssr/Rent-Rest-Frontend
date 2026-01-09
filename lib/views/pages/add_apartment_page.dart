@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import '../manager/owner_apartment_cubit/owner_apartment_cubit.dart';
 import '../manager/owner_create_appartment_cubit/owner_create_appartment_cubit.dart';
 
 class AddApartmentPage extends StatelessWidget {
@@ -8,18 +9,38 @@ class AddApartmentPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => OwnerCreateAppartmentCubit(),
+    final theme = Theme.of(context);
+
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => OwnerCreateAppartmentCubit()),
+        BlocProvider(create: (_) => OwnerApartmentCubit()..getCities()),
+      ],
       child: Scaffold(
-        backgroundColor: const Color(0xffF6F8FA),
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
           title: const Text('Add Apartment'),
-          backgroundColor: Colors.teal,
-          elevation: 0,
+
         ),
-        body: BlocBuilder<OwnerCreateAppartmentCubit, OwnerCreateAppartmentState>(
+        body: BlocConsumer<OwnerCreateAppartmentCubit, OwnerCreateAppartmentState>(
+          listener: (context, state) {
+            if (state is OwnerCreateAppartmentValidationErrorState) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(state.message)),
+              );
+            }
+            if (state is CreateAppartmentFailureState) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(state.message)),
+              );
+            }
+          },
           builder: (context, state) {
-            final cubit = context.watch<OwnerCreateAppartmentCubit>();
+            final createCubit = context.watch<OwnerCreateAppartmentCubit>();
+            final citiesCubit = context.watch<OwnerApartmentCubit>();
+
+            final coverImage =
+            createCubit.apartmentImages.isNotEmpty ? createCubit.apartmentImages.first : null;
 
             return SingleChildScrollView(
               padding: const EdgeInsets.all(24),
@@ -30,70 +51,86 @@ class AddApartmentPage extends StatelessWidget {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(20),
-                        child: cubit.apartmentImage != null
+                        child: coverImage != null
                             ? Image.memory(
-                                cubit.apartmentImage!,
-                                height: 200,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
-                              )
-                            : Image.network(
-                                'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2',
-                                height: 200,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
+                          coverImage,
+                          height: 200,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        )
+                            : Container(
+                          height: 200,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.onSurface.withOpacity(0.06),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: theme.dividerColor.withOpacity(0.18),
+                              width: 1,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.add_a_photo_outlined,
+                                size: 56,
+                                color: theme.colorScheme.onSurface.withOpacity(0.45),
                               ),
+                              const SizedBox(height: 10),
+                              Text(
+                                'Add at least one photo',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurface.withOpacity(0.60),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                       CircleAvatar(
                         radius: 22,
-                        backgroundColor: Colors.teal,
+                        backgroundColor: theme.colorScheme.primary,
                         child: IconButton(
-                          icon: const Icon(
-                            Icons.camera_alt,
-                            color: Colors.white,
-                            size: 20,
-                          ),
+                          icon: Icon(Icons.camera_alt, color: theme.colorScheme.onPrimary),
                           onPressed: () {
                             showModalBottomSheet(
                               context: context,
                               shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(20),
-                                ),
+                                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                               ),
-                              builder: (_) => Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
+                              builder: (_) => Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _optionTile(
+                                    icon: Icons.camera_alt,
+                                    title: 'Take Photo',
+                                    onTap: () {
+                                      Navigator.pop(context);
+                                      createCubit.pickImages(ImageSource.camera);
+                                    },
+                                  ),
+                                  _optionTile(
+                                    icon: Icons.photo_library,
+                                    title: 'Choose from Gallery',
+                                    onTap: () {
+                                      Navigator.pop(context);
+                                      createCubit.pickImages(ImageSource.gallery);
+                                    },
+                                  ),
+                                  if (createCubit.apartmentImages.isNotEmpty)
                                     _optionTile(
-                                      icon: Icons.camera_alt,
-                                      title: 'Take Photo',
+                                      icon: Icons.delete,
+                                      title: 'Remove All Photos',
+                                      color: Colors.red,
                                       onTap: () {
                                         Navigator.pop(context);
-                                        cubit.pickImage(ImageSource.camera);
+                                        createCubit.clearImages();
                                       },
                                     ),
-                                    _optionTile(
-                                      icon: Icons.photo_library,
-                                      title: 'Choose from Gallery',
-                                      onTap: () {
-                                        Navigator.pop(context);
-                                        cubit.pickImage(ImageSource.gallery);
-                                      },
-                                    ),
-                                    if (cubit.apartmentImage != null)
-                                      _optionTile(
-                                        icon: Icons.delete,
-                                        title: 'Remove Photo',
-                                        color: Colors.red,
-                                        onTap: () {
-                                          Navigator.pop(context);
-                                          cubit.removeImage();
-                                        },
-                                      ),
-                                  ],
-                                ),
+                                ],
                               ),
                             );
                           },
@@ -101,97 +138,113 @@ class AddApartmentPage extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (createCubit.apartmentImages.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      height: 88,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: createCubit.apartmentImages.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 10),
+                        itemBuilder: (context, index) {
+                          return Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Image.memory(
+                                  createCubit.apartmentImages[index],
+                                  width: 88,
+                                  height: 88,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              Positioned(
+                                top: 6,
+                                right: 6,
+                                child: InkWell(
+                                  onTap: () => createCubit.removeImageAt(index),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withOpacity(0.55),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: const Icon(Icons.close, size: 16, color: Colors.white),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 24),
                   _buildCard(
+                    theme,
                     title: "Apartment Info",
                     children: [
-                      _field(
-                        "Description",
-                        cubit.descriptionController,
-                        Icons.description,
-                      ),
-                      _field(
-                        "Monthly Price",
-                        cubit.priceController,
-                        Icons.attach_money,
-                        TextInputType.number,
-                      ),
-                      _field(
-                        "Area (m²)",
-                        cubit.sizeController,
-                        Icons.square_foot,
-                        TextInputType.number,
-                      ),
+                      _cityDropdownFromApi(theme, createCubit, citiesCubit),
+                      _typeDropdown(theme, createCubit),
+                      _field(theme, "Description", createCubit.descriptionController, Icons.description),
+                      _field(theme, "Monthly Price", createCubit.priceController, Icons.attach_money,
+                          TextInputType.number),
+                      _field(theme, "Area (m²)", createCubit.sizeController, Icons.square_foot,
+                          TextInputType.number),
                     ],
                   ),
                   _buildCard(
+                    theme,
                     title: "Rooms Details",
                     children: [
-                      _field(
-                        "Rooms Count",
-                        cubit.roomNumberController,
-                        Icons.meeting_room,
-                        TextInputType.number,
-                      ),
-                      _field(
-                        "Beds Count",
-                        cubit.bedNumberController,
-                        Icons.bed,
-                        TextInputType.number,
-                      ),
-                      _field(
-                        "Bathrooms Count",
-                        cubit.bathNumberController,
-                        Icons.bathtub,
-                        TextInputType.number,
-                      ),
+                      _field(theme, "Rooms Count", createCubit.roomNumberController, Icons.meeting_room,
+                          TextInputType.number),
+                      _field(theme, "Beds Count", createCubit.bedNumberController, Icons.bed,
+                          TextInputType.number),
+                      _field(theme, "Bathrooms Count", createCubit.bathNumberController, Icons.bathtub,
+                          TextInputType.number),
                     ],
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Availability',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      cubit.isAvailable ? 'Available' : 'Not Available',
-                    ),
-                    activeColor: Colors.teal,
-                    value: cubit.isAvailable,
-                    onChanged: cubit.changeAvailability,
+                    title: const Text('Availability'),
+                    subtitle: Text(createCubit.isAvailable ? 'Available' : 'Not Available'),
+                    value: createCubit.isAvailable,
+                    activeColor: theme.colorScheme.primary,
+                    onChanged: createCubit.changeAvailability,
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'Furnished',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      cubit.isAvailable ? 'Furnished' : 'Not Furnished',
-                    ),
-                    activeColor: Colors.teal,
-                    value: cubit.isAvailable,
-                    onChanged: cubit.changeFurnished,
+                    title: const Text('Furnished'),
+                    subtitle: Text(createCubit.isFurnished ? 'Furnished' : 'Not Furnished'),
+                    value: createCubit.isFurnished,
+                    activeColor: theme.colorScheme.primary,
+                    onChanged: createCubit.changeFurnished,
                   ),
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: cubit.createAppartment,
+                      onPressed: state is CreateAppartmentLoadingState
+                          ? null
+                          : () => createCubit.createAppartment(context: context),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.teal,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        textStyle: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
                       ),
                       child: state is CreateAppartmentLoadingState
-                          ? const CircularProgressIndicator(color: Colors.white)
-                          : const Text('Save Apartment'),
+                          ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.6),
+                      )
+                          : const Text(
+                        'Save Apartment',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                 ],
@@ -203,10 +256,147 @@ class AddApartmentPage extends StatelessWidget {
     );
   }
 
-  Widget _buildCard({required String title, required List<Widget> children}) {
-    return Card(
+  Widget _cityDropdownFromApi(
+      ThemeData theme,
+      OwnerCreateAppartmentCubit createCubit,
+      OwnerApartmentCubit citiesCubit,
+      ) {
+    final borderRadius = BorderRadius.circular(14);
+    final baseBorderColor = theme.dividerColor.withOpacity(0.22);
+    final focusedBorderColor = theme.colorScheme.primary.withOpacity(0.85);
+
+    final cities = citiesCubit.citiesModel;
+    final isLoading = citiesCubit.state is GetCitiesLoadingState;
+    final isFailed = citiesCubit.state is GetCitiesFailureState;
+
+    if (createCubit.selectedCityId == null && cities.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (createCubit.selectedCityId == null) {
+          createCubit.changeCity(cities.first.id ?? 0);
+        }
+      });
+    }
+
+    final selected = createCubit.selectedCityId;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: DropdownButtonFormField<int>(
+        value: (cities.isNotEmpty && selected != null) ? selected : null,
+        items: cities
+            .map(
+              (c) => DropdownMenuItem<int>(
+            value: c.id,
+            child: Text((c.name ?? '').toString().isEmpty ? 'City ${c.id}' : c.name!),
+          ),
+        )
+            .toList(),
+        onChanged: (v) {
+          if (v != null) createCubit.changeCity(v);
+        },
+        decoration: InputDecoration(
+          hintText: isLoading
+              ? 'Loading cities...'
+              : isFailed
+              ? 'Failed to load cities'
+              : 'City',
+          hintStyle: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurface.withOpacity(0.55),
+          ),
+          prefixIcon: Icon(
+            Icons.location_city,
+            color: theme.colorScheme.onSurface.withOpacity(0.70),
+          ),
+          filled: true,
+          fillColor: theme.colorScheme.surfaceVariant.withOpacity(0.35),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          border: OutlineInputBorder(
+            borderRadius: borderRadius,
+            borderSide: BorderSide(color: baseBorderColor, width: 1),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: borderRadius,
+            borderSide: BorderSide(color: baseBorderColor, width: 1),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: borderRadius,
+            borderSide: BorderSide(color: focusedBorderColor, width: 1.4),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _typeDropdown(ThemeData theme, OwnerCreateAppartmentCubit cubit) {
+    final borderRadius = BorderRadius.circular(14);
+    final baseBorderColor = theme.dividerColor.withOpacity(0.22);
+    final focusedBorderColor = theme.colorScheme.primary.withOpacity(0.85);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: DropdownButtonFormField<String>(
+        value: cubit.typeOptions.contains(cubit.selectedType) ? cubit.selectedType : cubit.typeOptions.first,
+        items: cubit.typeOptions
+            .map(
+              (t) => DropdownMenuItem<String>(
+            value: t,
+            child: Text(t),
+          ),
+        )
+            .toList(),
+        onChanged: (v) {
+          if (v != null) cubit.changeType(v);
+        },
+        decoration: InputDecoration(
+          hintText: 'Type',
+          hintStyle: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurface.withOpacity(0.55),
+          ),
+          prefixIcon: Icon(
+            Icons.apartment,
+            color: theme.colorScheme.onSurface.withOpacity(0.70),
+          ),
+          filled: true,
+          fillColor: theme.colorScheme.surfaceVariant.withOpacity(0.35),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          border: OutlineInputBorder(
+            borderRadius: borderRadius,
+            borderSide: BorderSide(color: baseBorderColor, width: 1),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: borderRadius,
+            borderSide: BorderSide(color: baseBorderColor, width: 1),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: borderRadius,
+            borderSide: BorderSide(color: focusedBorderColor, width: 1.4),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCard(
+      ThemeData theme, {
+        required String title,
+        required List<Widget> children,
+      }) {
+    final borderColor = theme.dividerColor.withOpacity(0.18);
+
+    return Container(
       margin: const EdgeInsets.only(bottom: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: borderColor, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: theme.colorScheme.shadow.withOpacity(0.06),
+            blurRadius: 18,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
@@ -214,7 +404,10 @@ class AddApartmentPage extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onSurface,
+              ),
             ),
             const SizedBox(height: 16),
             ...children,
@@ -225,11 +418,16 @@ class AddApartmentPage extends StatelessWidget {
   }
 
   Widget _field(
-    String label,
-    TextEditingController controller,
-    IconData icon, [
-    TextInputType type = TextInputType.text,
-  ]) {
+      ThemeData theme,
+      String label,
+      TextEditingController controller,
+      IconData icon, [
+        TextInputType type = TextInputType.text,
+      ]) {
+    final borderRadius = BorderRadius.circular(14);
+    final baseBorderColor = theme.dividerColor.withOpacity(0.22);
+    final focusedBorderColor = theme.colorScheme.primary.withOpacity(0.85);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: TextField(
@@ -237,13 +435,31 @@ class AddApartmentPage extends StatelessWidget {
         keyboardType: type,
         decoration: InputDecoration(
           hintText: label,
-          prefixIcon: Icon(icon, color: Colors.blueGrey),
-          filled: true,
-          fillColor: Colors.grey.shade50,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
+          hintStyle: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurface.withOpacity(0.55),
           ),
+          prefixIcon: Icon(
+            icon,
+            color: theme.colorScheme.onSurface.withOpacity(0.70),
+          ),
+          filled: true,
+          fillColor: theme.colorScheme.surfaceVariant.withOpacity(0.35),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          border: OutlineInputBorder(
+            borderRadius: borderRadius,
+            borderSide: BorderSide(color: baseBorderColor, width: 1),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: borderRadius,
+            borderSide: BorderSide(color: baseBorderColor, width: 1),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: borderRadius,
+            borderSide: BorderSide(color: focusedBorderColor, width: 1.4),
+          ),
+        ),
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurface,
         ),
       ),
     );

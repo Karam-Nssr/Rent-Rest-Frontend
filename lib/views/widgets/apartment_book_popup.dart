@@ -7,16 +7,18 @@ import 'package:rent_rest/bloc/book/booking_state.dart';
 class ApartmentBookPopup extends StatelessWidget {
   final int apartmentId;
   final String price;
+  final bool isOwner;
 
   const ApartmentBookPopup({
     Key? key,
     required this.apartmentId,
     required this.price,
+    this.isOwner = false,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return isOwner ? SizedBox() : Padding(
       padding: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
       child: Material(
         color: Colors.transparent,

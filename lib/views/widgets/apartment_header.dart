@@ -8,12 +8,14 @@ class ApartmentHeader extends StatefulWidget {
   final List<String> images;
   final bool isFavorite;
   final int apartmentId;
+  final bool isOwner;
 
   const ApartmentHeader({
     Key? key,
     required this.images,
     required this.isFavorite,
     required this.apartmentId,
+    this.isOwner = false,
   }) : super(key: key);
 
   @override
@@ -110,7 +112,7 @@ class _ApartmentHeaderState extends State<ApartmentHeader> {
             ),
 
             // Favorite button
-            Positioned(
+            widget.isOwner ? SizedBox() : Positioned(
               top: 6,
               right: 6,
               child: IconButton(

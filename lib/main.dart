@@ -73,6 +73,7 @@ class _MyAppState extends State<MyApp> {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
+
             colorScheme: ColorScheme.fromSeed(
               seedColor: Colors.teal,
               brightness: isDark ? Brightness.dark : Brightness.light,

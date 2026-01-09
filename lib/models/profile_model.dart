@@ -14,6 +14,7 @@ class ProfileModel {
   String? personal_image_public_id;
   String? personal_image_url;
   String? status;
+
   ProfileModel(
       {this.id,
         this.firstName,

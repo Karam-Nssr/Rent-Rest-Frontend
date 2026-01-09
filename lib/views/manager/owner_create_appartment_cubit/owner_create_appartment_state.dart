@@ -11,8 +11,20 @@ class OwnerCreateAppartmentAvailabilityChangedState extends OwnerCreateAppartmen
 
 class OwnerCreateAppartmentFurnishedChangedState extends OwnerCreateAppartmentState {}
 
+class OwnerCreateAppartmentTypeChangedState extends OwnerCreateAppartmentState {}
+
+class OwnerCreateAppartmentCityChangedState extends OwnerCreateAppartmentState {}
+
+class OwnerCreateAppartmentValidationErrorState extends OwnerCreateAppartmentState {
+  final String message;
+  OwnerCreateAppartmentValidationErrorState(this.message);
+}
+
 class CreateAppartmentLoadingState extends OwnerCreateAppartmentState {}
 
 class CreateAppartmentSuccessState extends OwnerCreateAppartmentState {}
 
-class CreateAppartmentFailureState extends OwnerCreateAppartmentState {}
+class CreateAppartmentFailureState extends OwnerCreateAppartmentState {
+  final String message;
+  CreateAppartmentFailureState({required this.message});
+}
