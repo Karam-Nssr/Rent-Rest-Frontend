@@ -28,21 +28,35 @@ class DioHelper {
     );
   }
 
+  static Options _options({
+    required String lang,
+    String? token,
+    String? contentType,
+  }) {
+    return Options(
+      headers: {
+        'lang': lang,
+        'Accept': 'application/json',
+        if (token != null) 'Authorization': token,
+      },
+      contentType: contentType,
+    );
+  }
+
   static Future<Response> getData({
     required String url,
     Map<String, dynamic>? query,
     String lang = 'en',
     String? token,
-  }) async {
-    dio.options.headers = {
-      'Content-Type': 'application/json',
-      'lang': lang,
-      if (token != null) 'Authorization': token,
-    };
-
-    return await dio.get(
+  }) {
+    return dio.get(
       url,
       queryParameters: query,
+      options: _options(
+        lang: lang,
+        token: token,
+        contentType: Headers.jsonContentType,
+      ),
     );
   }
 
@@ -52,39 +66,56 @@ class DioHelper {
     required dynamic data,
     String lang = 'en',
     String? token,
-  }) async {
-    final headers = <String, dynamic>{
-      'lang': lang,
-      if (token != null) 'Authorization': token,
-    };
+  }) {
+    final isForm = data is FormData;
 
-    if (data is! FormData) {
-      headers['Content-Type'] = 'application/json';
-    }
-
-    return await dio.post(
+    return dio.post(
       url,
       queryParameters: query,
       data: data,
-      options: Options(headers: headers),
+      options: _options(
+        lang: lang,
+        token: token,
+        contentType: isForm ? 'multipart/form-data' : Headers.jsonContentType,
+      ),
     );
   }
+
+  static Future<Response> putData({
+    required String url,
+    Map<String, dynamic>? query,
+    required dynamic data,
+    String lang = 'en',
+    String? token,
+  }) {
+    final isForm = data is FormData;
+
+    return dio.put(
+      url,
+      queryParameters: query,
+      data: data,
+      options: _options(
+        lang: lang,
+        token: token,
+        contentType: isForm ? 'multipart/form-data' : Headers.jsonContentType,
+      ),
+    );
+  }
+
   static Future<Response> deleteData({
     required String url,
     Map<String, dynamic>? query,
     String lang = 'en',
     String? token,
-  }) async {
-    dio.options.headers = {
-      'Content-Type': 'application/json',
-      'lang': lang,
-      if (token != null) 'Authorization': token,
-    };
-
-    return await dio.delete(
+  }) {
+    return dio.delete(
       url,
       queryParameters: query,
+      options: _options(
+        lang: lang,
+        token: token,
+        contentType: Headers.jsonContentType,
+      ),
     );
   }
-
 }

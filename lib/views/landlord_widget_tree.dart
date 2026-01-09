@@ -10,7 +10,6 @@ import '../data/notifiers.dart';
 
 List<Widget>landlord_pages=[
   OwnerHomePage(),
-  ChatsPage(),
   ProfilePage(),
 ];
 class LandlordWidgetTree extends StatelessWidget {

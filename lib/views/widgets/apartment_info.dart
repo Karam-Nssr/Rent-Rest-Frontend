@@ -10,6 +10,7 @@ class ApartmentInfo extends StatelessWidget {
   // final String ownerNumber;
   final bool isAvailable;
   final double starsAvgRating;
+  final bool isOwner;
 
   const ApartmentInfo({
     Key? key,
@@ -21,6 +22,7 @@ class ApartmentInfo extends StatelessWidget {
     required this.description,
     // required this.ownerNumber,
     required this.isAvailable,
+    this.isOwner = false,
     required this.starsAvgRating,
   }) : super(key: key);
 
@@ -46,7 +48,7 @@ class ApartmentInfo extends StatelessWidget {
                 ),
               ),
             ],
-          ),
+          ), context,
         ),
 
         const SizedBox(height: 10),
@@ -61,7 +63,7 @@ class ApartmentInfo extends StatelessWidget {
               _buildFeature(Icons.meeting_room, "$roomNum Rooms"),
               _buildFeature(Icons.square_foot, "$size m²"),
             ],
-          ),
+          ), context,
         ),
 
         const SizedBox(height: 10),
@@ -75,12 +77,12 @@ class ApartmentInfo extends StatelessWidget {
               style: const TextStyle(fontSize: 18),
               textAlign: TextAlign.left,
             ),
-          ),
+          ), context,
         ),
         const SizedBox(height: 10),
 
         // Owner
-        _buildCard(
+        isOwner ? SizedBox() : _buildCard(
           Row(
             children: [
               const Icon(Icons.phone, color: Colors.blue),
@@ -93,7 +95,7 @@ class ApartmentInfo extends StatelessWidget {
                 ),
               ),
             ],
-          ),
+          ), context,
         ),
 
         const SizedBox(height: 10),
@@ -116,13 +118,13 @@ class ApartmentInfo extends StatelessWidget {
                 ),
               ),
             ],
-          ),
+          ), context,
         ),
 
         const SizedBox(height: 10),
 
         // Rating
-        _buildCard(
+        isOwner ? SizedBox() : _buildCard(
           Row(
             children: [
               _buildStarRow(starsAvgRating),
@@ -136,7 +138,7 @@ class ApartmentInfo extends StatelessWidget {
                 ),
               ),
             ],
-          ),
+          ), context,
         ),
 
         const SizedBox(height: 20),
@@ -145,9 +147,9 @@ class ApartmentInfo extends StatelessWidget {
   }
 
   // Helper: Card wrapper
-  Widget _buildCard(Widget child) {
+  Widget _buildCard(Widget child, BuildContext context) {
     return Card(
-      color: Colors.grey.shade50,
+      color: Theme.of(context).cardColor,
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(padding: const EdgeInsets.all(12.0), child: child),

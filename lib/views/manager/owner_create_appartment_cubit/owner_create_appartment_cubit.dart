@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:meta/meta.dart';
 import 'package:rent_rest/data/dio_helper.dart';
 import 'package:dio/dio.dart';
+import '../../landlord_widget_tree.dart';
 part 'owner_create_appartment_state.dart';
 
 class OwnerCreateAppartmentCubit extends Cubit<OwnerCreateAppartmentState> {
@@ -14,7 +15,7 @@ class OwnerCreateAppartmentCubit extends Cubit<OwnerCreateAppartmentState> {
   String? token;
 
   Future<void> loadToken() async {
-    final storage = FlutterSecureStorage();
+    const storage = FlutterSecureStorage();
     token = await storage.read(key: "Token");
   }
 
@@ -26,22 +27,53 @@ class OwnerCreateAppartmentCubit extends Cubit<OwnerCreateAppartmentState> {
   final sizeController = TextEditingController();
 
   final ImagePicker picker = ImagePicker();
-  Uint8List? apartmentImage;
+  final List<Uint8List> apartmentImages = [];
 
   bool isAvailable = true;
   bool isFurnished = true;
 
-  Future<void> pickImage(ImageSource source) async {
-    final XFile? image =
-    await picker.pickImage(source: source, imageQuality: 80);
+  final List<String> typeOptions = const ['villa', 'suite', 'apartment'];
+  String selectedType = 'villa';
+
+  int? selectedCityId = 1;
+
+  void changeCity(int value) {
+    selectedCityId = value;
+    emit(OwnerCreateAppartmentCityChangedState());
+  }
+
+  void changeType(String value) {
+    selectedType = value;
+    emit(OwnerCreateAppartmentTypeChangedState());
+  }
+
+  Future<void> pickImages(ImageSource source) async {
+    if (source == ImageSource.gallery) {
+      final List<XFile> images = await picker.pickMultiImage(imageQuality: 80);
+      if (images.isEmpty) return;
+
+      for (final img in images) {
+        apartmentImages.add(await img.readAsBytes());
+      }
+      emit(OwnerCreateAppartmentImageChangedState());
+      return;
+    }
+
+    final XFile? image = await picker.pickImage(source: source, imageQuality: 80);
     if (image != null) {
-      apartmentImage = await image.readAsBytes();
+      apartmentImages.add(await image.readAsBytes());
       emit(OwnerCreateAppartmentImageChangedState());
     }
   }
 
-  void removeImage() {
-    apartmentImage = null;
+  void removeImageAt(int index) {
+    if (index < 0 || index >= apartmentImages.length) return;
+    apartmentImages.removeAt(index);
+    emit(OwnerCreateAppartmentImageChangedState());
+  }
+
+  void clearImages() {
+    apartmentImages.clear();
     emit(OwnerCreateAppartmentImageChangedState());
   }
 
@@ -55,33 +87,83 @@ class OwnerCreateAppartmentCubit extends Cubit<OwnerCreateAppartmentState> {
     emit(OwnerCreateAppartmentFurnishedChangedState());
   }
 
-  Future<void> createAppartment() async {
+  String? _validate() {
+    final desc = descriptionController.text.trim();
+    final priceText = priceController.text.trim();
+    final sizeText = sizeController.text.trim();
+    final roomText = roomNumberController.text.trim();
+    final bedText = bedNumberController.text.trim();
+    final bathText = bathNumberController.text.trim();
+
+    if (desc.isEmpty) return 'Description is required';
+
+    if (priceText.isEmpty) return 'Monthly price is required';
+    final price = double.tryParse(priceText);
+    if (price == null || price <= 0) return 'Monthly price must be a valid number';
+
+    if (sizeText.isEmpty) return 'Area is required';
+    final size = double.tryParse(sizeText);
+    if (size == null || size <= 0) return 'Area must be a valid number';
+
+    if (roomText.isEmpty) return 'Rooms count is required';
+    final rooms = int.tryParse(roomText);
+    if (rooms == null || rooms <= 0) return 'Rooms count must be a valid number';
+
+    if (bedText.isEmpty) return 'Beds count is required';
+    final beds = int.tryParse(bedText);
+    if (beds == null || beds <= 0) return 'Beds count must be a valid number';
+
+    if (bathText.isEmpty) return 'Bathrooms count is required';
+    final baths = int.tryParse(bathText);
+    if (baths == null || baths <= 0) return 'Bathrooms count must be a valid number';
+
+    if (selectedType.trim().isEmpty) return 'Type is required';
+    if (!typeOptions.contains(selectedType)) return 'Invalid type';
+
+    if (selectedCityId == null) return 'City is required';
+
+    if (apartmentImages.isEmpty) return 'Please add at least one image';
+
+    return null;
+  }
+
+  Future<void> createAppartment({required BuildContext context}) async {
     emit(CreateAppartmentLoadingState());
 
     await loadToken();
 
     if (token == null) {
-      emit(CreateAppartmentFailureState());
+      emit(CreateAppartmentFailureState(message: 'Missing token'));
       return;
     }
 
-    FormData formData = FormData.fromMap({
-      'price': priceController.text,
-      'description': descriptionController.text,
-      'bathNum': bathNumberController.text,
-      'bedNum': bedNumberController.text,
-      'roomNum': roomNumberController.text,
-      'size': sizeController.text,
-      'city_id': 1,
+    final validationError = _validate();
+    if (validationError != null) {
+      emit(OwnerCreateAppartmentValidationErrorState(validationError));
+      return;
+    }
+
+    final Map<String, dynamic> data = {
+      'price': priceController.text.trim(),
+      'description': descriptionController.text.trim(),
+      'bathNum': bathNumberController.text.trim(),
+      'bedNum': bedNumberController.text.trim(),
+      'roomNum': roomNumberController.text.trim(),
+      'size': sizeController.text.trim(),
+      'city_id': selectedCityId,
       'is_available': isAvailable ? 1 : 0,
       'is_furnished': isFurnished ? 1 : 0,
-      if (apartmentImage != null)
-        'image': MultipartFile.fromBytes(
-          apartmentImage!,
-          filename: 'apartment.jpg',
-        ),
-      'type': 'villa',
-    });
+      'type': selectedType,
+    };
+
+    for (int i = 0; i < apartmentImages.length; i++) {
+      data['file[$i]'] = MultipartFile.fromBytes(
+        apartmentImages[i],
+        filename: 'apartment_$i.jpg',
+      );
+    }
+
+    final formData = FormData.fromMap(data);
 
     try {
       await DioHelper.postData(
@@ -90,9 +172,23 @@ class OwnerCreateAppartmentCubit extends Cubit<OwnerCreateAppartmentState> {
         token: 'Bearer $token',
       );
       emit(CreateAppartmentSuccessState());
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => LandlordWidgetTree()),
+            (route) => false,
+      );
     } catch (e) {
-      emit(CreateAppartmentFailureState());
+      emit(CreateAppartmentFailureState(message: 'Request failed'));
     }
   }
-}
 
+  @override
+  Future<void> close() {
+    priceController.dispose();
+    descriptionController.dispose();
+    bathNumberController.dispose();
+    bedNumberController.dispose();
+    roomNumberController.dispose();
+    sizeController.dispose();
+    return super.close();
+  }
+}

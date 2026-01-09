@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:meta/meta.dart';
 import 'package:rent_rest/data/dio_helper.dart';
+import 'package:rent_rest/models/city_model.dart';
 import 'package:rent_rest/models/my_apartment_model.dart';
 
 part 'owner_apartment_state.dart';
@@ -10,8 +11,11 @@ part 'owner_apartment_state.dart';
 class OwnerApartmentCubit extends Cubit<OwnerApartmentState> {
   OwnerApartmentCubit() : super(OwnerApartmentInitial());
 
+  static OwnerApartmentCubit get(context) => BlocProvider.of(context);
+
   String? token;
   List<MyAppartmentModel> myAppartmentModel = [];
+  List<CityModel> citiesModel = [];
 
   Future<void> loadToken() async {
     final storage = FlutterSecureStorage();
@@ -40,6 +44,7 @@ class OwnerApartmentCubit extends Cubit<OwnerApartmentState> {
 
       emit(GetAppartmentSuccessState());
     } catch (e) {
+      print(e.toString());
       emit(GetAppartmentFailureState());
     }
   }
@@ -54,6 +59,7 @@ class OwnerApartmentCubit extends Cubit<OwnerApartmentState> {
       return;
     }
 
+
     try {
       await DioHelper.deleteData(
         url: 'apartment/$id',
@@ -65,5 +71,31 @@ class OwnerApartmentCubit extends Cubit<OwnerApartmentState> {
       emit(DeleteAppartmentFailureState());
     }
   }
-}
 
+  Future<void> getCities() async {
+    emit(GetCitiesLoadingState());
+
+    await loadToken();
+
+    if (token == null) {
+      emit(GetCitiesFailureState());
+      return;
+    }
+
+    try {
+      final value = await DioHelper.getData(
+        url: 'cities',
+        token: 'Bearer $token',
+      );
+
+      citiesModel = (value.data as List)
+          .map((e) => CityModel.fromJson(e))
+          .toList();
+
+      emit(GetCitiesSuccessState());
+    } catch (e) {
+      print(e.toString());
+      emit(GetCitiesFailureState());
+    }
+  }
+}

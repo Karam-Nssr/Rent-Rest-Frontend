@@ -39,7 +39,7 @@ class MyAppartmentModel {
     cityId = json['city_id'];
     city = json['city'];
     userId = json['user_id'];
-    price = json['price'];
+    price = json['price'].toString();
     description = json['description'];
     roomNum = json['roomNum'];
     bedNum = json['bedNum'];
@@ -51,7 +51,7 @@ class MyAppartmentModel {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     mainImage = json['main_image'] != null
-        ? new MainImage.fromJson(json['main_image'])
+        ? MainImage.fromJson(json['main_image'])
         : null;
   }
 }

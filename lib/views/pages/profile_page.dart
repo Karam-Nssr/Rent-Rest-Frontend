@@ -39,26 +39,19 @@ class _ProfileView extends StatelessWidget {
             _optionTile(
               icon: Icons.camera_alt,
               title: 'Take Photo',
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                cubit.pickProfileImage(ImageSource.camera);
+                await cubit.pickProfileImage(ImageSource.camera);
+                cubit.changeImage();
               },
             ),
             _optionTile(
               icon: Icons.photo_library,
               title: 'Choose from Gallery',
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                cubit.pickProfileImage(ImageSource.gallery);
-              },
-            ),
-            _optionTile(
-              icon: Icons.delete,
-              title: 'Remove Photo',
-              color: Colors.red,
-              onTap: () {
-                Navigator.pop(context);
-                cubit.removeProfileImage();
+                await cubit.pickProfileImage(ImageSource.gallery);
+                cubit.changeImage();
               },
             ),
           ],
@@ -83,9 +76,9 @@ class _ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-      ),
+      // appBar: AppBar(
+      //   title: const Text('Profile'),
+      // ),
       body: BlocBuilder<ProfileCubit, ProfileState>(
         builder: (context, state) {
           final cubit = context.read<ProfileCubit>();
@@ -141,6 +134,27 @@ class _ProfileView extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+                Container(
+                  width: 80,
+                  decoration: BoxDecoration(
+                    color: cubit.colors[cubit.profileModel?.status]?.withOpacity(.1),
+                    // color: cubit.colors['inactive']?.withOpacity(.1),
+                    borderRadius: BorderRadius.circular(30)
+                  ),
+                  child: Center(
+                    child: Text(
+                      cubit.profileModel?.status ?? '',
+                      style: TextStyle(
+                        color: cubit.colors[cubit.profileModel?.status],
+                        // color: cubit.colors['inactive'],
+                        fontWeight: FontWeight.w400,
+                        fontSize: 15
+                      ),
+                    ),
                   ),
                 ),
 
