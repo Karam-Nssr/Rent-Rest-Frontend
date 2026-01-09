@@ -26,7 +26,8 @@ class _ChatPageState extends State<ChatPage> {
   String? _token;
   late PusherChannelsFlutter _pusher;
 
-  String get _channelName => 'book.${widget.bookingId}';
+  String get _channelName => 'private-book.${widget.bookingId}';
+
 
   Future<void> _loadToken() async {
     final storage = FlutterSecureStorage();
@@ -42,7 +43,7 @@ class _ChatPageState extends State<ChatPage> {
   }
 
   Future<void> _init() async {
-    await _loadToken();   // wait for token
+    await _loadToken();
     if (widget.isAccepted) {
       await _loadMessages();
       _initPusher();
@@ -84,25 +85,65 @@ class _ChatPageState extends State<ChatPage> {
     await _pusher.init(
       apiKey: 'dd7493f08f59fe6145ac',
       cluster: 'eu',
+      useTLS: true,
+
+      onConnectionStateChange: (currentState, previousState) {
+        print("PUSHER STATE: $previousState -> $currentState");
+      },
+
+      onSubscriptionSucceeded: (channelName, data) {
+        print("SUBSCRIBED SUCCESS: $channelName");
+      },
+
+      onSubscriptionError: (message, error) {
+        print("SUB ERROR: $message | $error");
+      },
+
+      onAuthorizer: (channelName, socketId, options) async {
+        final response = await http.post(
+          Uri.parse('${BaseUrl.base_url}broadcasting/auth'),
+          headers: {
+            'Authorization': 'Bearer $_token',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: jsonEncode({
+            'socket_id': socketId,
+            'channel_name': channelName,
+          }),
+        );
+
+        print("AUTH RESPONSE: ${response.body}");
+        return jsonDecode(response.body);
+      },
     );
+    await _pusher.connect();
 
     await _pusher.subscribe(
       channelName: _channelName,
       onEvent: (event) {
-        final data = jsonDecode(event.data);
-        setState(() {
-          _messages.add({
-            'id': data['id'],
-            'message': data['message'],
-            'sender_id': data['sender_id'],
+        print('PUSHER EVENT: ${event.eventName}');
+        print('PUSHER DATA: ${event.data}');
 
+        if (event.eventName == 'booking.message') {
+          final data = jsonDecode(event.data);
+
+          setState(() {
+            _messages.add({
+              'id': data['id'],
+              'message': data['message'],
+              'sender_id': data['sender_id'],
+              'yours': 0,
+            });
           });
-        });
+        }
       },
     );
 
-    await _pusher.connect();
+    print('SUBSCRIBED TO $_channelName');
   }
+
+
 
   Future<void> _sendMessage() async {
     if (_controller.text.trim().isEmpty) return;
@@ -110,9 +151,11 @@ class _ChatPageState extends State<ChatPage> {
     final text = _controller.text;
     _controller.clear();
 
+
     setState(() {
       _messages.add({
         'message': text,
+        'yours': 1
       });
     });
     //print(text);
@@ -120,7 +163,7 @@ class _ChatPageState extends State<ChatPage> {
       Uri.parse('${BaseUrl.base_url}api/message/${widget.bookingId}'),
       headers: {
         'Content-Type': 'application/json',
-            'Authorization': 'Bearer $_token',},
+        'Authorization': 'Bearer $_token',},
       body: jsonEncode({'message': text}),
     );
   }
@@ -128,7 +171,8 @@ class _ChatPageState extends State<ChatPage> {
   @override
   void dispose() {
     if (widget.isAccepted) {
-      _pusher.unsubscribe(channelName: _channelName);
+      _pusher.unsubscribe(channelName: 'private-book.${widget.bookingId}');
+
       _pusher.disconnect();
     }
     _controller.dispose();
