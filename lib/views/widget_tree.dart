@@ -1,3 +1,4 @@
+import 'package:rent_rest/views/pages/chats_page.dart';
 import 'package:rent_rest/views/pages/home_page.dart';
 import 'package:rent_rest/views/pages/listing_page.dart';
 import 'package:rent_rest/views/pages/profile_page.dart';
@@ -11,6 +12,7 @@ import '../data/notifiers.dart';
 List<Widget>pages=[
   HomePage(),
   ListingPage(),
+  ChatsPage(),
   ProfilePage(),
 ];
 class WidgetTree extends StatelessWidget {

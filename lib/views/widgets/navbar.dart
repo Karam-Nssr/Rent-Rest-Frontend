@@ -17,6 +17,7 @@ class Navbar extends StatelessWidget {
               selectedIcon: Icon(Icons.favorite, color: Colors.red),
               label: 'My Listings',
             ),
+            NavigationDestination(icon: Icon(Icons.chat_rounded), label: 'Chat'),
             NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
           ],
           onDestinationSelected: (int value) {
