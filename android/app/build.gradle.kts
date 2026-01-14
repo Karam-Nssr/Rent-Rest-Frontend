@@ -1,8 +1,6 @@
 plugins {
     id("com.android.application")
-    if (project.hasProperty("useFirebase") && project.property("useFirebase") == "true") {
-    apply(plugin = "com.google.gms.google-services")
-    }
+    id("com.google.gms.google-services")
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -43,4 +41,9 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")
+}
+// Disable Google Services plugin tasks if Firebase is turned off
+if (project.findProperty("useFirebase") == "false") {
+    tasks.matching { it.name.contains("googleServices", ignoreCase = true) }
+        .configureEach { enabled = false }
 }
