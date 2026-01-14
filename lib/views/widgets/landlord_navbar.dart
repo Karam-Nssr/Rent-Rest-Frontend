@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:rent_rest/data/notifiers.dart';
 import 'package:flutter/material.dart';
 
@@ -14,9 +15,9 @@ class LandlordNavbar extends StatelessWidget {
       valueListenable: selectedPageNotifier,
       builder: (context, selectedPage, child) {
         return NavigationBar(
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_filled), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
+          destinations: [
+            NavigationDestination(icon: Icon(Icons.home_filled), label: 'Home'.tr()),
+            NavigationDestination(icon: Icon(Icons.person), label: 'Profile'.tr()),
           ],
           onDestinationSelected: (int value) {
             selectedPageNotifier.value = value;

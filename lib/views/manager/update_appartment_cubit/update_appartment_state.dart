@@ -33,3 +33,12 @@ class DeleteMediaFailureState extends UpdateAppartmentState {
   final String message;
   DeleteMediaFailureState({required this.mediaId, required this.message});
 }
+
+class AddAppartmentLoadingState extends UpdateAppartmentState {}
+
+class AddAppartmentSuccessState extends UpdateAppartmentState {}
+
+class AddAppartmentFailureState extends UpdateAppartmentState {
+  final String message;
+  AddAppartmentFailureState({required this.message});
+}

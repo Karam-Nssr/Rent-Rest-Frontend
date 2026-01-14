@@ -16,31 +16,39 @@ import 'data/dio_helper.dart';
 import 'bloc/auth/profile_repository.dart';
 import 'bloc/auth/auth_repository.dart';
 
+import 'package:easy_localization/easy_localization.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
+
   DioHelper.init();
 
   final profileRepo = ProfileRepository();
   final authRepo = AuthRepository();
 
   runApp(
-    MultiBlocProvider(
-      providers: [
-        BlocProvider<AuthBloc>(
-          create: (_) => AuthBloc(
-            profileRepo: profileRepo,
-            authRepo: authRepo,
-          )..add(AuthCheckStatus()),
-        ),
-
-        BlocProvider<BookingBloc>(
-          create: (context) => BookingBloc(
-            baseUrl: BaseUrl.base_url,
-            authBloc: context.read<AuthBloc>(),
+    EasyLocalization(
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      path: 'assets/translations', // <-- translation folder
+      fallbackLocale: const Locale('en'),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>(
+            create: (_) => AuthBloc(
+              profileRepo: profileRepo,
+              authRepo: authRepo,
+            )..add(AuthCheckStatus()),
           ),
-        ),
-      ],
-      child: const MyApp(),
+          BlocProvider<BookingBloc>(
+            create: (context) => BookingBloc(
+              baseUrl: BaseUrl.base_url,
+              authBloc: context.read<AuthBloc>(),
+            ),
+          ),
+        ],
+        child: const MyApp(),
+      ),
     ),
   );
 }
@@ -72,6 +80,9 @@ class _MyAppState extends State<MyApp> {
       builder: (context, isDark, _) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
+          locale: context.locale,
+          supportedLocales: context.supportedLocales,
+          localizationsDelegates: context.localizationDelegates,
           theme: ThemeData(
 
             colorScheme: ColorScheme.fromSeed(

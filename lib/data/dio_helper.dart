@@ -1,9 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:rent_rest/data/base_url.dart';
+import 'package:easy_localization/easy_localization.dart'; // to get current locale
 
 class DioHelper {
   static late Dio dio;
+  static String lang = 'en'; // default language
 
   static void init() {
     dio = Dio(
@@ -28,14 +31,18 @@ class DioHelper {
     );
   }
 
+  // Call this whenever the locale changes
+  static void setLanguage(String newLang) {
+    lang = newLang;
+  }
+
   static Options _options({
-    required String lang,
     String? token,
     String? contentType,
   }) {
     return Options(
       headers: {
-        'lang': lang,
+        'lang': lang, // use the global lang
         'Accept': 'application/json',
         if (token != null) 'Authorization': token,
       },
@@ -46,17 +53,12 @@ class DioHelper {
   static Future<Response> getData({
     required String url,
     Map<String, dynamic>? query,
-    String lang = 'en',
     String? token,
   }) {
     return dio.get(
       url,
       queryParameters: query,
-      options: _options(
-        lang: lang,
-        token: token,
-        contentType: Headers.jsonContentType,
-      ),
+      options: _options(token: token, contentType: Headers.jsonContentType),
     );
   }
 
@@ -64,7 +66,6 @@ class DioHelper {
     required String url,
     Map<String, dynamic>? query,
     required dynamic data,
-    String lang = 'en',
     String? token,
   }) {
     final isForm = data is FormData;
@@ -74,7 +75,6 @@ class DioHelper {
       queryParameters: query,
       data: data,
       options: _options(
-        lang: lang,
         token: token,
         contentType: isForm ? 'multipart/form-data' : Headers.jsonContentType,
       ),
@@ -85,7 +85,6 @@ class DioHelper {
     required String url,
     Map<String, dynamic>? query,
     required dynamic data,
-    String lang = 'en',
     String? token,
   }) {
     final isForm = data is FormData;
@@ -95,7 +94,6 @@ class DioHelper {
       queryParameters: query,
       data: data,
       options: _options(
-        lang: lang,
         token: token,
         contentType: isForm ? 'multipart/form-data' : Headers.jsonContentType,
       ),
@@ -105,17 +103,17 @@ class DioHelper {
   static Future<Response> deleteData({
     required String url,
     Map<String, dynamic>? query,
-    String lang = 'en',
     String? token,
   }) {
     return dio.delete(
       url,
       queryParameters: query,
-      options: _options(
-        lang: lang,
-        token: token,
-        contentType: Headers.jsonContentType,
-      ),
+      options: _options(token: token, contentType: Headers.jsonContentType),
     );
   }
+}
+
+void onLocaleChanged(BuildContext context, Locale newLocale) {
+  context.setLocale(newLocale); // change EasyLocalization locale
+  DioHelper.setLanguage(newLocale.languageCode); // update DioHelper
 }

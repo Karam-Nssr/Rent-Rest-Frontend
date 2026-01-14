@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rent_rest/models/apartment_details_model.dart';
@@ -19,12 +20,6 @@ class UpdateAppartmentPage extends StatelessWidget {
     final descriptionController = TextEditingController(text: appartmentModel.description);
     final priceController = TextEditingController(text: appartmentModel.price);
 
-    print(appartmentModel.city);
-    print(appartmentModel.city);
-    print(appartmentModel.city);
-    print(appartmentModel.city);
-    print(appartmentModel.city);
-    print(appartmentModel.city);
     return MultiBlocProvider(
       providers: [
         BlocProvider(
@@ -39,7 +34,7 @@ class UpdateAppartmentPage extends StatelessWidget {
         listener: (context, state) {
           if (state is UpdateAppartmentSuccessState) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Apartment updated successfully!')),
+              SnackBar(content: Text('Apartment updated successfully!'.tr())),
             );
             Navigator.pushAndRemoveUntil(
               context,
@@ -52,7 +47,7 @@ class UpdateAppartmentPage extends StatelessWidget {
             );
           } else if (state is DeleteMediaSuccessState) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Image deleted')),
+              SnackBar(content: Text('Image deleted'.tr())),
             );
             context.read<AppartmentDetailsCubit>().getApartmentDetails(id: appartmentModel.id ?? 0);
           } else if (state is DeleteMediaFailureState) {
@@ -93,7 +88,7 @@ class UpdateAppartmentPage extends StatelessWidget {
 
           return Scaffold(
             appBar: AppBar(
-              title: const Text('Update Apartment'),
+              title: Text('Update Apartment'.tr()),
             ),
             body: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -102,13 +97,13 @@ class UpdateAppartmentPage extends StatelessWidget {
                   children: [
                     _imagesSection(theme, mainUrl, mediaList, updateCubit, state),
                     const SizedBox(height: 18),
-                    _cityDropdownFromApi(theme, updateCubit, citiesCubit),
-                    _field(theme, 'Description', descriptionController, Icons.description),
-                    _field(theme, 'Price', priceController, Icons.attach_money, TextInputType.number),
+                    // _cityDropdownFromApi(theme, updateCubit, citiesCubit),
+                    _field(theme, 'Description'.tr(), descriptionController, Icons.description),
+                    _field(theme, 'Price'.tr(), priceController, Icons.attach_money, TextInputType.number),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Furnished'),
-                      subtitle: Text(updateCubit.isFurnished == true ? 'Furnished' : 'Not Furnished'),
+                      title: Text('Furnished'.tr()),
+                      subtitle: Text(updateCubit.isFurnished == true ? 'Furnished'.tr() : 'Not Furnished'.tr()),
                       value: updateCubit.isFurnished ?? false,
                       activeColor: theme.colorScheme.primary,
                       onChanged: updateCubit.changeFurnished,
@@ -122,13 +117,13 @@ class UpdateAppartmentPage extends StatelessWidget {
                             : () {
                           if (descriptionController.text.isEmpty || priceController.text.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Please fill all fields.')),
+                              SnackBar(content: Text('Please fill all fields.'.tr())),
                             );
                             return;
                           }
                           if (updateCubit.selectedCityId == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Please choose a city.')),
+                              SnackBar(content: Text('Please choose a city.'.tr())),
                             );
                             return;
                           }
@@ -147,8 +142,8 @@ class UpdateAppartmentPage extends StatelessWidget {
                         ),
                         child: state is UpdateAppartmentLoadingState
                             ? const CircularProgressIndicator(color: Colors.white)
-                            : const Text(
-                          'Update Apartment',
+                            : Text(
+                          'Update Apartment'.tr(),
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -166,7 +161,7 @@ class UpdateAppartmentPage extends StatelessWidget {
   Widget _imagesSection(
       ThemeData theme,
       String mainUrl,
-      List mediaList,
+      List<Media> mediaList,
       UpdateAppartmentCubit updateCubit,
       UpdateAppartmentState state,
       ) {
@@ -224,12 +219,14 @@ class UpdateAppartmentPage extends StatelessWidget {
                         fit: BoxFit.cover,
                       ),
                     ),
-                    if (canDelete)
+                    if (mediaList[index].isMain != 1)
                       Positioned(
                         top: 6,
                         right: 6,
                         child: InkWell(
-                          onTap: deletingId != null ? null : () => _confirmDelete(context, updateCubit, id),
+                          onTap: deletingId != null
+                              ? null
+                              : () => _confirmDelete(context, updateCubit, id),
                           child: Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
@@ -240,9 +237,16 @@ class UpdateAppartmentPage extends StatelessWidget {
                                 ? const SizedBox(
                               width: 16,
                               height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
                             )
-                                : const Icon(Icons.delete, size: 16, color: Colors.white),
+                                : const Icon(
+                              Icons.delete,
+                              size: 16,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
@@ -261,20 +265,20 @@ class UpdateAppartmentPage extends StatelessWidget {
       context: context,
       builder: (_) {
         return AlertDialog(
-          title: const Text('Delete image'),
-          content: const Text('Are you sure you want to delete this image?'),
+          title: Text('Delete image'.tr()),
+          content: Text('Are you sure you want to delete this image?'.tr()),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text('Cancel'.tr()),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () {
                 Navigator.pop(context);
-                cubit.deleteMedia(mediaId: mediaId, context: context);
+                cubit.deleteMedia(mediaId: mediaId, context: context, apartmentID: appartmentModel.id ?? 0);
               },
-              child: const Text('Delete'),
+              child: Text('Delete'.tr()),
             ),
           ],
         );
@@ -324,10 +328,10 @@ class UpdateAppartmentPage extends StatelessWidget {
         },
         decoration: InputDecoration(
           hintText: isLoading
-              ? 'Loading cities...'
+              ? 'Loading cities...'.tr()
               : isFailed
-              ? 'Failed to load cities'
-              : 'City',
+              ? 'Failed to load cities'.tr()
+              : 'City'.tr(),
           hintStyle: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withOpacity(0.55),
           ),

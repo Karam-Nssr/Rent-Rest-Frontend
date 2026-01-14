@@ -16,3 +16,14 @@ class AppartmentDetailsFailureState extends AppartmentDetailsState {
   final String message;
   AppartmentDetailsFailureState({required this.message});
 }
+
+class AddAppartmentLoadingState extends AppartmentDetailsState {}
+
+class AddAppartmentSuccessState extends AppartmentDetailsState {}
+
+class AddAppartmentFailureState extends AppartmentDetailsState {
+  final String message;
+  AddAppartmentFailureState({required this.message});
+}
+
+class AddAppartmentImageChangedState extends AppartmentDetailsState{}

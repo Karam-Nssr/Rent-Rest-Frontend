@@ -44,6 +44,8 @@ dependencies:
   flutter_secure_storage: ^10.0.0
   dio: ^5.9.0
   pretty_dio_logger: ^1.4.0
+  flutter_localization: ^0.3.3
+  easy_localization: ^3.0.8
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -73,6 +75,7 @@ flutter:
   assets:
     - assets/images/
     - assets/lotties/
+    - assets/translations/
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

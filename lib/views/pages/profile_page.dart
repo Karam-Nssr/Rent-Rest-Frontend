@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -162,17 +163,17 @@ class _ProfileView extends StatelessWidget {
 
                 _infoCard(
                   icon: Icons.phone,
-                  label: "Phone Number",
+                  label: "Phone Number".tr(),
                   value: profile?.phone ?? '--',
                 ),
                 _infoCard(
                   icon: Icons.email,
-                  label: "Email",
+                  label: "Email".tr(),
                   value: profile?.email ?? '--',
                 ),
                 _infoCard(
                   icon: Icons.cake,
-                  label: "Date of Birth",
+                  label: "Date of Birth".tr(),
                   value: profile?.birthDate ?? '--',
                 ),
 
@@ -182,7 +183,7 @@ class _ProfileView extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     icon: const Icon(Icons.logout),
-                    label: const Text("Logout"),
+                    label: Text("Logout".tr()),
                     onPressed: () {
                       context.read<AuthBloc>().add(AuthLogoutRequested());
                       selectedPageNotifier.value = 0;
