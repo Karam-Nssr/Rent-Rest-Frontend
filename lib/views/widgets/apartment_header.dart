@@ -31,7 +31,6 @@ class _ApartmentHeaderState extends State<ApartmentHeader> {
       children: [
         Stack(
           children: [
-            // Carousel
             CarouselSlider(
               items: widget.images.map((path) {
                 return Image.network(

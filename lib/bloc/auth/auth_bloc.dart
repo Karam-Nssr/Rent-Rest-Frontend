@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -84,6 +85,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         final token = data['Token'];
 
         await storage.write(key: "Token", value: token);
+        final fcmToken = await FirebaseMessaging.instance.getToken();
+        print(" FCM TOKEN FOR BACK: $fcmToken");
+        if (fcmToken != null) {
+          await http.post(
+            Uri.parse("${BaseUrl.base_url}api/fcm-token"),
+            headers: {
+              "Authorization": "Bearer $token",
+              "Content-Type": "application/json",
+            },
+            body: jsonEncode({"fcm_token": fcmToken}),
+          );
+        }
+
         add(AuthCheckStatus());
       } else {
         emit(AuthFailure("Invalid Email or Password"));

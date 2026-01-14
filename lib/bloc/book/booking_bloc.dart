@@ -15,21 +15,57 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     on<CreateBooking>(_onCreateBooking);
     on<CancelBooking>(_onCancelBooking);
     on<AcceptBooking>(_onAcceptBooking);
+    on<LoadLandlordBookings>(_onLoadLandlordBookings);
+  }
+  Future<void> _onLoadLandlordBookings(
+    LoadLandlordBookings event,
+    Emitter<BookingState> emit,
+  ) async {
+    emit(BookingLoading());
+    final token = await loadToken();
+    print("token==========: $token");
+    if (token == null) {
+      emit(BookingFailure("User token not found"));
+      return;
+    }
+    try {
+      final res = await http.get(
+        Uri.parse("http://165.227.162.173/api/indexLandLordApartmentsBooks"),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Accept": "application/json",
+        },
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+
+        final List<Map<String, dynamic>> bookings = [];
+        for (var apartment in data) {
+          for (var book in apartment['books']) {
+            bookings.add({"apartment": apartment, "book": book});
+          }
+        }
+
+        emit(BookingLoaded(bookings));
+      } else {
+        emit(BookingFailure("Failed to load landlord bookings"));
+      }
+    } catch (e) {
+      emit(BookingFailure(e.toString()));
+    }
   }
 
   Future<void> _onLoadUserBookings(
     LoadUserBookings event,
     Emitter<BookingState> emit,
   ) async {
-    print("BookingBloc: event received");
     emit(BookingLoading());
     final token = await loadToken();
-
+    print("token==========: $token");
     if (token == null) {
       emit(BookingFailure("User token not found"));
       return;
     }
-    print("BookingBloc: token = $token");
     try {
       final res = await http.get(
         Uri.parse("http://165.227.162.173/api/indexUserBooking"),
@@ -38,11 +74,8 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
           "Accept": "application/json",
         },
       );
-      print("BookingBloc: response code = ${res.statusCode}");
-      print("BookingBloc: body = ${res.body}");
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
-
         emit(BookingLoaded(data));
       } else {
         emit(BookingFailure("Failed to load user bookings"));
@@ -77,7 +110,6 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
         url =
             "${baseUrl}api/indexApartmentBooks/${event.apartmentId}?$queryParams";
       }
-      print("URL: $url");
       final res = await http.get(
         Uri.parse(url),
         headers: {
@@ -85,11 +117,9 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
           "Accept": "application/json",
         },
       );
-      print("res: $res");
 
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
-        print("body: $data");
         emit(BookingLoaded(data));
       } else {
         emit(BookingFailure("Failed to load apartment bookings"));

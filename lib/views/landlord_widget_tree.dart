@@ -1,9 +1,8 @@
+import 'package:rent_rest/views/pages/landlord_booking_page.dart';
 import 'package:rent_rest/views/pages/owner_home_page.dart';
-import 'package:rent_rest/views/pages/listing_page.dart';
 import 'package:rent_rest/views/pages/profile_page.dart';
 import 'package:rent_rest/views/widgets/drawer.dart';
 import 'package:rent_rest/views/widgets/landlord_navbar.dart';
-import 'package:rent_rest/views/widgets/navbar.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../data/constants.dart';
@@ -11,6 +10,7 @@ import '../data/notifiers.dart';
 
 List<Widget>pages=[
   OwnerHomePage(),
+  LandlordBookingsPage(),
   ProfilePage(),
 ];
 class LandlordWidgetTree extends StatelessWidget {

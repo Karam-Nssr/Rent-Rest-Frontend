@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rent_rest/bloc/apartment/apartment_details_bloc.dart';
@@ -7,6 +8,7 @@ import 'package:rent_rest/bloc/auth/auth_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/bloc/book/booking_state.dart';
+import 'package:rent_rest/services/local_notification_service.dart';
 import 'package:rent_rest/views/widgets/apartment_book_popup.dart';
 import 'package:rent_rest/views/widgets/apartment_header.dart';
 import 'package:rent_rest/views/widgets/apartment_info.dart';
@@ -156,6 +158,20 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                             ),
                           ),
                         ],
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          LocalNotificationService.showNotification(
+                            RemoteMessage(
+                              notification: RemoteNotification(
+                                title: 'LOCAL TEST',
+                                body:
+                                    'If you see this, local notifications work',
+                              ),
+                            ),
+                          );
+                        },
+                        child: const Text('Test Local Notification'),
                       ),
 
                       const SizedBox(height: 10),

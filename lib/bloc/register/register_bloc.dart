@@ -8,29 +8,26 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
 
   RegisterBloc(this.repository) : super(const RegisterState()) {
     on<SaveAccountData>((e, emit) {
-      emit(state.copyWith(
-        email: e.email,
-        password: e.password,
-        role: e.role,
-      ));
+      emit(state.copyWith(email: e.email, password: e.password, role: e.role));
     });
 
     on<SaveUserInfo>((e, emit) {
-      emit(state.copyWith(
-        firstName: e.firstName,
-        lastName: e.lastName,
-        phone: e.phone,
-      ));
+      emit(
+        state.copyWith(
+          firstName: e.firstName,
+          lastName: e.lastName,
+          phone: e.phone,
+        ),
+      );
     });
 
     on<SubmitRegistration>(_submit);
   }
 
   Future<void> _submit(
-      SubmitRegistration event,
-      Emitter<RegisterState> emit,
-      ) async {
-
+    SubmitRegistration event,
+    Emitter<RegisterState> emit,
+  ) async {
     if (state.email == null ||
         state.password == null ||
         state.role == null ||
@@ -41,10 +38,7 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
       return;
     }
 
-    emit(state.copyWith(
-      loading: true,
-      error: null,
-    ));
+    emit(state.copyWith(loading: true, error: null));
 
     try {
       await repository.register(
@@ -59,18 +53,9 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
         idPhoto: event.idPhoto,
       );
 
-      emit(state.copyWith(
-        loading: false,
-        success: true,
-      ));
-
+      emit(state.copyWith(loading: false, success: true));
     } catch (e) {
-      emit(state.copyWith(
-        loading: false,
-        error: e.toString(),
-      ));
+      emit(state.copyWith(loading: false, error: e.toString()));
     }
   }
-
 }
-

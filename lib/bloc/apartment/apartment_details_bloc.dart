@@ -27,7 +27,6 @@ class ApartmentDetailsBloc
       emit(ApartmentDetailsError("User token not found"));
       return;
     }
-    print("token: $token");
     try {
       final res = await http.get(
         Uri.parse("${BaseUrl.base_url}api/apartment/${event.id}"),
@@ -39,7 +38,6 @@ class ApartmentDetailsBloc
 
       if (res.statusCode == 200) {
         final jsonData = jsonDecode(res.body);
-        // print("Apartment raw response: $jsonData");
         final apt = ApartmentDetailsData.fromJson(jsonData);
 
         final current = state;

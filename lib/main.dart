@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:rent_rest/data/app_config_.dart';
 import 'package:rent_rest/data/constants.dart';
 import 'package:rent_rest/data/notifiers.dart';
 import 'package:rent_rest/firebase_options.dart';
 import 'package:rent_rest/services/local_notification_service.dart';
 import 'package:rent_rest/views/landlord_widget_tree.dart';
+import 'package:rent_rest/views/pages/listing_page.dart';
 import 'package:rent_rest/views/pages/waiting_page.dart';
 import 'package:rent_rest/views/pages/welcome_page.dart';
 import 'package:rent_rest/views/widget_tree.dart';
@@ -23,30 +25,42 @@ import 'package:rent_rest/api/firebase_api.dart';
 
 void main() async {
   DioHelper.init();
-
   WidgetsFlutterBinding.ensureInitialized();
-  FirebaseMessaging.onBackgroundMessage(handleBackgroundMessage);
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  LocalNotificationService.init();
-  await FirebaseApi().initNotifications();
-
+  if (AppConfig.enableFirebaseNotifications) {
+    FirebaseMessaging.onBackgroundMessage(handleBackgroundMessage);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    await LocalNotificationService.init();
+    await FirebaseApi().initNotifications();
+    await FirebaseMessaging.instance.requestPermission();
+  }
   final profileRepo = ProfileRepository();
   final authRepo = AuthRepository();
-
   runApp(
     MultiBlocProvider(
       providers: [
-        BlocProvider<AuthBloc>(
+        BlocProvider(
           create: (_) =>
               AuthBloc(profileRepo: profileRepo, authRepo: authRepo)
                 ..add(AuthCheckStatus()),
         ),
-
         BlocProvider<BookingBloc>(
           create: (context) => BookingBloc(baseUrl: BaseUrl.base_url),
         ),
+
+        BlocProvider(
+          create: (context) {
+            final authBloc = context.read<AuthBloc>();
+            final authState = authBloc.state;
+            if (authState is AuthAuthenticated) {
+              String token = authState.token;
+            }
+            return BookingBloc(baseUrl: BaseUrl.base_url);
+          },
+        ),
       ],
-      child: const MyApp(),
+      child: MyApp(),
     ),
   );
 }
@@ -63,6 +77,33 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     initThemeMode();
     super.initState();
+    FirebaseMessaging.onMessage.listen((message) {
+      LocalNotificationService.showNotification(message);
+    });
+
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      print("📨 onMessageOpenedApp fired");
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => BookingsPage()),
+      );
+    });
+
+    FirebaseMessaging.instance.getInitialMessage().then((message) {
+      print("🚀 getInitialMessage = $message");
+      if (message != null) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => BookingsPage()),
+        );
+      }
+    });
+
+    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+      print("🔁 onTokenRefresh = $newToken");
+
+      sendTokenToBackend(newToken);
+    });
   }
 
   void initThemeMode() async {
@@ -112,4 +153,11 @@ class _MyAppState extends State<MyApp> {
       },
     );
   }
+}
+
+Future<void> handleBackgroundMessage(RemoteMessage message) async {
+  print("baccccccccck notttti");
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  LocalNotificationService.showNotification(message);
 }

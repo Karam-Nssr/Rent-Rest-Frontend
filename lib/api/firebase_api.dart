@@ -1,11 +1,19 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:rent_rest/firebase_options.dart';
 import 'package:rent_rest/services/local_notification_service.dart';
 
 @pragma('vm:entry-point')
 Future<void> handleBackgroundMessage(RemoteMessage message) async {
-  print("Title: ${message.notification?.title}");
-  print("Body: ${message.notification?.body}");
-  print("Payload: ${message.data}");
+  print("🌙 handleBackgroundMessage fired");
+  print("🌙 BG message.data = ${message.data}");
+  print("🌙 BG message.notification = ${message.notification}");
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  LocalNotificationService.showNotification(message);
+
+  print("🌙 after BG showNotification");
 }
 
 class FirebaseApi {

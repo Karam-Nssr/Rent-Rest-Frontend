@@ -167,13 +167,13 @@ class _BookingsPageState extends State<BookingsPage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    print("BookingsPage: loading bookings");
     context.read<BookingBloc>().add(LoadUserBookings());
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
+
 
     return Scaffold(
       body: BlocBuilder<BookingBloc, BookingState>(
