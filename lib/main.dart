@@ -1,6 +1,8 @@
 import 'package:rent_rest/data/constants.dart';
 import 'package:rent_rest/data/notifiers.dart';
+import 'package:rent_rest/services/local_notification_service.dart';
 import 'package:rent_rest/views/landlord_widget_tree.dart';
+import 'package:rent_rest/views/pages/listing_page.dart';
 import 'package:rent_rest/views/pages/waiting_page.dart';
 import 'package:rent_rest/views/pages/welcome_page.dart';
 import 'package:rent_rest/views/widget_tree.dart';
@@ -9,18 +11,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'bloc/auth/auth_bloc.dart';
 import 'bloc/auth/auth_event.dart';
 import 'bloc/auth/auth_state.dart';
-import 'package:rent_rest/views/widget_tree.dart';
 import '../../data/base_url.dart';
 import 'bloc/book/booking_bloc.dart';
+import 'data/app_config_.dart';
 import 'data/dio_helper.dart';
 import 'bloc/auth/profile_repository.dart';
 import 'bloc/auth/auth_repository.dart';
 import 'package:flutter/services.dart';
-import 'bloc/auth/profile_repository.dart';
-import 'bloc/auth/auth_repository.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:rent_rest/api/firebase_api.dart';
+import 'package:flutter/material.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,8 +40,6 @@ void main() async {
   final profileRepo = ProfileRepository();
   final authRepo = AuthRepository();
 
-  final profileRepo = ProfileRepository();
-  final authRepo = AuthRepository();
 
   runApp(
     MultiBlocProvider(
