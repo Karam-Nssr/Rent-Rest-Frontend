@@ -54,9 +54,6 @@ class RegisterRepository {
     final response = await request.send();
     final body = await response.stream.bytesToString();
 
-    print("REGISTER STATUS: ${response.statusCode}");
-    print("REGISTER BODY: $body");
-
     if (response.statusCode != 201) {
       throw Exception(body);
     }

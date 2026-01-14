@@ -13,11 +13,7 @@ class FullImagePage extends StatelessWidget {
         backgroundColor: Colors.black,
         iconTheme: IconThemeData(color: Colors.white),
       ),
-      body: Center(
-        child: InteractiveViewer(
-          child: Image.network(imagePath),
-        ),
-      ),
+      body: Center(child: InteractiveViewer(child: Image.network(imagePath))),
     );
   }
 }

@@ -1,4 +1,3 @@
-import 'package:rent_rest/views/pages/landlord_chats_page.dart';
 import 'package:rent_rest/views/pages/owner_home_page.dart';
 import 'package:rent_rest/views/pages/profile_page.dart';
 import 'package:rent_rest/views/widgets/drawer.dart';
@@ -11,6 +10,7 @@ import '../data/notifiers.dart';
 List<Widget>landlord_pages=[
   OwnerHomePage(),
   LandlordChatsPage(),
+  LandlordBookingsPage(),
   ProfilePage(),
 ];
 class LandlordWidgetTree extends StatelessWidget {

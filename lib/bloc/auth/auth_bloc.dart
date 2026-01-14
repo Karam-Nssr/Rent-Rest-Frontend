@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -17,19 +18,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this.profileRepo,
     required this.authRepo,
     FlutterSecureStorage? storage,
-  })  : storage = storage ?? const FlutterSecureStorage(),
-        super(AuthInitial()) {
+  }) : storage = storage ?? const FlutterSecureStorage(),
+       super(AuthInitial()) {
     on<AuthCheckStatus>(_checkStatus);
     on<AuthLoginRequested>(_login);
     on<AuthLogoutRequested>(_logout);
     on<AuthPollStatus>(_pollStatus);
-
   }
 
   Future<void> _checkStatus(
-      AuthCheckStatus event,
-      Emitter<AuthState> emit,
-      ) async {
+    AuthCheckStatus event,
+    Emitter<AuthState> emit,
+  ) async {
     emit(AuthLoading());
 
     try {
@@ -62,10 +62,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _pollStatus(
-      AuthPollStatus event,
-      Emitter<AuthState> emit,
-      ) async {
-    await _checkStatus( AuthCheckStatus(), emit);
+    AuthPollStatus event,
+    Emitter<AuthState> emit,
+  ) async {
+    await _checkStatus(AuthCheckStatus(), emit);
   }
 
   Future<void> _login(AuthLoginRequested event, Emitter<AuthState> emit) async {
@@ -85,8 +85,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         final token = data['Token'];
 
         await storage.write(key: "Token", value: token);
-        add(AuthCheckStatus());
+        final fcmToken = await FirebaseMessaging.instance.getToken();
+        print(" FCM TOKEN FOR BACK: $fcmToken");
+        if (fcmToken != null) {
+          await http.post(
+            Uri.parse("${BaseUrl.base_url}api/fcm-token"),
+            headers: {
+              "Authorization": "Bearer $token",
+              "Content-Type": "application/json",
+            },
+            body: jsonEncode({"fcm_token": fcmToken}),
+          );
+        }
 
+        add(AuthCheckStatus());
       } else {
         emit(AuthFailure("Invalid Email or Password"));
       }

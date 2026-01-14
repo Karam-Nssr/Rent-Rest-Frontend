@@ -1,23 +1,58 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
-import 'package:rent_rest/bloc/auth/auth_bloc.dart';
-import 'package:rent_rest/bloc/auth/auth_state.dart';
 import 'dart:convert';
 
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/bloc/book/booking_state.dart';
+import 'package:rent_rest/utils/token_loader.dart';
 
 class BookingBloc extends Bloc<BookingEvent, BookingState> {
   final String baseUrl;
-  final AuthBloc authBloc;
 
-  BookingBloc({required this.baseUrl, required this.authBloc})
-    : super(BookingInitial()) {
+  BookingBloc({required this.baseUrl}) : super(BookingInitial()) {
     on<LoadUserBookings>(_onLoadUserBookings);
     on<LoadApartmentBookings>(_onLoadApartmentBookings);
     on<CreateBooking>(_onCreateBooking);
     on<CancelBooking>(_onCancelBooking);
     on<AcceptBooking>(_onAcceptBooking);
+    on<LoadLandlordBookings>(_onLoadLandlordBookings);
+  }
+  Future<void> _onLoadLandlordBookings(
+    LoadLandlordBookings event,
+    Emitter<BookingState> emit,
+  ) async {
+    emit(BookingLoading());
+    final token = await loadToken();
+    print("token==========: $token");
+    if (token == null) {
+      emit(BookingFailure("User token not found"));
+      return;
+    }
+    try {
+      final res = await http.get(
+        Uri.parse("http://165.227.162.173/api/indexLandLordApartmentsBooks"),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Accept": "application/json",
+        },
+      );
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+
+        final List<Map<String, dynamic>> bookings = [];
+        for (var apartment in data) {
+          for (var book in apartment['books']) {
+            bookings.add({"apartment": apartment, "book": book});
+          }
+        }
+
+        emit(BookingLoaded(bookings));
+      } else {
+        emit(BookingFailure("Failed to load landlord bookings"));
+      }
+    } catch (e) {
+      emit(BookingFailure(e.toString()));
+    }
   }
 
   Future<void> _onLoadUserBookings(
@@ -25,14 +60,12 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     Emitter<BookingState> emit,
   ) async {
     emit(BookingLoading());
-    final authState = authBloc.state;
-
-    if (authState is! AuthAuthenticated) {
-      emit(BookingFailure("User not authenticated"));
+    final token = await loadToken();
+    print("token==========: $token");
+    if (token == null) {
+      emit(BookingFailure("User token not found"));
       return;
     }
-
-    final token = authState.token;
     try {
       final res = await http.get(
         Uri.parse("http://165.227.162.173/api/indexUserBooking"),
@@ -43,7 +76,6 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
       );
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
-
         emit(BookingLoaded(data));
       } else {
         emit(BookingFailure("Failed to load user bookings"));
@@ -58,17 +90,26 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     Emitter<BookingState> emit,
   ) async {
     emit(BookingLoading());
-    final authState = authBloc.state;
-    if (authState is! AuthAuthenticated) {
-      emit(BookingFailure("User not authenticated"));
+    final token = await loadToken();
+
+    if (token == null) {
+      emit(BookingFailure("User token not found"));
       return;
     }
 
-    final token = authState.token;
-
     try {
-      final url = "${baseUrl}api/indexApartmentBooks/${event.apartmentId}";
+      String url;
 
+      if (event.statuses == null || event.statuses!.isEmpty) {
+        // fetch all bookings
+        url = "${baseUrl}api/indexApartmentBooks/${event.apartmentId}";
+      } else {
+        final queryParams = event.statuses!
+            .map((s) => "statuses[]=$s")
+            .join("&");
+        url =
+            "${baseUrl}api/indexApartmentBooks/${event.apartmentId}?$queryParams";
+      }
       final res = await http.get(
         Uri.parse(url),
         headers: {
@@ -94,13 +135,12 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     Emitter<BookingState> emit,
   ) async {
     emit(BookingLoading());
-    final authState = authBloc.state;
-    if (authState is! AuthAuthenticated) {
-      emit(BookingFailure("User not authenticated"));
+    final token = await loadToken();
+
+    if (token == null) {
+      emit(BookingFailure("User token not found"));
       return;
     }
-    final token = authState.token;
-
     try {
       final res = await http.post(
         Uri.parse("${baseUrl}api/book"),
@@ -140,13 +180,12 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     Emitter<BookingState> emit,
   ) async {
     emit(BookingLoading());
-    final authState = authBloc.state;
-    if (authState is! AuthAuthenticated) {
-      emit(BookingFailure("User not authenticated"));
+    final token = await loadToken();
+
+    if (token == null) {
+      emit(BookingFailure("User token not found"));
       return;
     }
-
-    final token = authState.token;
 
     try {
       final res = await http.post(
@@ -168,13 +207,12 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     Emitter<BookingState> emit,
   ) async {
     emit(BookingLoading());
-    final authState = authBloc.state;
-    if (authState is! AuthAuthenticated) {
-      emit(BookingFailure("User not authenticated"));
+    final token = await loadToken();
+
+    if (token == null) {
+      emit(BookingFailure("User token not found"));
       return;
     }
-
-    final token = authState.token;
 
     try {
       final res = await http.post(

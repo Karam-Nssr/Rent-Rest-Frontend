@@ -2,12 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:rent_rest/bloc/auth/auth_bloc.dart';
 import 'package:http/http.dart' as http;
-import 'package:rent_rest/bloc/auth/auth_state.dart';
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/data/apartment_details_data.dart';
+import 'package:rent_rest/utils/token_loader.dart';
 import '../../data/base_url.dart';
 
 class BookingCard extends StatefulWidget {
@@ -39,11 +38,8 @@ class _BookingCardState extends State<BookingCard>
     bool hasRated,
     BuildContext dialogContext,
   ) async {
-    final authState = context.read<AuthBloc>().state;
-    if (authState is! AuthAuthenticated) return;
-
-    final token = authState.token;
-
+    final token = await loadToken();
+    if (token == null) return null;
     final url = Uri.parse(
       "${BaseUrl.base_url}api/apartments/$apartmentId/star",
     );
@@ -71,11 +67,109 @@ class _BookingCardState extends State<BookingCard>
     );
   }
 
-  Future<int?> fetchUserRating(int apartmentId) async {
-    final authState = context.read<AuthBloc>().state;
-    if (authState is! AuthAuthenticated) return null;
+  Future<void> _editBookedBookingWithEndDate(DateTime end) async {
+    final token = await loadToken();
+    if (token == null) return;
 
-    final token = authState.token;
+    final url = Uri.parse(
+      "${BaseUrl.base_url}api/book/${widget.booking['id']}/booked",
+    );
+
+    final body = {"endDateNew": end.toIso8601String().split('T')[0]};
+
+    final res = await http.put(
+      url,
+      headers: {
+        "Authorization": "Bearer $token",
+        "Accept": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: body,
+    );
+
+    if (!mounted) return;
+
+    if (res.statusCode == 200) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Booking extension request sent")),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Failed to send request: ${res.body}")),
+      );
+    }
+  }
+
+  void _showEditBookedDialog() {
+    DateTime endDate = DateTime.parse(widget.booking['endDate']);
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: const Text("Extend Booking"),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.calendar_today),
+                    title: Text("End: ${endDate.toString().split(' ')[0]}"),
+                    onTap: () async {
+                      // Current booking end date
+                      final currentEndDate = DateTime.parse(
+                        widget.booking['endDate'],
+                      );
+                      final minExtendDate = currentEndDate.add(
+                        const Duration(days: 1),
+                      );
+                      final safeLastDate =
+                          DateTime(2100).isBefore(minExtendDate)
+                          ? minExtendDate.add(
+                              const Duration(days: 365),
+                            )
+                          : DateTime(2100);
+
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: minExtendDate,
+                        firstDate: minExtendDate,
+                        lastDate: safeLastDate,
+                      );
+
+                      if (picked != null) {
+                        setState(() {
+                          endDate = picked;
+                        });
+                      }
+                    },
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text("Cancel"),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _editBookedBookingWithEndDate(endDate);
+                  },
+                  child: const Text("Send Request"),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<int?> fetchUserRating(int apartmentId) async {
+    final token = await loadToken();
+    if (token == null) return null;
     final url = Uri.parse(
       "${BaseUrl.base_url}api/apartments/$apartmentId/mystar",
     );
@@ -97,8 +191,8 @@ class _BookingCardState extends State<BookingCard>
   }
 
   Future<void> _loadApartment() async {
-    final authState = context.read<AuthBloc>().state as AuthAuthenticated;
-    final token = authState.token;
+    final token = await loadToken();
+    if (token == null) return null;
 
     final res = await http.get(
       Uri.parse(
@@ -121,8 +215,8 @@ class _BookingCardState extends State<BookingCard>
     DateTime start,
     DateTime end,
   ) async {
-    final authState = context.read<AuthBloc>().state as AuthAuthenticated;
-    final token = authState.token;
+    final token = await loadToken();
+    if (token == null) return null;
 
     final url = Uri.parse(
       "${BaseUrl.base_url}api/book/${widget.booking['id']}/pending",
@@ -142,9 +236,6 @@ class _BookingCardState extends State<BookingCard>
     );
 
     if (!mounted) return;
-
-    print("Status: ${res.statusCode}");
-    print("Response: ${res.body}");
 
     if (res.statusCode == 200) {
       ScaffoldMessenger.of(
@@ -184,7 +275,6 @@ class _BookingCardState extends State<BookingCard>
                       final isFilled =
                           starIndex <=
                           (selectedStars > 0 ? selectedStars : hoveredStars);
-
                       return MouseRegion(
                         onEnter: (_) => setState(() {
                           hoveredStars = starIndex;
@@ -274,7 +364,6 @@ class _BookingCardState extends State<BookingCard>
                       }
                     },
                   ),
-
                   // End date picker
                   ListTile(
                     leading: const Icon(Icons.calendar_today),
@@ -316,8 +405,8 @@ class _BookingCardState extends State<BookingCard>
   }
 
   Future<void> _cancelBooking(int id) async {
-    final authState = context.read<AuthBloc>().state as AuthAuthenticated;
-    final token = authState.token;
+    final token = await loadToken();
+    if (token == null) return null;
 
     final url = Uri.parse("${BaseUrl.base_url}api/books/$id/cancel");
 
@@ -414,49 +503,74 @@ class _BookingCardState extends State<BookingCard>
                         ),
                       ),
 
-                      // MENU FOR PENDING
-                      if (showMenu)
+                      // MENU for pending or booked
+                      if (status == "pending" || status == "booked")
                         PopupMenuButton<String>(
                           onSelected: (value) {
-                            if (value == "edit") {
-                              _showEditDialog();
-                            } else if (value == "cancel") {
+                            if (value == "edit" && status == "pending") {
+                              _showEditDialog(); // edit start+end
+                            } else if (value == "cancel" &&
+                                status == "pending") {
                               _cancelBooking(widget.booking['id']);
+                            } else if (value == "extend" &&
+                                status == "booked") {
+                              _showEditBookedDialog(); // edit end only
                             }
                           },
-                          itemBuilder: (context) => [
-                            const PopupMenuItem(
-                              value: "edit",
-                              child: Row(
-                                children: [
-                                  Icon(Icons.edit, size: 18),
-                                  SizedBox(width: 8),
-                                  Text("Edit"),
-                                ],
-                              ),
-                            ),
-                            const PopupMenuItem(
-                              value: "cancel",
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.cancel,
-                                    size: 18,
-                                    color: Colors.red,
+                          itemBuilder: (context) {
+                            if (status == "pending") {
+                              return [
+                                const PopupMenuItem(
+                                  value: "edit",
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.edit, size: 18),
+                                      SizedBox(width: 8),
+                                      Text("Edit"),
+                                    ],
                                   ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    "Cancel",
-                                    style: TextStyle(color: Colors.red),
+                                ),
+                                const PopupMenuItem(
+                                  value: "cancel",
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.cancel,
+                                        size: 18,
+                                        color: Colors.red,
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text(
+                                        "Cancel",
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                          ],
+                                ),
+                              ];
+                            } else if (status == "booked") {
+                              return [
+                                const PopupMenuItem(
+                                  value: "extend",
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.date_range,
+                                        size: 18,
+                                        color: Colors.green,
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text("Extend Booking"),
+                                    ],
+                                  ),
+                                ),
+                              ];
+                            }
+                            return [];
+                          },
                         ),
                     ],
                   ),
-
                   const SizedBox(height: 6),
 
                   // DATES

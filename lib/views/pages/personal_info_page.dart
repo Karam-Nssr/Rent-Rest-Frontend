@@ -8,7 +8,6 @@ import '../../bloc/register/register_event.dart';
 import '../../bloc/register/register_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../widgets/logo_widget.dart';
-
 class PersonalInfoPage extends StatefulWidget {
   const PersonalInfoPage({super.key});
 
@@ -42,7 +41,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
     });
   }
 
-
   Future<void> pickIdPhoto() async {
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
     if (image == null) return;
@@ -53,7 +51,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
       idPhoto = savedImage;
     });
   }
-
 
   Future<void> pickBirthday() async {
     DateTime? selected = await showDatePicker(

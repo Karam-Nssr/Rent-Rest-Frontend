@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rent_rest/bloc/apartment/apartment_details_bloc.dart';
@@ -7,6 +8,7 @@ import 'package:rent_rest/bloc/auth/auth_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/bloc/book/booking_state.dart';
+import 'package:rent_rest/services/local_notification_service.dart';
 import 'package:rent_rest/views/widgets/apartment_book_popup.dart';
 import 'package:rent_rest/views/widgets/apartment_header.dart';
 import 'package:rent_rest/views/widgets/apartment_info.dart';
@@ -28,7 +30,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ApartmentDetailsBloc(BlocProvider.of<AuthBloc>(context))
+      create: (_) => ApartmentDetailsBloc()
         ..add(LoadFavorites())
         ..add(LoadApartmentDetails(widget.apartmentId)),
       child: Scaffold(
@@ -157,12 +159,29 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                           ),
                         ],
                       ),
+                      ElevatedButton(
+                        onPressed: () {
+                          LocalNotificationService.showNotification(
+                            RemoteMessage(
+                              notification: RemoteNotification(
+                                title: 'LOCAL TEST',
+                                body:
+                                    'If you see this, local notifications work',
+                              ),
+                            ),
+                          );
+                        },
+                        child: const Text('Test Local Notification'),
+                      ),
 
                       const SizedBox(height: 10),
                       ElevatedButton(
                         onPressed: () {
                           context.read<BookingBloc>().add(
-                            LoadApartmentBookings(widget.apartmentId),
+                            LoadApartmentBookings(
+                              widget.apartmentId,
+                              statuses: ["booked"],
+                            ),
                           );
                           _showBookingsBottomSheet(context, apt.type);
                         },
@@ -181,9 +200,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: const BorderSide(
-                              color: Color(
-                                0xFFCBD5E1,
-                              ), // subtle cool-grey border
+                              color: Color(0xFFCBD5E1),
                               width: 1,
                             ),
                           ),
@@ -253,9 +270,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                 }
 
                 if (state is BookingLoaded) {
-                  final bookings = state.bookings
-                      .where((b) => b['status'] == 'booked')
-                      .toList();
+                  final bookings = state.bookings.toList();
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
