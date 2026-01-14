@@ -1,6 +1,8 @@
 plugins {
     id("com.android.application")
-    id("com.google.gms.google-services")
+    if (project.hasProperty("useFirebase") && project.property("useFirebase") == "true") {
+    apply(plugin = "com.google.gms.google-services")
+    }
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
 }
