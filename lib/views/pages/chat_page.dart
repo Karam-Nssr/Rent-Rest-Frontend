@@ -24,6 +24,8 @@ class _ChatPageState extends State<ChatPage> {
   final TextEditingController _controller = TextEditingController();
   final List<Map<String, dynamic>> _messages = [];
   String? _token;
+  int? _myUserId;
+
   late PusherChannelsFlutter _pusher;
 
   String get _channelName => 'private-book.${widget.bookingId}';
@@ -36,6 +38,22 @@ class _ChatPageState extends State<ChatPage> {
       _token = token;
     });
   }
+  Future<void> _loadMyUserId() async {
+    final response = await http.get(
+      Uri.parse('${BaseUrl.base_url}api/user/getUserId'),
+      headers: {
+        'Authorization': 'Bearer $_token',
+        'Accept': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      setState(() {
+        _myUserId = jsonDecode(response.body);
+      });
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -44,6 +62,8 @@ class _ChatPageState extends State<ChatPage> {
 
   Future<void> _init() async {
     await _loadToken();
+    await _loadMyUserId();
+
     if (widget.isAccepted) {
       await _loadMessages();
       _initPusher();
@@ -72,7 +92,6 @@ class _ChatPageState extends State<ChatPage> {
           data.map((e) => {
             'message': e['message'],
             'sender_id': e['sender_id'],
-            'yours': e['yours']
           }),
         );
       });
@@ -128,12 +147,14 @@ class _ChatPageState extends State<ChatPage> {
         if (event.eventName == 'booking.message') {
           final data = jsonDecode(event.data);
 
+          if (data['sender_id'] == _myUserId) {
+            return;
+          }
           setState(() {
             _messages.add({
               'id': data['id'],
               'message': data['message'],
               'sender_id': data['sender_id'],
-              'yours': 0,
             });
           });
         }
@@ -155,7 +176,7 @@ class _ChatPageState extends State<ChatPage> {
     setState(() {
       _messages.add({
         'message': text,
-        'yours': 1
+        'sender_id': _myUserId,
       });
     });
     //print(text);
@@ -203,7 +224,7 @@ class _ChatPageState extends State<ChatPage> {
               itemCount: _messages.length,
               itemBuilder: (context, index) {
                 final msg = _messages[index];
-                final isMe = msg['yours'] == 1;
+                final isMe = msg['sender_id'] == _myUserId;
                 print(msg['yours']);
 
                 return Align(
