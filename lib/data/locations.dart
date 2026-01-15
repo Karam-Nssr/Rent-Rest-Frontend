@@ -21,6 +21,7 @@ const Map<String, List<String>> syrianGovernorates = {
   ],
   'Latakia': [
     'Jableh',
+    'Al Qalaeaa'
   ],
   'Tartus': [
     'Baniyas',

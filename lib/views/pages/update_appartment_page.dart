@@ -205,7 +205,7 @@ class UpdateAppartmentPage extends StatelessWidget {
               separatorBuilder: (_, __) => const SizedBox(width: 10),
               itemBuilder: (context, index) {
                 final m = mediaList[index];
-                final id = (m.id ?? 0) as int;
+                final id = (m.id ?? 0);
                 final url = (m.path ?? '').toString();
 
                 return Stack(

@@ -4,11 +4,6 @@ import 'package:flutter/material.dart';
 
 class LandlordNavbar extends StatelessWidget {
   const LandlordNavbar({super.key});
-/*NavigationDestination(
-              icon: Icon(Icons.favorite_border),
-              selectedIcon: Icon(Icons.favorite, color: Colors.red),
-              label: 'My Apartments',
-            ),*/
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<int>(
@@ -17,6 +12,8 @@ class LandlordNavbar extends StatelessWidget {
         return NavigationBar(
           destinations: [
             NavigationDestination(icon: Icon(Icons.home_filled), label: 'Home'.tr()),
+            NavigationDestination(icon: Icon(Icons.chat_rounded), label: 'Chat'.tr()),
+            NavigationDestination(icon: Icon(Icons.book), label: "Bookings".tr()),
             NavigationDestination(icon: Icon(Icons.person), label: 'Profile'.tr()),
           ],
           onDestinationSelected: (int value) {

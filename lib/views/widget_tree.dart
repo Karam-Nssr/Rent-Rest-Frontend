@@ -1,4 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:rent_rest/views/pages/chats_page.dart';
+import 'package:rent_rest/views/pages/home_page.dart';
+import 'package:rent_rest/views/pages/listing_page.dart';
+import 'package:rent_rest/views/pages/profile_page.dart';
+import 'package:rent_rest/views/widgets/drawer.dart';
+import 'package:rent_rest/views/widgets/navbar.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,6 +20,7 @@ import '../views/widgets/navbar.dart';
 List<Widget> pages = [
   HomePage(),
   ListingPage(),
+  ChatsPage(),
   ProfilePage(),
 ];
 

@@ -27,10 +27,9 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
   }
 
   Future<void> _submit(
-      SubmitRegistration event,
-      Emitter<RegisterState> emit,
-      ) async {
-
+    SubmitRegistration event,
+    Emitter<RegisterState> emit,
+  ) async {
     if (state.email == null ||
         state.password == null ||
         state.role == null ||
@@ -71,6 +70,5 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
       ));
     }
   }
-
 }
 

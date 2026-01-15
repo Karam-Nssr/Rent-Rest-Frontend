@@ -1,4 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:rent_rest/views/pages/landlord_booking_page.dart';
+import 'package:rent_rest/views/pages/landlord_chats_page.dart';
 import 'package:rent_rest/views/pages/owner_home_page.dart';
 import 'package:rent_rest/views/pages/profile_page.dart';
 import 'package:rent_rest/views/widgets/drawer.dart';
@@ -9,8 +11,10 @@ import '../data/constants.dart';
 import '../data/dio_helper.dart';
 import '../data/notifiers.dart';
 
-List<Widget> pages = [
+List<Widget>landlord_pages=[
   OwnerHomePage(),
+  LandlordChatsPage(),
+  LandlordBookingsPage(),
   ProfilePage(),
 ];
 
@@ -56,7 +60,7 @@ class LandlordWidgetTree extends StatelessWidget {
       body: ValueListenableBuilder<int>(
         valueListenable: selectedPageNotifier,
         builder: (context, selectedPage, child) {
-          return pages[selectedPage];
+          return landlord_pages[selectedPage];
         },
       ),
       drawer: const AppDrawer(),

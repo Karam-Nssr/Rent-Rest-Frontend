@@ -1,12 +1,14 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:rent_rest/views/pages/waiting_page.dart';
-import '../widget_tree.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
+
 import '../../bloc/register/register_bloc.dart';
 import '../../bloc/register/register_event.dart';
 import '../../bloc/register/register_state.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../pages/waiting_page.dart';
 import '../widgets/logo_widget.dart';
 
 class PersonalInfoPage extends StatefulWidget {
@@ -23,22 +25,34 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
 
   final ImagePicker picker = ImagePicker();
 
+  Future<File> _saveImagePermanently(XFile image) async {
+    final directory = await getApplicationDocumentsDirectory();
+    final name = image.name;
+    final newPath = '${directory.path}/$name';
+
+    return File(image.path).copy(newPath);
+  }
+
   Future<void> pickUserPhoto() async {
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      setState(() {
-        userPhoto = File(image.path);
-      });
-    }
+    if (image == null) return;
+
+    final savedImage = await _saveImagePermanently(image);
+
+    setState(() {
+      userPhoto = savedImage;
+    });
   }
 
   Future<void> pickIdPhoto() async {
     final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      setState(() {
-        idPhoto = File(image.path);
-      });
-    }
+    if (image == null) return;
+
+    final savedImage = await _saveImagePermanently(image);
+
+    setState(() {
+      idPhoto = savedImage;
+    });
   }
 
   Future<void> pickBirthday() async {
@@ -70,11 +84,11 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
 
         if (state.error != null) {
           ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(state.error!)));
+              .showSnackBar(SnackBar(content: Text(state.error!.tr())));
         }
       },
       child: Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(title: Text('Personal Information'.tr())),
         body: Center(
           child: SingleChildScrollView(
             child: Padding(
@@ -85,7 +99,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                     widthFactor: constraints.maxWidth > 500 ? 0.5 : 1.0,
                     child: Column(
                       children: [
-                        LogoWidget(title: "Personal Information"),
+                        LogoWidget(title: 'Personal Information'.tr()),
                         const SizedBox(height: 20),
 
                         Row(
@@ -103,9 +117,13 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                                       border: Border.all(color: Colors.grey),
                                     ),
                                     child: userPhoto == null
-                                        ? const Center(
-                                      child: Text("Profile Photo",
-                                          style: TextStyle(color: Colors.black,fontSize: 15)),
+                                        ? Center(
+                                      child: Text(
+                                        'Profile Photo'.tr(),
+                                        style: const TextStyle(
+                                            color: Colors.black,
+                                            fontSize: 15),
+                                      ),
                                     )
                                         : ClipRRect(
                                       borderRadius:
@@ -132,9 +150,13 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                                       border: Border.all(color: Colors.grey),
                                     ),
                                     child: idPhoto == null
-                                        ? const Center(
-                                      child: Text("ID Card",
-                                          style: TextStyle(fontSize: 15,color: Colors.black)),
+                                        ? Center(
+                                      child: Text(
+                                        'ID Card'.tr(),
+                                        style: const TextStyle(
+                                            fontSize: 15,
+                                            color: Colors.black),
+                                      ),
                                     )
                                         : ClipRRect(
                                       borderRadius:
@@ -156,11 +178,10 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                         ListTile(
                           tileColor: Colors.grey.shade200,
                           title: Text(
-                            style: TextStyle(color: Colors.black),
                             birthday == null
-                                ? "Select Birthday"
-                                : "Birthday: ${birthday!.toLocal().toIso8601String().substring(0, 10)}",
-
+                                ? 'Select Birthday'.tr()
+                                : '${'Birthday'.tr()}: ${birthday!.toLocal().toIso8601String().substring(0, 10)}',
+                            style: const TextStyle(color: Colors.black),
                           ),
                           trailing: const Icon(Icons.calendar_month),
                           onTap: pickBirthday,
@@ -168,30 +189,38 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
 
                         const SizedBox(height: 20),
 
-                    BlocBuilder<RegisterBloc, RegisterState>(
-                      builder: (context, state) {
-                        if (state.loading) return const CircularProgressIndicator();
-                        return FilledButton(
-                          onPressed: state.loading ? null : () {
-                            if (userPhoto == null || idPhoto == null || birthday == null) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text("Please complete all fields")),
-                              );
-                              return;
+                        BlocBuilder<RegisterBloc, RegisterState>(
+                          builder: (context, state) {
+                            if (state.loading) {
+                              return const CircularProgressIndicator();
                             }
+                            return FilledButton(
+                              onPressed: state.loading
+                                  ? null
+                                  : () {
+                                if (userPhoto == null ||
+                                    idPhoto == null ||
+                                    birthday == null) {
+                                  ScaffoldMessenger.of(context)
+                                      .showSnackBar(SnackBar(
+                                      content: Text(
+                                          'Please complete all fields'
+                                              .tr())));
+                                  return;
+                                }
 
-                            context.read<RegisterBloc>().add(
-                              SubmitRegistration(
-                                userPhoto: userPhoto!,
-                                idPhoto: idPhoto!,
-                                birthday: birthday!,
-                              ),
+                                context.read<RegisterBloc>().add(
+                                  SubmitRegistration(
+                                    userPhoto: userPhoto!,
+                                    idPhoto: idPhoto!,
+                                    birthday: birthday!,
+                                  ),
+                                );
+                              },
+                              child: Text('Register'.tr()),
                             );
                           },
-                          child: const Text("Register"),
-                        );
-                        }
-                    ),
+                        ),
                         const SizedBox(height: 20),
                       ],
                     ),

@@ -192,7 +192,6 @@ class _ProfileView extends StatelessWidget {
                         MaterialPageRoute(builder: (context) => const WelcomePage()),
                             (route) => false,
                       );
-
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.redAccent,

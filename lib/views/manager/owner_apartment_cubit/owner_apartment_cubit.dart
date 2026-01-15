@@ -11,8 +11,6 @@ part 'owner_apartment_state.dart';
 class OwnerApartmentCubit extends Cubit<OwnerApartmentState> {
   OwnerApartmentCubit() : super(OwnerApartmentInitial());
 
-  static OwnerApartmentCubit get(context) => BlocProvider.of(context);
-
   String? token;
   List<MyAppartmentModel> myAppartmentModel = [];
   List<CityModel> citiesModel = [];
@@ -39,8 +37,7 @@ class OwnerApartmentCubit extends Cubit<OwnerApartmentState> {
       );
 
       myAppartmentModel = (value.data as List)
-          .map((e) => MyAppartmentModel.fromJson(e))
-          .toList();
+          .map((e) => MyAppartmentModel.fromJson(e)).toList();
 
       emit(GetAppartmentSuccessState());
     } catch (e) {

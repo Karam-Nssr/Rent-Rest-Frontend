@@ -1,18 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rent_rest/bloc/apartment/apartment_details_event.dart';
 import 'package:rent_rest/bloc/apartment/apartment_details_state.dart';
-import 'package:rent_rest/bloc/auth/auth_bloc.dart';
-import 'package:rent_rest/bloc/auth/auth_state.dart';
 import 'package:rent_rest/data/apartment_details_data.dart';
+import 'package:rent_rest/utils/token_loader.dart';
 import 'dart:convert';
 import '../../data/base_url.dart';
 import 'package:http/http.dart' as http;
 
 class ApartmentDetailsBloc
     extends Bloc<ApartmentDetailsEvent, ApartmentDetailsState> {
-  final AuthBloc authBloc;
-
-  ApartmentDetailsBloc(this.authBloc) : super(ApartmentDetailsInitial()) {
+  ApartmentDetailsBloc() : super(ApartmentDetailsInitial()) {
     on<LoadApartmentDetails>(_loadApartment);
     on<ToggleFavorite>(_toggleFavorite);
     on<LoadFavorites>(_loadFavorites);
@@ -24,41 +21,43 @@ class ApartmentDetailsBloc
   ) async {
     emit(ApartmentDetailsLoading());
 
-    final authState = authBloc.state;
+    final token = await loadToken();
 
-    if (authState is! AuthAuthenticated) {
-      emit(ApartmentDetailsError("User not authenticated"));
+    if (token == null) {
+      emit(ApartmentDetailsError("User token not found"));
       return;
     }
-
-    final token = authState.token;
-
-    // try {
-    final res = await http.get(
-      Uri.parse("${BaseUrl.base_url}api/apartment/${event.id}"),
-      headers: {"Authorization": "Bearer $token", "Accept": "application/json"},
-    );
-
-    if (res.statusCode == 200) {
-      final jsonData = jsonDecode(res.body);
-      print("Apartment raw response: $jsonData");
-      final apt = ApartmentDetailsData.fromJson(jsonData);
-
-      final current = state;
-
-      final existingFavorites = current is ApartmentDetailsLoaded
-          ? current.favoriteIds
-          : <int>[];
-
-      emit(
-        ApartmentDetailsLoaded(apartment: apt, favoriteIds: existingFavorites),
+    try {
+      final res = await http.get(
+        Uri.parse("${BaseUrl.base_url}api/apartment/${event.id}"),
+        headers: {
+          "Authorization": "Bearer $token",
+          "Accept": "application/json",
+        },
       );
-    } else {
-      emit(ApartmentDetailsError("Failed to load apartment"));
+
+      if (res.statusCode == 200) {
+        final jsonData = jsonDecode(res.body);
+        final apt = ApartmentDetailsData.fromJson(jsonData);
+
+        final current = state;
+
+        final existingFavorites = current is ApartmentDetailsLoaded
+            ? current.favoriteIds
+            : <int>[];
+
+        emit(
+          ApartmentDetailsLoaded(
+            apartment: apt,
+            favoriteIds: existingFavorites,
+          ),
+        );
+      } else {
+        emit(ApartmentDetailsError("Failed to load apartment"));
+      }
+    } catch (e) {
+      emit(ApartmentDetailsError("Network error"));
     }
-    // } catch (e) {
-    //   emit(ApartmentDetailsError("Network error"));
-    // }
   }
 
   //favorite
@@ -68,11 +67,12 @@ class ApartmentDetailsBloc
   ) async {
     final current = state;
     if (current is! ApartmentDetailsLoaded) return;
+    final token = await loadToken();
 
-    final authState = authBloc.state;
-    if (authState is! AuthAuthenticated) return;
-
-    final token = authState.token;
+    if (token == null) {
+      emit(ApartmentDetailsError("User token not found"));
+      return;
+    }
     final id = event.apartmentId;
 
     final isFavorite = current.favoriteIds.contains(id);
@@ -115,14 +115,12 @@ class ApartmentDetailsBloc
     LoadFavorites event,
     Emitter<ApartmentDetailsState> emit,
   ) async {
-    final authState = authBloc.state;
+    final token = await loadToken();
 
-    if (authState is! AuthAuthenticated) {
-      emit(ApartmentDetailsError("User not authenticated"));
+    if (token == null) {
+      emit(ApartmentDetailsError("User token not found"));
       return;
     }
-
-    final token = authState.token;
 
     try {
       final res = await http.get(

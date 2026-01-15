@@ -83,7 +83,7 @@ class OwnerHomePage extends StatelessWidget {
           return Center(
             child: Text(
               'Error loading apartments'.tr(),
-              style: Theme.of(context).textTheme.bodyLarge,
+             style: Theme.of(context).textTheme.bodyLarge,
             ),
           );
         }

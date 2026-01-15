@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rent_rest/bloc/auth/auth_bloc.dart';
-import 'package:rent_rest/bloc/auth/auth_state.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/bloc/book/booking_state.dart';
 import 'package:rent_rest/data/apartment_details_data.dart';
+import 'package:rent_rest/utils/token_loader.dart';
 import 'package:rent_rest/views/pages/apartment_details_page.dart';
 import 'package:rent_rest/views/widgets/booking_card.dart';
 import 'package:rent_rest/views/widgets/favorite_card.dart';
@@ -18,7 +18,7 @@ class ListingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2, // Two tabs: Favorites and Bookings
+      length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: TabBar(
@@ -26,8 +26,8 @@ class ListingPage extends StatelessWidget {
             labelColor: Colors.red,
             unselectedLabelColor: Colors.grey,
             tabs: [
-              Tab(text: 'Favorites'),
-              Tab(text: 'Bookings'),
+              Tab(text: 'Favorites'.tr()),
+              Tab(text: 'Bookings'.tr()),
             ],
           ),
         ),
@@ -57,8 +57,13 @@ class _FavoritesPageState extends State<FavoritesPage>
   }
 
   Future<void> _loadFavoriteApartments() async {
-    final authState = context.read<AuthBloc>().state as AuthAuthenticated;
-    final token = authState.token;
+    setState(() => loading = true);
+
+    final token = await loadToken();
+    if (token == null) {
+      setState(() => loading = false);
+      return;
+    }
 
     final favRes = await http.get(
       Uri.parse("${BaseUrl.base_url}api/favorites"),
@@ -97,8 +102,9 @@ class _FavoritesPageState extends State<FavoritesPage>
 
   Future<void> _removeFavorite(int index) async {
     final id = favoriteApartments[index].id;
-    final authState = context.read<AuthBloc>().state as AuthAuthenticated;
-    final token = authState.token;
+
+    final token = await loadToken();
+    if (token == null) return;
 
     final url = "${BaseUrl.base_url}api/favorites/$id";
 
@@ -121,7 +127,7 @@ class _FavoritesPageState extends State<FavoritesPage>
     }
 
     if (favoriteApartments.isEmpty) {
-      return const Center(child: Text("No favorites yet."));
+      return Center(child: Text("No favorites yet.".tr()));
     }
 
     return ListView.builder(
@@ -140,7 +146,6 @@ class _FavoritesPageState extends State<FavoritesPage>
                 ),
               ),
             );
-
             _loadFavoriteApartments();
           },
         );
@@ -162,7 +167,6 @@ class _BookingsPageState extends State<BookingsPage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    print("BookingsPage: loading bookings");
     context.read<BookingBloc>().add(LoadUserBookings());
   }
 
@@ -178,14 +182,14 @@ class _BookingsPageState extends State<BookingsPage>
           }
 
           if (state is BookingFailure) {
-            return Center(child: Text("Failed to load bookings"));
+            return Center(child: Text("Failed to load bookings".tr()));
           }
 
           if (state is BookingLoaded) {
             final bookings = state.bookings;
 
             if (bookings.isEmpty) {
-              return Center(child: Text("You have no bookings yet"));
+              return Center(child: Text("You have no bookings yet".tr()));
             }
 
             return ListView.builder(

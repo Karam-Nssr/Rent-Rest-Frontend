@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../bloc/register/register_bloc.dart';
 import '../../../bloc/register/register_event.dart';
 import 'personal_info_page.dart';
@@ -31,13 +32,18 @@ class _UserInfoPageState extends State<UserInfoPage> {
     final phone = controllerPhone.text.trim();
 
     if (firstName.isEmpty || lastName.isEmpty || phone.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text("All fields are required")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('All fields are required'.tr())),
+      );
       return;
     }
 
     context.read<RegisterBloc>().add(
-      SaveUserInfo(firstName: firstName, lastName: lastName, phone: phone),
+      SaveUserInfo(
+        firstName: firstName,
+        lastName: lastName,
+        phone: phone,
+      ),
     );
 
     Navigator.push(
@@ -49,42 +55,41 @@ class _UserInfoPageState extends State<UserInfoPage> {
         ),
       ),
     );
-
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("User Information")),
+      appBar: AppBar(title: Text('User Information'.tr())),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
-              const LogoWidget(title: "Information"),
+              LogoWidget(title: 'Information'.tr()),
               const SizedBox(height: 30),
               TextField(
                 controller: controllerFirstName,
-                decoration: const InputDecoration(
-                  labelText: "First Name",
-                  prefixIcon: Icon(Icons.person),
+                decoration: InputDecoration(
+                  labelText: 'First Name'.tr(),
+                  prefixIcon: const Icon(Icons.person),
                 ),
               ),
               const SizedBox(height: 20),
               TextField(
                 controller: controllerLastName,
-                decoration: const InputDecoration(
-                  labelText: "Last Name",
-                  prefixIcon: Icon(Icons.person_outline),
+                decoration: InputDecoration(
+                  labelText: 'Last Name'.tr(),
+                  prefixIcon: const Icon(Icons.person_outline),
                 ),
               ),
               const SizedBox(height: 20),
               TextField(
                 controller: controllerPhone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: "Phone",
-                  prefixIcon: Icon(Icons.phone),
+                decoration: InputDecoration(
+                  labelText: 'Phone'.tr(),
+                  prefixIcon: const Icon(Icons.phone),
                 ),
               ),
               const SizedBox(height: 40),
@@ -93,7 +98,7 @@ class _UserInfoPageState extends State<UserInfoPage> {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(double.infinity, 48),
                 ),
-                child: const Text("Next"),
+                child: Text('Next'.tr()),
               ),
             ],
           ),

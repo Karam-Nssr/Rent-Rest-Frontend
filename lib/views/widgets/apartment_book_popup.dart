@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/bloc/book/booking_state.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class ApartmentBookPopup extends StatelessWidget {
   final int apartmentId;
@@ -18,25 +19,28 @@ class ApartmentBookPopup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return isOwner ? SizedBox() : Padding(
+    return isOwner
+        ? const SizedBox()
+        : Padding(
       padding: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
-          splashColor: Colors.orange.withValues(alpha: 0.3),
-          highlightColor: Colors.orange.withValues(alpha: 0.1),
+          splashColor: Colors.orange.withOpacity(0.3),
+          highlightColor: Colors.orange.withOpacity(0.1),
           onTap: () => _showBookingDialog(context),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+            padding:
+            const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
             decoration: BoxDecoration(
               color: Colors.yellow[700],
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
+                  color: Colors.black.withOpacity(0.2),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
@@ -45,16 +49,16 @@ class ApartmentBookPopup extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  "Rent Now!!",
-                  style: TextStyle(
+                Text(
+                  "Rent Now!!".tr(),
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: Colors.black,
                   ),
                 ),
                 Text(
-                  "\$$price / day",
+                  "\$$price / ${'day'.tr()}",
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -81,7 +85,7 @@ class ApartmentBookPopup extends StatelessWidget {
           child: StatefulBuilder(
             builder: (context, setState) {
               return AlertDialog(
-                title: const Text("Select Rental Period"),
+                title: Text("Select Rental Period".tr()),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -90,8 +94,8 @@ class ApartmentBookPopup extends StatelessWidget {
                       leading: const Icon(Icons.calendar_today),
                       title: Text(
                         startDate == null
-                            ? "Select Start Date"
-                            : "Start: ${startDate!.toLocal().toString().split(' ')[0]}",
+                            ? "Select Start Date".tr()
+                            : "${'Start'.tr()}: ${startDate!.toLocal().toString().split(' ')[0]}",
                       ),
                       onTap: () async {
                         final picked = await showDatePicker(
@@ -116,8 +120,8 @@ class ApartmentBookPopup extends StatelessWidget {
                       leading: const Icon(Icons.calendar_today),
                       title: Text(
                         endDate == null
-                            ? "Select End Date"
-                            : "End: ${endDate!.toLocal().toString().split(' ')[0]}",
+                            ? "Select End Date".tr()
+                            : "${'End'.tr()}: ${endDate!.toLocal().toString().split(' ')[0]}",
                       ),
                       onTap: () async {
                         final picked = await showDatePicker(
@@ -138,68 +142,62 @@ class ApartmentBookPopup extends StatelessWidget {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text("Cancel"),
+                    child: Text("Cancel".tr()),
                   ),
                   ElevatedButton(
                     onPressed: (startDate != null && endDate != null)
                         ? () async {
-                            final start = startDate!.toIso8601String().split(
-                              "T",
-                            )[0];
-                            final end = endDate!.toIso8601String().split(
-                              "T",
-                            )[0];
+                      final start =
+                      startDate!.toIso8601String().split("T")[0];
+                      final end =
+                      endDate!.toIso8601String().split("T")[0];
 
-                            context.read<BookingBloc>().add(
-                              LoadApartmentBookings(apartmentId),
-                            );
+                      context.read<BookingBloc>().add(
+                        LoadApartmentBookings(apartmentId),
+                      );
 
-                            Navigator.pop(context);
+                      Navigator.pop(context);
 
-                            showDialog(
-                              context: context,
-                              barrierDismissible: false,
-                              builder: (_) {
-                                return BlocListener<BookingBloc, BookingState>(
-                                  listener: (listenerContext, state) async {
-                                    if (state is BookingFailure) {
-                                      Navigator.pop(listenerContext);
-                                      ScaffoldMessenger.of(
-                                        listenerContext,
-                                      ).showSnackBar(
-                                        SnackBar(content: Text(state.error)),
-                                      );
-                                    }
-                                    if (state is BookingSuccess) {
-                                      Navigator.pop(listenerContext);
-                                      ScaffoldMessenger.of(
-                                        listenerContext,
-                                      ).showSnackBar(
-                                        SnackBar(content: Text(state.message)),
-                                      );
-                                    }
-                                    if (state is BookingLoaded) {
-                                      listenerContext.read<BookingBloc>().add(
-                                        CreateBooking(
-                                          apartmentId: apartmentId,
-                                          startDate: start,
-                                          endDate: end,
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  child: const Center(
-                                    child: CircularProgressIndicator(),
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (_) {
+                          return BlocListener<BookingBloc, BookingState>(
+                            listener: (listenerContext, state) async {
+                              if (state is BookingFailure) {
+                                Navigator.pop(listenerContext);
+                                ScaffoldMessenger.of(listenerContext)
+                                    .showSnackBar(SnackBar(
+                                    content: Text(state.error)));
+                              }
+                              if (state is BookingSuccess) {
+                                Navigator.pop(listenerContext);
+                                ScaffoldMessenger.of(listenerContext)
+                                    .showSnackBar(SnackBar(
+                                    content: Text(state.message)));
+                              }
+                              if (state is BookingLoaded) {
+                                listenerContext.read<BookingBloc>().add(
+                                  CreateBooking(
+                                    apartmentId: apartmentId,
+                                    startDate: start,
+                                    endDate: end,
                                   ),
                                 );
-                              },
-                            );
-                          }
+                              }
+                            },
+                            child: const Center(
+                                child: CircularProgressIndicator()),
+                          );
+                        },
+                      );
+                    }
                         : null,
                     child: Text(
                       (startDate != null && endDate != null)
                           ? "Yes, Rent Now (\$${((endDate!.difference(startDate!).inDays + 1) * (double.tryParse(price) ?? 0)).toStringAsFixed(2)})"
-                          : "Yes, Rent Now",
+                          .tr()
+                          : "Yes, Rent Now".tr(),
                     ),
                   ),
                 ],
