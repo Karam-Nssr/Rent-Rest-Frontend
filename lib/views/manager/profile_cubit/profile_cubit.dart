@@ -73,14 +73,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       getProfile();
       emit(ChangeImageSuccessState());
     }).catchError((error) {
-      String msg = 'Failed';
-      if (error is DioException) {
-        final data = error.response?.data;
-        if (data is Map && data['message'] != null) {
-          msg = data['message'].toString();
-        }
-      }
-      emit(ChangeImageFailureState(msg));
+      emit(ChangeImageFailureState());
     });
   }
 
@@ -102,11 +95,5 @@ class ProfileCubit extends Cubit<ProfileState> {
     }).catchError((error) {
       emit(GetProfileFailureState());
     });
-  }
-
-  void removeProfileImage() {
-    profileFile = null;
-    profileImage = null;
-    emit(ProfileImageUpdated(null));
   }
 }
