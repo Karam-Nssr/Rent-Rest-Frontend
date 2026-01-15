@@ -16,7 +16,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late Future<List<Apartment>> _apartmentsFuture;
   String? _token;
 
   static const double MIN_PRICE = 0;
@@ -38,72 +37,74 @@ class _HomePageState extends State<HomePage> {
   List<String> selectedGovernorates = [];
   List<String> selectedCities = [];
 
+  int _currentPage = 1;
+  bool _isLoadingMore = false;
+  bool _hasMore = true;
+
+  List<Apartment> _apartments = [];
+
+  final ScrollController _scrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
     _loadToken();
+
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200) {
+        fetchApartments(loadMore: true);
+      }
+    });
   }
 
-  Future<void> _loadToken() async {
+
+  void _loadToken() async {
     final storage = FlutterSecureStorage();
     final token = await storage.read(key: "Token");
+
     setState(() {
       _token = token;
-      _apartmentsFuture=fetchApartments();
-
+      _currentPage = 1;
+      _hasMore = true;
     });
+
+    fetchApartments();
   }
+
 
   Future<void> _refreshApartments() async {
-    setState(() {
-      _apartmentsFuture = fetchApartments();
-    });
+    _currentPage = 1;
+    _hasMore = true;
+    await fetchApartments();
   }
 
-  Future<List<Apartment>> fetchApartments() async {
-    if (_token == null) {
-      throw Exception("User token not found");
-    }
 
-    final Map<String, List<String>> query = {};
+  Future<void> fetchApartments({bool loadMore = false}) async {
+    if (_token == null || _isLoadingMore || !_hasMore) return;
 
-    if (selectedType != 'All') {
-      query['type'] = [selectedType.toLowerCase()];
-    }
-    if (priceRange.start > MIN_PRICE) {
-      query['min_price'] = [priceRange.start.toInt().toString()];
-    }
-    if (priceRange.end < MAX_PRICE) {
-      query['max_price'] = [priceRange.end.toInt().toString()];
-    }
-    if (sizeRange.start > MIN_SIZE) {
-      query['min_size'] = [sizeRange.start.toInt().toString()];
-    }
-    if (sizeRange.end < MAX_SIZE) {
-      query['max_size'] = [sizeRange.end.toInt().toString()];
-    }
-    if (roomNum > 0) {
-      query['roomNum'] = [roomNum.toString()];
-    }
-    if (stars > 0) {
-      query['stars'] = [stars.toString()];
-    }
-    if (isFurnished) {
-      query['is_furnished'] = ['1'];
-    }
-    if (isAvailable) {
-      query['is_available'] = ['1'];
-    }
-    if (selectedGovernorates.isNotEmpty) {
-      query['governorate[]'] = selectedGovernorates;
-    }
-    if (selectedCities.isNotEmpty) {
-      query['city[]'] = selectedCities;
-    }
+    setState(() {
+      _isLoadingMore = true;
+    });
+
+    final Map<String, List<String>> query = {
+      'page': [_currentPage.toString()],
+    };
+
+    if (selectedType != 'All') query['type'] = [selectedType.toLowerCase()];
+    if (priceRange.start > MIN_PRICE) query['min_price'] = [priceRange.start.toInt().toString()];
+    if (priceRange.end < MAX_PRICE) query['max_price'] = [priceRange.end.toInt().toString()];
+    if (sizeRange.start > MIN_SIZE) query['min_size'] = [sizeRange.start.toInt().toString()];
+    if (sizeRange.end < MAX_SIZE) query['max_size'] = [sizeRange.end.toInt().toString()];
+    if (roomNum > 0) query['roomNum'] = [roomNum.toString()];
+    if (stars > 0) query['stars'] = [stars.toString()];
+    if (isFurnished) query['is_furnished'] = ['1'];
+    if (isAvailable) query['is_available'] = ['1'];
+    if (selectedGovernorates.isNotEmpty) query['governorate[]'] = selectedGovernorates;
+    if (selectedCities.isNotEmpty) query['city[]'] = selectedCities;
+
     final uri = Uri.parse("${BaseUrl.base_url}api/apartment")
         .replace(queryParameters: query);
-    //testttttttttt
-    print(uri.toString());
 
     final response = await http.get(
       uri,
@@ -112,17 +113,35 @@ class _HomePageState extends State<HomePage> {
         "Accept": "application/json",
       },
     );
-    // print("--------------------");
-    // print(response.body);
 
+    print("Fetching page $_currentPage");
+
+    print(response.body);
     if (response.statusCode == 200) {
-      final Map<String, dynamic> jsonData = json.decode(response.body);
-      final List<dynamic> data = jsonData['data'];
-      return data.map((json) => Apartment.fromJson(json)).toList();
+      final jsonData = json.decode(response.body);
+      final List data = jsonData['data'];
+      final int currentPage = jsonData['current_page'];
+      final int lastPage = jsonData['last_page'];
+
+      print(lastPage);
+      final newApartments =
+      data.map((e) => Apartment.fromJson(e)).toList();
+
+      setState(() {
+        if (!loadMore) _apartments.clear();
+
+        _apartments.addAll(newApartments);
+        _currentPage = currentPage + 1;
+        _hasMore = currentPage < lastPage;
+        _isLoadingMore = false;
+      });
+
     } else {
+      _isLoadingMore = false;
       throw Exception("Failed to load apartments");
     }
   }
+
 
   Widget _topTypeChip(String label) {
     return ChoiceChip(
@@ -140,8 +159,10 @@ class _HomePageState extends State<HomePage> {
             isFurnished = false;
             isAvailable = false;
           }
+          _currentPage = 1;
+          _hasMore = true;
+          fetchApartments();
 
-          _apartmentsFuture = fetchApartments();
         });
       },
     );
@@ -341,7 +362,10 @@ class _HomePageState extends State<HomePage> {
                       child: ElevatedButton(
                         onPressed: () {
                           setState(() {
-                            _apartmentsFuture = fetchApartments();
+                            _currentPage = 1;
+                            _hasMore = true;
+                            fetchApartments();
+
                           });
                           Navigator.pop(context);
                         },
@@ -371,6 +395,7 @@ class _HomePageState extends State<HomePage> {
       child: RefreshIndicator(
         onRefresh: _refreshApartments,
         child: ListView(
+          controller: _scrollController,
           children: [
             const SizedBox(height: 10),
             const HeroWidget(title: 'Apartments'),
@@ -401,36 +426,35 @@ class _HomePageState extends State<HomePage> {
             ),
 
 
-            FutureBuilder<List<Apartment>>(
-              future: _apartmentsFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Padding(
-                    padding: EdgeInsets.only(top: 40),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-
-                if (snapshot.hasError) {
-                  return Text("Error: ${snapshot.error}");
-                }
-
-                if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return const Text("No apartments found");
-                }
-
-                return ListView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: snapshot.data!.length,
-                  itemBuilder: (context, index) {
-                    return ApartmentCardWidget(
-                      apt: snapshot.data![index],
+            if (_apartments.isEmpty && _isLoadingMore)
+              const Padding(
+                padding: EdgeInsets.only(top: 40),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_apartments.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 40),
+                child: Center(child: Text("No apartments found")),
+              )
+            else
+              ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _apartments.length + (_hasMore ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (index == _apartments.length) {
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
                     );
-                  },
-                );
-              },
-            ),
+                  }
+
+                  return ApartmentCardWidget(
+                    apt: _apartments[index],
+                  );
+                },
+              ),
+
           ],
         ),
       ),
