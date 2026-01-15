@@ -415,10 +415,10 @@ class _HomePageState extends State<HomePage> {
                   Wrap(
                     spacing: 8,
                     children: [
-                      _topTypeChip('All'),
-                      _topTypeChip('Apartment'),
-                      _topTypeChip('Villa'),
-                      _topTypeChip('Suite'),
+                      _topTypeChip('All'.tr()),
+                      _topTypeChip('Apartment'.tr()),
+                      _topTypeChip('Villa'.tr()),
+                      _topTypeChip('Suite'.tr()),
                     ],
                   ),
                 ],
