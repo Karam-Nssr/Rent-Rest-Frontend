@@ -70,7 +70,7 @@ class _LandlordChatsPageState extends State<LandlordChatsPage> {
           return ListTile(
             leading: const Icon(Icons.apartment),
             title: Text(
-              apartment['title'] ??
+              apartment['description'] ??
                   'Apartment #'.tr(args: [
                     apartment['id'].toString()
                   ]),

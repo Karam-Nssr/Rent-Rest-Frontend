@@ -47,6 +47,7 @@ class _ApartmentBookedChatsPageState extends State<ApartmentBookedChatsPage> {
       },
     );
 
+    print(response.body);
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       setState(() {
@@ -81,12 +82,9 @@ class _ApartmentBookedChatsPageState extends State<ApartmentBookedChatsPage> {
 
           return ListTile(
             leading: const Icon(Icons.person),
-            title: Text(
-              'Booking #'.tr(args: [booking['id'].toString()]),
-            ),
-            subtitle: Text(
-              'Tenant ID:'.tr(args: [booking['user_id'].toString()]),
-            ),
+            title: Text('Booking #${booking['id']}'),
+            subtitle: Text('Tenant ID: ${booking['user_id']}'),
+
             trailing: const Icon(Icons.chat),
             onTap: () {
               Navigator.push(
