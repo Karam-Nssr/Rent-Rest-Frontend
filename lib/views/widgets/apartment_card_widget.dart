@@ -4,13 +4,11 @@ import 'package:rent_rest/views/pages/apartment_details_page.dart';
 
 class ApartmentCardWidget extends StatefulWidget {
   final Apartment apt;
-  final bool showDelete;
   final VoidCallback? onDeleteTap;
 
   const ApartmentCardWidget({
     super.key,
     required this.apt,
-    this.showDelete = false,
     this.onDeleteTap,
   });
 
@@ -19,6 +17,28 @@ class ApartmentCardWidget extends StatefulWidget {
 }
 
 class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
+  Widget _buildStarRow(double rating) {
+    int fullStars = rating.floor();
+    bool halfStar = (rating - fullStars) >= 0.5;
+
+    return Row(
+      children: List.generate(5, (index) {
+        if (index < fullStars) {
+          return const Icon(Icons.star, color: Colors.amber, size: 20);
+        } else if (index == fullStars && halfStar) {
+          return const Icon(Icons.star_half, color: Colors.amber, size: 20);
+        } else {
+          return const Icon(Icons.star_border, color: Colors.amber, size: 20);
+        }
+      }),
+    );
+  }
+
+  Color _getStarColor(double rating) {
+    if (rating >= 4) return Colors.green;
+    if (rating >= 2.5) return Colors.orange;
+    return Colors.red;
+  }
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -94,17 +114,30 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
                         Text(
                           "${widget.apt.city} • \$${widget.apt.price}/Night",
                         ),
+                        widget.apt.avgStars == 0
+                            ? const Text(
+                          "No reviews yet",
+                          style: TextStyle(color: Colors.grey),
+                        )
+                            : Row(
+                          children: [
+                            _buildStarRow(widget.apt.avgStars),
+                            const SizedBox(width: 6),
+                            Text(
+                              widget.apt.avgStars.toStringAsFixed(1),
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: _getStarColor(widget.apt.avgStars),
+                              ),
+                            ),
+                          ],
+                        ),
+
+
                       ],
                     ),
                   ),
-                  if (widget.showDelete)
-                    IconButton(
-                      onPressed: widget.onDeleteTap,
-                      icon: const Icon(
-                        Icons.delete,
-                        color: Colors.red,
-                      ),
-                    ),
+
                 ],
               ),
             ),
