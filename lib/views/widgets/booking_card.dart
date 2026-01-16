@@ -40,7 +40,6 @@ class _BookingCardState extends State<BookingCard>
     BuildContext dialogContext,
   ) async {
     final token = await loadToken();
-    if (token == null) return null;
     final url = Uri.parse(
       "${BaseUrl.base_url}api/apartments/$apartmentId/star",
     );
@@ -513,13 +512,13 @@ class _BookingCardState extends State<BookingCard>
                         PopupMenuButton<String>(
                           onSelected: (value) {
                             if (value == "edit" && status == "pending") {
-                              _showEditDialog(); // edit start+end
+                              _showEditDialog(); 
                             } else if (value == "cancel" &&
                                 status == "pending") {
                               _cancelBooking(widget.booking['id']);
                             } else if (value == "extend" &&
                                 status == "booked") {
-                              _showEditBookedDialog(); // edit end only
+                              _showEditBookedDialog();
                             }
                           },
                           itemBuilder: (context) {

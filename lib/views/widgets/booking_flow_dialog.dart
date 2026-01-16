@@ -105,6 +105,24 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
   }
 
   Widget _buildStepContent() {
+    final pricePerDay = double.tryParse(widget.price) ?? 0;
+
+    final days = selectedDates == null
+        ? 0
+        : selectedDates!.end.difference(selectedDates!.start).inDays;
+
+    double originalTotal = pricePerDay * days;
+
+    double discountPercent = 0;
+    if (days >= 365) {
+      discountPercent = 25;
+    } else if (days >= 30) {
+      discountPercent = 10;
+    }
+
+    double discountAmount = originalTotal * (discountPercent / 100);
+    double finalTotal = originalTotal - discountAmount;
+
     switch (step) {
       case 0:
         return BookingStepPersonalInfo(
@@ -116,9 +134,9 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             BookingStepDates(
-              onDatesSelected: (range) {
+              onDatesSelected: (start, end, days) {
                 setState(() {
-                  selectedDates = range;
+                  selectedDates = DateTimeRange(start: start, end: end);
                   periodFilled = true;
                 });
               },
@@ -134,7 +152,7 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
                 style: TextStyle(fontSize: 16),
               ),
               Text(
-                "📆 Duration: ${selectedDates!.end.difference(selectedDates!.start).inDays + 1} days",
+                "📆 Duration: ${selectedDates!.end.difference(selectedDates!.start).inDays} days",
                 style: TextStyle(fontSize: 16),
               ),
             ],
@@ -144,26 +162,82 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
         return BookingStepPayment(
           selectedPayment: selectedPayment,
           onChanged: (method) => setState(() => selectedPayment = method),
+
+          originalTotal: originalTotal,
+          discountPercent: discountPercent,
+          discountAmount: discountAmount,
+          finalTotal: finalTotal,
+          days: days,
         );
+
       default:
         return const SizedBox();
     }
   }
 
   Widget _buildBottomBar() {
-    final price = double.tryParse(widget.price) ?? 0;
+    final pricePerDay = double.tryParse(widget.price) ?? 0;
+
     final days = selectedDates == null
         ? 0
-        : selectedDates!.end.difference(selectedDates!.start).inDays + 1;
-    final total = price * days;
+        : selectedDates!.end.difference(selectedDates!.start).inDays;
+
+    double originalTotal = pricePerDay * days;
+
+    double discountPercent = 0;
+    if (days >= 365) {
+      discountPercent = 25;
+    } else if (days >= 30) {
+      discountPercent = 10;
+    }
+
+    double discountAmount = originalTotal * (discountPercent / 100);
+    double finalTotal = originalTotal - discountAmount;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Text(
-          "💰 Total: \$${total.toStringAsFixed(2)}",
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
+        // LEFT SIDE: PRICE DISPLAY
+        if (step == 2)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (days > 0) ...[
+                Text(
+                  "Original: \$${originalTotal.toStringAsFixed(2)}",
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: Colors.grey,
+                    decoration: TextDecoration.lineThrough,
+                  ),
+                ),
+                if (discountPercent > 0)
+                  Text(
+                    "Discount (${discountPercent.toStringAsFixed(0)}%): -\$${discountAmount.toStringAsFixed(2)}",
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.green.shade700,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+              ],
+              Text(
+                "Final: \$${finalTotal.toStringAsFixed(2)}",
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          )
+        else
+          Text(
+            "💵 Total: \$${originalTotal.toStringAsFixed(2)}",
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+
+        // RIGHT SIDE: BUTTONS
         Row(
           children: [
             if (step > 0)
@@ -171,6 +245,7 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
                 onPressed: () => setState(() => step--),
                 child: const Text("Back"),
               ),
+
             if (step == 0)
               ElevatedButton(
                 onPressed: profileFilled
@@ -178,11 +253,13 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
                     : null,
                 child: const Text("Next"),
               ),
+
             if (step == 1)
               ElevatedButton(
                 onPressed: periodFilled ? () => setState(() => step = 2) : null,
                 child: const Text("Next"),
               ),
+
             if (step == 2)
               ElevatedButton(
                 onPressed: selectedDates == null
@@ -198,31 +275,36 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
                         context.read<BookingBloc>().add(
                           LoadApartmentBookings(widget.apartmentId),
                         );
-
                         showDialog(
                           context: context,
                           barrierDismissible: false,
-                          builder: (_) {
+                          builder: (loadingDialogContext) {
                             return BlocListener<BookingBloc, BookingState>(
                               listener: (listenerContext, state) {
                                 if (state is BookingFailure) {
-                                  Navigator.pop(listenerContext);
+                                  Navigator.pop(
+                                    loadingDialogContext,
+                                  ); 
                                   showBookingResultDialog(
-                                    listenerContext,
+                                    context, 
                                     title: "Booking Failed".tr(),
                                     message: state.error,
                                     success: false,
                                   );
                                 }
+
                                 if (state is BookingSuccess) {
-                                  Navigator.pop(listenerContext);
+                                  Navigator.pop(
+                                    loadingDialogContext,
+                                  );
                                   showBookingResultDialog(
-                                    listenerContext,
+                                    context,
                                     title: "Booking Confirmed".tr(),
                                     message: state.message,
                                     success: true,
                                   );
                                 }
+
                                 if (state is BookingLoaded) {
                                   listenerContext.read<BookingBloc>().add(
                                     CreateBooking(

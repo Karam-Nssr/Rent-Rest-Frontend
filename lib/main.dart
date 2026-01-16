@@ -57,16 +57,15 @@ Future<void> main() async {
       child: MultiBlocProvider(
         providers: [
           BlocProvider<AuthBloc>(
-            create: (_) => AuthBloc(
-              profileRepo: profileRepo,
-              authRepo: authRepo,
-            )..add(AuthCheckStatus()),
+            create: (_) =>
+                AuthBloc(profileRepo: profileRepo, authRepo: authRepo)
+                  ..add(AuthCheckStatus()),
           ),
 
           BlocProvider(
             create: (_) =>
-            AuthBloc(profileRepo: profileRepo, authRepo: authRepo)
-              ..add(AuthCheckStatus()),
+                AuthBloc(profileRepo: profileRepo, authRepo: authRepo)
+                  ..add(AuthCheckStatus()),
           ),
           BlocProvider<BookingBloc>(
             create: (context) => BookingBloc(baseUrl: BaseUrl.base_url),
@@ -123,7 +122,6 @@ class _MyAppState extends State<MyApp> {
     });
 
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-
       sendTokenToBackend(newToken);
     });
   }

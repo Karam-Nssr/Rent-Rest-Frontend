@@ -150,20 +150,6 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      ElevatedButton(
-                        onPressed: () {
-                          LocalNotificationService.showNotification(
-                            RemoteMessage(
-                              notification: RemoteNotification(
-                                title: 'LOCAL TEST',
-                                body:
-                                    'If you see this, local notifications work',
-                              ),
-                            ),
-                          );
-                        },
-                        child: Text('Test Local Notification'.tr()),
-                      ),
                       const SizedBox(height: 10),
                       ElevatedButton(
                         onPressed: () {
