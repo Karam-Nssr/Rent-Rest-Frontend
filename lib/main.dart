@@ -93,7 +93,6 @@ class _MyAppState extends State<MyApp> {
     });
 
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
-      print("📨 onMessageOpenedApp fired");
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => BookingsPage()),
@@ -101,7 +100,6 @@ class _MyAppState extends State<MyApp> {
     });
 
     FirebaseMessaging.instance.getInitialMessage().then((message) {
-      print("🚀 getInitialMessage = $message");
       if (message != null) {
         Navigator.push(
           context,
@@ -111,7 +109,6 @@ class _MyAppState extends State<MyApp> {
     });
 
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-      print("🔁 onTokenRefresh = $newToken");
 
       sendTokenToBackend(newToken);
     });
