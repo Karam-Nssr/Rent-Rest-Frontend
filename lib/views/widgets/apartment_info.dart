@@ -73,9 +73,7 @@ class ApartmentInfo extends StatelessWidget {
           context,
         ),
         const SizedBox(height: 10),
-        isOwner
-            ? const SizedBox()
-            : _buildCard(
+             _buildCard(
           Row(
             children: [
               const Icon(Icons.phone, color: Colors.blue),
