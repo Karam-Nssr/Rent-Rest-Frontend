@@ -15,6 +15,7 @@ class MyAppartmentModel {
   String? createdAt;
   String? updatedAt;
   MainImage? mainImage;
+  String? ownerNumber;
 
   MyAppartmentModel(
       {this.id,
@@ -32,6 +33,7 @@ class MyAppartmentModel {
         this.type,
         this.createdAt,
         this.updatedAt,
+        this.ownerNumber,
         this.mainImage});
 
   MyAppartmentModel.fromJson(Map<String, dynamic> json) {
@@ -48,6 +50,7 @@ class MyAppartmentModel {
     isFurnished = json['is_furnished'];
     isAvailable = json['is_available'];
     type = json['type'];
+    ownerNumber = json['ownerNumber'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     mainImage = json['main_image'] != null

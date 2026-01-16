@@ -17,29 +17,32 @@ class ApartmentDetailsModel {
   int? starsAvgStars;
   List<Media>? media;
   User? user;
+  String? ownerNumber;
+
   // List<Null>? comments;
 
-  ApartmentDetailsModel(
-      {this.id,
-        this.cityId,
-        this.city,
-        this.userId,
-        this.price,
-        this.description,
-        this.roomNum,
-        this.bedNum,
-        this.bathNum,
-        this.size,
-        this.isFurnished,
-        this.isAvailable,
-        this.type,
-        this.createdAt,
-        this.updatedAt,
-        this.starsAvgStars,
-        this.media,
-        this.user,
-        // this.comments,
-      });
+  ApartmentDetailsModel({
+    this.id,
+    this.cityId,
+    this.city,
+    this.userId,
+    this.price,
+    this.description,
+    this.roomNum,
+    this.bedNum,
+    this.bathNum,
+    this.size,
+    this.isFurnished,
+    this.isAvailable,
+    this.type,
+    this.createdAt,
+    this.updatedAt,
+    this.starsAvgStars,
+    this.media,
+    this.user,
+    this.ownerNumber,
+    // this.comments,
+  });
 
   ApartmentDetailsModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -51,6 +54,7 @@ class ApartmentDetailsModel {
     roomNum = json['roomNum'];
     bedNum = json['bedNum'];
     bathNum = json['bathNum'];
+    ownerNumber = json['ownerNumber'];
     size = json['size'];
     isFurnished = json['is_furnished'];
     isAvailable = json['is_available'];
@@ -84,15 +88,16 @@ class Media {
   String? createdAt;
   String? updatedAt;
 
-  Media(
-      {this.id,
-        this.apartmentId,
-        this.type,
-        this.path,
-        this.publicId,
-        this.isMain,
-        this.createdAt,
-        this.updatedAt});
+  Media({
+    this.id,
+    this.apartmentId,
+    this.type,
+    this.path,
+    this.publicId,
+    this.isMain,
+    this.createdAt,
+    this.updatedAt,
+  });
 
   Media.fromJson(Map<String, dynamic> json) {
     id = json['id'];

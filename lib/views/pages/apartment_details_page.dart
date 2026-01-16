@@ -1,4 +1,3 @@
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rent_rest/bloc/apartment/apartment_details_bloc.dart';
@@ -185,6 +184,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                         ),
                       ),
                       ApartmentInfo(
+                        ownerNumber: apt.ownerNumber,
                         city: apt.city,
                         bedNum: apt.bedNum,
                         bathNum: apt.bathNum,

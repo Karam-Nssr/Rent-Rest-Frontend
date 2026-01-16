@@ -12,6 +12,7 @@ class ApartmentDetailsData {
   final double? starsAvgStars;
   final double starsAvgRating;
   final List<String> images;
+  final String ownerNumber;
   final String type;
 
   ApartmentDetailsData({
@@ -29,6 +30,7 @@ class ApartmentDetailsData {
     required this.starsAvgRating,
     required this.images,
     required this.type,
+    required this.ownerNumber,
   });
 
   factory ApartmentDetailsData.fromJson(Map<String, dynamic> json) {
@@ -62,6 +64,7 @@ class ApartmentDetailsData {
       images: images,
 
       type: json['type'] ?? "apartment",
+      ownerNumber: json['ownerNumber'] ?? "unAvailable",
     );
   }
 

@@ -11,6 +11,7 @@ class ApartmentInfo extends StatelessWidget {
   final bool isAvailable;
   final double starsAvgRating;
   final bool isOwner;
+  final String ownerNumber;
 
   const ApartmentInfo({
     Key? key,
@@ -23,6 +24,7 @@ class ApartmentInfo extends StatelessWidget {
     required this.isAvailable,
     this.isOwner = false,
     required this.starsAvgRating,
+    required this.ownerNumber,
   }) : super(key: key);
 
   @override
@@ -79,7 +81,7 @@ class ApartmentInfo extends StatelessWidget {
               const Icon(Icons.phone, color: Colors.blue),
               const SizedBox(width: 8),
               Text(
-                'Owner Contact: '.tr(),
+                'Owner Contact: $ownerNumber'.tr(),
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
               ),
             ],
