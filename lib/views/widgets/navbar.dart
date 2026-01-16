@@ -10,23 +10,34 @@ class Navbar extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: selectedPageNotifier,
       builder: (context, selectedPage, child) {
+        final _ = context.locale;
         return NavigationBar(
           destinations: [
-            NavigationDestination(icon: Icon(Icons.home_filled), label: 'Home'.tr()),
             NavigationDestination(
-              icon: Icon(Icons.favorite_border),
-              selectedIcon: Icon(Icons.favorite, color: Colors.red),
+              icon: const Icon(Icons.home_filled),
+              label: 'Home'.tr(),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.favorite_border),
+              selectedIcon: const Icon(Icons.favorite, color: Colors.red),
               label: 'My Listings'.tr(),
             ),
-            NavigationDestination(icon: Icon(Icons.chat_rounded), label: 'Chat'.tr()),
-            NavigationDestination(icon: Icon(Icons.person), label: 'Profile'.tr()),
+            NavigationDestination(
+              icon: const Icon(Icons.chat_rounded),
+              label: 'Chat'.tr(),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.person),
+              label: 'Profile'.tr(),
+            ),
           ],
-          onDestinationSelected: (int value) {
+          selectedIndex: selectedPage,
+          onDestinationSelected: (value) {
             selectedPageNotifier.value = value;
           },
-          selectedIndex: selectedPage,
         );
       },
     );
+
   }
 }

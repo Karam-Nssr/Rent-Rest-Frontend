@@ -24,7 +24,7 @@ class _HomePageState extends State<HomePage> {
   static const double MIN_SIZE = 20;
   static const double MAX_SIZE = 500;
 
-  String selectedType = 'All';
+  String selectedType = 'all';
 
   RangeValues priceRange = const RangeValues(MIN_PRICE, MAX_PRICE);
   RangeValues sizeRange = const RangeValues(MIN_SIZE, MAX_SIZE);
@@ -92,7 +92,7 @@ class _HomePageState extends State<HomePage> {
       'page': [_currentPage.toString()],
     };
 
-    if (selectedType != 'All') query['type'] = [selectedType.toLowerCase()];
+    if (selectedType != 'all') query['type'] = [selectedType];
     if (priceRange.start > MIN_PRICE) query['min_price'] = [priceRange.start.toInt().toString()];
     if (priceRange.end < MAX_PRICE) query['max_price'] = [priceRange.end.toInt().toString()];
     if (sizeRange.start > MIN_SIZE) query['min_size'] = [sizeRange.start.toInt().toString()];
@@ -136,15 +136,15 @@ class _HomePageState extends State<HomePage> {
   }
 
 
-  Widget _topTypeChip(String label) {
+  Widget _topTypeChip(String typeKey, String label) {
     return ChoiceChip(
       label: Text(label),
-      selected: selectedType == label,
+      selected: selectedType == typeKey,
       onSelected: (_) {
         setState(() {
-          selectedType = label;
+          selectedType = typeKey;
 
-          if (label == 'All') {
+          if (typeKey == 'all') {
             priceRange = const RangeValues(MIN_PRICE, MAX_PRICE);
             sizeRange = const RangeValues(MIN_SIZE, MAX_SIZE);
             roomNum = 0;
@@ -152,14 +152,15 @@ class _HomePageState extends State<HomePage> {
             isFurnished = false;
             isAvailable = false;
           }
+
           _currentPage = 1;
           _hasMore = true;
           fetchApartments();
-
         });
       },
     );
   }
+
 
 
   void _openFilterSheet(BuildContext context) {
@@ -172,6 +173,7 @@ class _HomePageState extends State<HomePage> {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setModalState) {
+
             final availableCities = selectedGovernorates
                 .expand((gov) => syrianGovernorates[gov] ?? [])
                 .toSet()
@@ -411,10 +413,11 @@ class _HomePageState extends State<HomePage> {
                   Wrap(
                     spacing: 8,
                     children: [
-                      _topTypeChip('All'.tr()),
-                      _topTypeChip('Apartment'.tr()),
-                      _topTypeChip('Villa'.tr()),
-                      _topTypeChip('Suite'.tr()),
+                      _topTypeChip('all', 'All'.tr()),
+                      _topTypeChip('apartment', 'Apartment'.tr()),
+                      _topTypeChip('villa', 'Villa'.tr()),
+                      _topTypeChip('suite', 'Suite'.tr()),
+
                     ],
                   ),
                 ],

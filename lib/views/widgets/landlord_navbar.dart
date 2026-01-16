@@ -9,6 +9,7 @@ class LandlordNavbar extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: selectedPageNotifier,
       builder: (context, selectedPage, child) {
+        final _ = context.locale;
         return NavigationBar(
           destinations: [
             NavigationDestination(icon: Icon(Icons.home_filled), label: 'Home'.tr()),
