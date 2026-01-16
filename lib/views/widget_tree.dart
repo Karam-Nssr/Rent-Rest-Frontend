@@ -69,7 +69,6 @@ class WidgetTree extends StatelessWidget {
           return pages[selectedPage];
         },
       ),
-      drawer: const AppDrawer(),
       bottomNavigationBar: const Navbar(),
     );
   }

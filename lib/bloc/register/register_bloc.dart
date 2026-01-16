@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rent_rest/bloc/register/register_repository.dart';
 import 'register_event.dart';
 import 'register_state.dart';
-
+import 'dart:convert';
 class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
   final RegisterRepository repository;
 
@@ -26,10 +26,11 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
     on<SubmitRegistration>(_submit);
   }
 
+
   Future<void> _submit(
-    SubmitRegistration event,
-    Emitter<RegisterState> emit,
-  ) async {
+      SubmitRegistration event,
+      Emitter<RegisterState> emit,
+      ) async {
     if (state.email == null ||
         state.password == null ||
         state.role == null ||
@@ -63,12 +64,29 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
         success: true,
       ));
 
-    } catch (e) {
+    }  catch (e) {
+      String message = "Unexpected error";
+
+      try {
+        final raw = e.toString().replaceFirst("Exception: ", "");
+        final decoded = jsonDecode(raw);
+
+        if (decoded["errors"] != null) {
+          final firstKey = decoded["errors"].keys.first;
+          message = decoded["errors"][firstKey][0];
+        } else if (decoded["message"] != null) {
+          message = decoded["message"];
+        }
+      } catch (_) {
+        message = e.toString();
+      }
+
       emit(state.copyWith(
         loading: false,
-        error: e.toString(),
+        error: message,
       ));
     }
+
   }
 }
 

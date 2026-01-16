@@ -25,35 +25,31 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
 
   final ImagePicker picker = ImagePicker();
 
-  Future<File> _saveImagePermanently(XFile image) async {
-    final directory = await getApplicationDocumentsDirectory();
-    final name = image.name;
-    final newPath = '${directory.path}/$name';
-
-    return File(image.path).copy(newPath);
-  }
-
   Future<void> pickUserPhoto() async {
-    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+    final XFile? image = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+    );
     if (image == null) return;
 
-    final savedImage = await _saveImagePermanently(image);
-
     setState(() {
-      userPhoto = savedImage;
+      userPhoto = File(image.path);
     });
   }
+
 
   Future<void> pickIdPhoto() async {
-    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+    final XFile? image = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+    );
     if (image == null) return;
 
-    final savedImage = await _saveImagePermanently(image);
-
     setState(() {
-      idPhoto = savedImage;
+      idPhoto = File(image.path);
     });
   }
+
 
   Future<void> pickBirthday() async {
     DateTime? selected = await showDatePicker(
@@ -83,6 +79,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
         }
 
         if (state.error != null) {
+          print(state.error);
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(state.error!.tr())));
         }
