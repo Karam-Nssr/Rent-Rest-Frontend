@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+import 'package:rent_rest/views/pages/welcome_page.dart';
 import '../../bloc/auth/auth_bloc.dart';
 import '../../bloc/auth/auth_event.dart';
 import '../../bloc/auth/auth_state.dart';
 import '../landlord_widget_tree.dart';
 import '../widget_tree.dart';
-import 'login_page.dart';
 import 'profile_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -63,7 +63,7 @@ class _WaitingPageState extends State<WaitingPage> {
           _timer?.cancel();
           Navigator.pushAndRemoveUntil(
             context,
-            MaterialPageRoute(builder: (_) => const LoginPage()),
+            MaterialPageRoute(builder: (_) => const WelcomePage()),
                 (_) => false,
           );
         }
