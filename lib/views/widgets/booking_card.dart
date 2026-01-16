@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/data/apartment_details_data.dart';
 import 'package:rent_rest/utils/token_loader.dart';
 import '../../data/base_url.dart';
+import 'package:http/http.dart' as http;
 
 class BookingCard extends StatefulWidget {
   final Map booking;

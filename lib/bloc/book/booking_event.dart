@@ -28,15 +28,16 @@ class CreateBooking extends BookingEvent {
   final int apartmentId;
   final String startDate;
   final String endDate;
+  final String paymentMethod;
 
   CreateBooking({
     required this.apartmentId,
     required this.startDate,
     required this.endDate,
+    required this.paymentMethod,
   });
-
-  @override
-  List<Object?> get props => [apartmentId, startDate, endDate];
+    @override
+  List<Object?> get props => [apartmentId, startDate, endDate,paymentMethod];
 }
 
 

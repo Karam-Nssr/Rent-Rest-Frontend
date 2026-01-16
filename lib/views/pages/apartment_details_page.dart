@@ -34,7 +34,7 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
           title: BlocBuilder<ApartmentDetailsBloc, ApartmentDetailsState>(
             builder: (context, state) {
               if (state is ApartmentDetailsLoaded) {
-                return Text(state.apartment.description ?? 'Apartment Details'.tr());
+                return Text(state.apartment.description);
               }
               return Text('Apartment Details'.tr());
             },
@@ -83,7 +83,10 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.grey.shade100,
                               borderRadius: BorderRadius.circular(30),
@@ -153,7 +156,8 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                             RemoteMessage(
                               notification: RemoteNotification(
                                 title: 'LOCAL TEST',
-                                body: 'If you see this, local notifications work',
+                                body:
+                                    'If you see this, local notifications work',
                               ),
                             ),
                           );
@@ -164,23 +168,35 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                       ElevatedButton(
                         onPressed: () {
                           context.read<BookingBloc>().add(
-                            LoadApartmentBookings(widget.apartmentId, statuses: ["booked"]),
+                            LoadApartmentBookings(
+                              widget.apartmentId,
+                              statuses: ["booked"],
+                            ),
                           );
                           _showBookingsBottomSheet(context, apt.type);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFE8EEF5),
                           foregroundColor: const Color(0xFF1F2A44),
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
-                            side: const BorderSide(color: Color(0xFFCBD5E1), width: 1),
+                            side: const BorderSide(
+                              color: Color(0xFFCBD5E1),
+                              width: 1,
+                            ),
                           ),
                         ),
                         child: Text(
                           "View Existing Bookings".tr(),
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                       ApartmentInfo(
@@ -241,33 +257,38 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                         padding: const EdgeInsets.all(16.0),
                         child: Text(
                           "Bookings on this ${type.toLowerCase()}".tr(),
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       const Divider(height: 1),
                       Expanded(
                         child: bookings.isEmpty
                             ? Center(
-                          child: Text(
-                            "No booked dates yet.".tr(),
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                        )
+                                child: Text(
+                                  "No booked dates yet.".tr(),
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                              )
                             : ListView.builder(
-                          controller: scrollController,
-                          itemCount: bookings.length,
-                          itemBuilder: (context, index) {
-                            final b = bookings[index];
-                            return ListTile(
-                              leading: const Icon(Icons.event_busy),
-                              title: Text(
-                                "${b['startDate']} → ${b['endDate']}",
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                                controller: scrollController,
+                                itemCount: bookings.length,
+                                itemBuilder: (context, index) {
+                                  final b = bookings[index];
+                                  return ListTile(
+                                    leading: const Icon(Icons.event_busy),
+                                    title: Text(
+                                      "${b['startDate']} → ${b['endDate']}",
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    subtitle: Text("Status: booked".tr()),
+                                  );
+                                },
                               ),
-                              subtitle: Text("Status: booked".tr()),
-                            );
-                          },
-                        ),
                       ),
                     ],
                   );

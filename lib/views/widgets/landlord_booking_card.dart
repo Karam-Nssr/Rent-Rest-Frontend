@@ -161,130 +161,130 @@ class LandlordBookingCard extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // TEXT INFO
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  apartment['city'] ?? "Apartment",
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                RichText(
-                                  text: TextSpan(
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                    ), 
-                                    children: [
-                                      const TextSpan(
-                                        text: "Price: ",
-                                        style: TextStyle(
-                                          color: Colors.grey,
-                                        ), 
-                                      ),
-                                      TextSpan(
-                                        text: "${book['price']}\$ / day",
-                                        style: const TextStyle(
-                                          color: Colors.green, 
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text: "",
-                                        style: const TextStyle(
-                                          color: Colors.grey, 
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                RichText(
-                                  text: TextSpan(
-                                    style: const TextStyle(fontSize: 15),
-                                    children: [
-                                      TextSpan(
-                                        text: "${book['startDate']} ",
-                                        style: const TextStyle(
-                                          color: Colors.red,
-                                        ),
-                                      ),
-                                      const TextSpan(
-                                        text: "→ ",
-                                        style: TextStyle(
-                                          color: Colors.grey,
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text: "${book['endDate']}",
-                                        style: const TextStyle(
-                                          color: Colors.green,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          // MENU
-                          PopupMenuButton<String>(
-                            icon: const Icon(Icons.more_vert),
-                            onSelected: (value) {
-                              if (value == "accept") {
-                                _acceptBooking(context, book['id']);
-                              } else if (value == "cancel") {
-                                _cancelBooking(context, book['id']);
-                              } else if (value == "info") {
-                                _showTenantInfo(context, book['user_id']);
-                              }
-                            },
-                            itemBuilder: (context) {
-                              final items = <PopupMenuEntry<String>>[];
-                              if (status == "pending") {
-                                items.addAll([
-                                  const PopupMenuItem(
-                                    value: "accept",
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.check, color: Colors.green),
-                                        SizedBox(width: 8),
-                                        Text("Accept"),
-                                      ],
-                                    ),
-                                  ),
-                                  const PopupMenuItem(
-                                    value: "cancel",
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.close, color: Colors.red),
-                                        SizedBox(width: 8),
-                                        Text("Cancel"),
-                                      ],
-                                    ),
-                                  ),
-                                ]);
-                              }
-                              items.add(
-                                const PopupMenuItem(
-                                  value: "info",
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.person),
-                                      SizedBox(width: 8),
-                                      Text("Tenant Info"),
-                                    ],
-                                  ),
-                                ),
-                              );
-                              return items;
-                            },
-                          ),
+// TEXT INFO
+Expanded(
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        apartment['city'] ?? "Apartment",
+        style: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      const SizedBox(height: 4),
+      RichText(
+        text: TextSpan(
+          style: const TextStyle(
+            fontSize: 15,
+          ), 
+          children: [
+            const TextSpan(
+              text: "Price: ",
+              style: TextStyle(
+                color: Colors.grey,
+              ), 
+            ),
+            TextSpan(
+              text: "${book['price']}\$ / day",
+              style: const TextStyle(
+                color: Colors.green, 
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            TextSpan(
+              text: "",
+              style: const TextStyle(
+                color: Colors.grey, 
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 4),
+      RichText(
+        text: TextSpan(
+          style: const TextStyle(fontSize: 15),
+          children: [
+            TextSpan(
+              text: "${book['startDate']} ",
+              style: const TextStyle(
+                color: Colors.red,
+              ),
+            ),
+            const TextSpan(
+              text: "→ ",
+              style: TextStyle(
+                color: Colors.grey,
+              ),
+            ),
+            TextSpan(
+              text: "${book['endDate']}",
+              style: const TextStyle(
+                color: Colors.green,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  ),
+),
+// MENU
+PopupMenuButton<String>(
+  icon: const Icon(Icons.more_vert),
+  onSelected: (value) {
+    if (value == "accept") {
+      _acceptBooking(context, book['id']);
+    } else if (value == "cancel") {
+      _cancelBooking(context, book['id']);
+    } else if (value == "info") {
+      _showTenantInfo(context, book['user_id']);
+    }
+  },
+  itemBuilder: (context) {
+    final items = <PopupMenuEntry<String>>[];
+    if (status == "pending") {
+      items.addAll([
+        const PopupMenuItem(
+          value: "accept",
+          child: Row(
+            children: [
+              Icon(Icons.check, color: Colors.green),
+              SizedBox(width: 8),
+              Text("Accept"),
+            ],
+          ),
+        ),
+        const PopupMenuItem(
+          value: "cancel",
+          child: Row(
+            children: [
+              Icon(Icons.close, color: Colors.red),
+              SizedBox(width: 8),
+              Text("Cancel"),
+            ],
+          ),
+        ),
+      ]);
+    }
+    items.add(
+      const PopupMenuItem(
+        value: "info",
+        child: Row(
+          children: [
+            Icon(Icons.person),
+            SizedBox(width: 8),
+            Text("Tenant Info"),
+          ],
+        ),
+      ),
+    );
+    return items;
+  },
+),
                         ],
                       ),
                     ],
