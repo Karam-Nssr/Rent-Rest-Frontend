@@ -194,140 +194,149 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
     double discountAmount = originalTotal * (discountPercent / 100);
     double finalTotal = originalTotal - discountAmount;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        // LEFT SIDE: PRICE DISPLAY
-        if (step == 2)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (days > 0) ...[
-                Text(
-                  "Original: \$${originalTotal.toStringAsFixed(2)}",
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: Colors.grey,
-                    decoration: TextDecoration.lineThrough,
-                  ),
-                ),
-                if (discountPercent > 0)
-                  Text(
-                    "Discount (${discountPercent.toStringAsFixed(0)}%): -\$${discountAmount.toStringAsFixed(2)}",
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.green.shade700,
-                      fontWeight: FontWeight.w600,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          // LEFT SIDE: PRICE DISPLAY
+          Expanded(
+            child: step == 2
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (days > 0) ...[
+                        Text(
+                          "Original: \$${originalTotal.toStringAsFixed(2)}",
+                          style: const TextStyle(
+                            fontSize: 15,
+                            color: Colors.grey,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (discountPercent > 0)
+                          Text(
+                            "Discount (${discountPercent.toStringAsFixed(0)}%): -\$${discountAmount.toStringAsFixed(2)}",
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.green.shade700,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
+                      Text(
+                        "Final: \$${finalTotal.toStringAsFixed(2)}",
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  )
+                : Text(
+                    "💵 Total: \$${originalTotal.toStringAsFixed(2)}",
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
-              ],
-              Text(
-                "Final: \$${finalTotal.toStringAsFixed(2)}",
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          )
-        else
-          Text(
-            "💵 Total: \$${originalTotal.toStringAsFixed(2)}",
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
 
-        // RIGHT SIDE: BUTTONS
-        Row(
-          children: [
-            if (step > 0)
-              TextButton(
-                onPressed: () => setState(() => step--),
-                child: const Text("Back"),
-              ),
+          const SizedBox(width: 12),
 
-            if (step == 0)
-              ElevatedButton(
-                onPressed: profileFilled
-                    ? () => setState(() => step = 1)
-                    : null,
-                child: const Text("Next"),
-              ),
+          // RIGHT SIDE: BUTTONS
+          Wrap(
+            spacing: 8,
+            children: [
+              if (step > 0)
+                TextButton(
+                  onPressed: () => setState(() => step--),
+                  child: const Text("Back"),
+                ),
+              if (step == 0)
+                ElevatedButton(
+                  onPressed: profileFilled
+                      ? () => setState(() => step = 1)
+                      : null,
+                  child: const Text("Next"),
+                ),
+              if (step == 1)
+                ElevatedButton(
+                  onPressed: periodFilled
+                      ? () => setState(() => step = 2)
+                      : null,
+                  child: const Text("Next"),
+                ),
+              if (step == 2)
+                ElevatedButton(
+                  onPressed: selectedDates == null
+                      ? null
+                      : () {
+                          final start = selectedDates!.start
+                              .toIso8601String()
+                              .split("T")[0];
+                          final end = selectedDates!.end
+                              .toIso8601String()
+                              .split("T")[0];
 
-            if (step == 1)
-              ElevatedButton(
-                onPressed: periodFilled ? () => setState(() => step = 2) : null,
-                child: const Text("Next"),
-              ),
+                          context.read<BookingBloc>().add(
+                            LoadApartmentBookings(widget.apartmentId),
+                          );
 
-            if (step == 2)
-              ElevatedButton(
-                onPressed: selectedDates == null
-                    ? null
-                    : () {
-                        final start = selectedDates!.start
-                            .toIso8601String()
-                            .split("T")[0];
-                        final end = selectedDates!.end.toIso8601String().split(
-                          "T",
-                        )[0];
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (loadingDialogContext) {
+                              return BlocListener<BookingBloc, BookingState>(
+                                listener: (listenerContext, state) {
+                                  if (state is BookingFailure) {
+                                    Navigator.pop(loadingDialogContext);
+                                    showBookingResultDialog(
+                                      context,
+                                      title: "Booking Failed".tr(),
+                                      message: state.error,
+                                      success: false,
+                                    );
+                                  }
 
-                        context.read<BookingBloc>().add(
-                          LoadApartmentBookings(widget.apartmentId),
-                        );
-                        showDialog(
-                          context: context,
-                          barrierDismissible: false,
-                          builder: (loadingDialogContext) {
-                            return BlocListener<BookingBloc, BookingState>(
-                              listener: (listenerContext, state) {
-                                if (state is BookingFailure) {
-                                  Navigator.pop(
-                                    loadingDialogContext,
-                                  ); 
-                                  showBookingResultDialog(
-                                    context, 
-                                    title: "Booking Failed".tr(),
-                                    message: state.error,
-                                    success: false,
-                                  );
-                                }
+                                  if (state is BookingSuccess) {
+                                    Navigator.pop(loadingDialogContext);
+                                    showBookingResultDialog(
+                                      context,
+                                      title: "Booking Confirmed".tr(),
+                                      message: state.message,
+                                      success: true,
+                                    );
+                                  }
 
-                                if (state is BookingSuccess) {
-                                  Navigator.pop(
-                                    loadingDialogContext,
-                                  );
-                                  showBookingResultDialog(
-                                    context,
-                                    title: "Booking Confirmed".tr(),
-                                    message: state.message,
-                                    success: true,
-                                  );
-                                }
-
-                                if (state is BookingLoaded) {
-                                  listenerContext.read<BookingBloc>().add(
-                                    CreateBooking(
-                                      apartmentId: widget.apartmentId,
-                                      startDate: start,
-                                      endDate: end,
-                                      paymentMethod: selectedPayment,
-                                    ),
-                                  );
-                                }
-                              },
-                              child: const Center(
-                                child: CircularProgressIndicator(),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                child: const Text("Confirm"),
-              ),
-          ],
-        ),
-      ],
+                                  if (state is BookingLoaded) {
+                                    listenerContext.read<BookingBloc>().add(
+                                      CreateBooking(
+                                        apartmentId: widget.apartmentId,
+                                        startDate: start,
+                                        endDate: end,
+                                        paymentMethod: selectedPayment,
+                                      ),
+                                    );
+                                  }
+                                },
+                                child: const Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                  child: const Text("Confirm"),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

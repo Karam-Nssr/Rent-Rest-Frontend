@@ -6,11 +6,7 @@ class ApartmentCardWidget extends StatefulWidget {
   final Apartment apt;
   final VoidCallback? onDeleteTap;
 
-  const ApartmentCardWidget({
-    super.key,
-    required this.apt,
-    this.onDeleteTap,
-  });
+  const ApartmentCardWidget({super.key, required this.apt, this.onDeleteTap});
 
   @override
   State<ApartmentCardWidget> createState() => _ApartmentCardWidgetState();
@@ -39,6 +35,7 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
     if (rating >= 2.5) return Colors.orange;
     return Colors.red;
   }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -48,9 +45,7 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => ApartmentDetailPage(
-                apartmentId: widget.apt.id,
-              ),
+              builder: (_) => ApartmentDetailPage(apartmentId: widget.apt.id),
             ),
           );
         },
@@ -58,9 +53,11 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
               child: Image.network(
-                widget.apt.image ?? '',
+                widget.apt.image,
                 width: double.infinity,
                 height: 150,
                 fit: BoxFit.cover,
@@ -87,7 +84,7 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
                         strokeWidth: 2,
                         value: loadingProgress.expectedTotalBytes != null
                             ? loadingProgress.cumulativeBytesLoaded /
-                            loadingProgress.expectedTotalBytes!
+                                  loadingProgress.expectedTotalBytes!
                             : null,
                       ),
                     ),
@@ -116,28 +113,25 @@ class _ApartmentCardWidgetState extends State<ApartmentCardWidget> {
                         ),
                         widget.apt.avgStars == 0
                             ? const Text(
-                          "No reviews yet",
-                          style: TextStyle(color: Colors.grey),
-                        )
+                                "No reviews yet",
+                                style: TextStyle(color: Colors.grey),
+                              )
                             : Row(
-                          children: [
-                            _buildStarRow(widget.apt.avgStars),
-                            const SizedBox(width: 6),
-                            Text(
-                              widget.apt.avgStars.toStringAsFixed(1),
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: _getStarColor(widget.apt.avgStars),
+                                children: [
+                                  _buildStarRow(widget.apt.avgStars),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    widget.apt.avgStars.toStringAsFixed(1),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: _getStarColor(widget.apt.avgStars),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
-
-
                       ],
                     ),
                   ),
-
                 ],
               ),
             ),

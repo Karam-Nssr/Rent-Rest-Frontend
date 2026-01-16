@@ -62,7 +62,9 @@ class _BookingCardState extends State<BookingCard>
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(hasRated ? "Rating updated!".tr() : "Rating submitted!".tr()),
+        content: Text(
+          hasRated ? "Rating updated!".tr() : "Rating submitted!".tr(),
+        ),
       ),
     );
   }
@@ -126,9 +128,7 @@ class _BookingCardState extends State<BookingCard>
                       );
                       final safeLastDate =
                           DateTime(2100).isBefore(minExtendDate)
-                          ? minExtendDate.add(
-                              const Duration(days: 365),
-                            )
+                          ? minExtendDate.add(const Duration(days: 365))
                           : DateTime(2100);
 
                       final picked = await showDatePicker(
@@ -185,7 +185,6 @@ class _BookingCardState extends State<BookingCard>
     } else if (res.statusCode == 420) {
       return null;
     } else {
-      print("Error: ${res.statusCode} ${res.body}");
       return null;
     }
   }
@@ -238,9 +237,9 @@ class _BookingCardState extends State<BookingCard>
     if (!mounted) return;
 
     if (res.statusCode == 200) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Booking updated successfully".tr())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Booking updated successfully".tr())),
+      );
       context.read<BookingBloc>().add(LoadUserBookings());
     } else {
       ScaffoldMessenger.of(
@@ -272,9 +271,6 @@ class _BookingCardState extends State<BookingCard>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(5, (index) {
                       final starIndex = index + 1;
-                      final isFilled =
-                          starIndex <=
-                          (selectedStars > 0 ? selectedStars : hoveredStars);
                       return MouseRegion(
                         onEnter: (_) => setState(() {
                           hoveredStars = starIndex;
@@ -460,7 +456,6 @@ class _BookingCardState extends State<BookingCard>
 
     final status = widget.booking['status'];
     final isCompleted = widget.booking['status'] == 'completed';
-    final bool showMenu = status == "pending";
 
     return Card(
       elevation: 3,
@@ -512,7 +507,7 @@ class _BookingCardState extends State<BookingCard>
                         PopupMenuButton<String>(
                           onSelected: (value) {
                             if (value == "edit" && status == "pending") {
-                              _showEditDialog(); 
+                              _showEditDialog();
                             } else if (value == "cancel" &&
                                 status == "pending") {
                               _cancelBooking(widget.booking['id']);
@@ -627,7 +622,9 @@ class _BookingCardState extends State<BookingCard>
                               ),
                               icon: const Icon(Icons.star_rate, size: 18),
                               label: Text(
-                                hasRated ? "Edit Rating".tr() : "Rate Apartment".tr(),
+                                hasRated
+                                    ? "Edit Rating".tr()
+                                    : "Rate Apartment".tr(),
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xff37474f),

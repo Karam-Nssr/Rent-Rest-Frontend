@@ -7,7 +7,6 @@ import 'package:rent_rest/bloc/apartment/apartment_details_state.dart';
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/bloc/book/booking_state.dart';
-import 'package:rent_rest/services/local_notification_service.dart';
 import 'package:rent_rest/views/widgets/apartment_book_popup.dart';
 import 'package:rent_rest/views/widgets/apartment_header.dart';
 import 'package:rent_rest/views/widgets/apartment_info.dart';
