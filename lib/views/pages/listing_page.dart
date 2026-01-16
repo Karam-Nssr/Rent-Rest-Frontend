@@ -186,14 +186,28 @@ class _BookingsPageState extends State<BookingsPage>
           }
 
           if (state is BookingLoaded) {
-            final bookings = state.bookings;
+            final bookings = List<Map<String, dynamic>>.from(state.bookings);
+
+            // Custom sort: pending → booked → canceled → completed
+            const order = {
+              "pending": 0,
+              "booked": 1,
+              "canceled": 2,
+              "completed": 3,
+            };
+
+            bookings.sort((a, b) {
+              final statusA = a['status'] ?? "";
+              final statusB = b['status'] ?? "";
+              return (order[statusA] ?? 99).compareTo(order[statusB] ?? 99);
+            });
 
             if (bookings.isEmpty) {
               return Center(child: Text("You have no bookings yet".tr()));
             }
 
             return ListView.builder(
-              padding: EdgeInsets.all(12),
+              padding: const EdgeInsets.all(12),
               itemCount: bookings.length,
               itemBuilder: (context, index) {
                 return BookingCard(booking: bookings[index]);

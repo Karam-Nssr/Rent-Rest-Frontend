@@ -54,17 +54,6 @@ class _LandlordBookingTabState extends State<LandlordBookingTab>
             return Center(child: Text("No booking requests yet".tr()));
           }
 
-          // return ListView.builder(
-          //   padding: const EdgeInsets.all(12),
-          //   itemCount: bookings.length,
-          //   itemBuilder: (context, index) {
-          //     final booking = bookings[index];
-          //     return LandlordBookingCard(
-          //       apartment: booking['apartment'],
-          //       book: booking['book'],
-          //     );
-          //   },
-          // );
           return ListView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: bookings.length,
@@ -77,13 +66,9 @@ class _LandlordBookingTabState extends State<LandlordBookingTab>
                 return const SizedBox();
               }
 
-              return LandlordBookingCard(
-                apartment: apartment,
-                book: book,
-              );
+              return LandlordBookingCard(apartment: apartment, book: book);
             },
           );
-
         }
 
         return const SizedBox();

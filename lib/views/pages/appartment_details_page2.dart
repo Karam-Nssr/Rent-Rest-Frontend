@@ -8,7 +8,6 @@ import 'package:rent_rest/models/my_apartment_model.dart';
 import 'package:rent_rest/views/pages/update_appartment_page.dart';
 import 'package:rent_rest/views/widgets/apartment_header.dart';
 import 'package:rent_rest/views/widgets/apartment_info.dart';
-import '../landlord_widget_tree.dart';
 import 'package:rent_rest/views/manager/appartment_details_cubit/appartment_details_cubit.dart';
 import 'package:easy_localization/easy_localization.dart';
 

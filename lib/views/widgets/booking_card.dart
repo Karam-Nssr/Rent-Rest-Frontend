@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/data/apartment_details_data.dart';
 import 'package:rent_rest/utils/token_loader.dart';
 import '../../data/base_url.dart';
+import 'package:http/http.dart' as http;
 
 class BookingCard extends StatefulWidget {
   final Map booking;
@@ -40,7 +40,6 @@ class _BookingCardState extends State<BookingCard>
     BuildContext dialogContext,
   ) async {
     final token = await loadToken();
-    if (token == null) return null;
     final url = Uri.parse(
       "${BaseUrl.base_url}api/apartments/$apartmentId/star",
     );
@@ -513,13 +512,13 @@ class _BookingCardState extends State<BookingCard>
                         PopupMenuButton<String>(
                           onSelected: (value) {
                             if (value == "edit" && status == "pending") {
-                              _showEditDialog(); // edit start+end
+                              _showEditDialog(); 
                             } else if (value == "cancel" &&
                                 status == "pending") {
                               _cancelBooking(widget.booking['id']);
                             } else if (value == "extend" &&
                                 status == "booked") {
-                              _showEditBookedDialog(); // edit end only
+                              _showEditBookedDialog();
                             }
                           },
                           itemBuilder: (context) {

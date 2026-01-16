@@ -85,10 +85,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final token = data['Token'];
-
+        final userId = data['User']['id'];
         await storage.write(key: "Token", value: token);
+        await storage.write(key: "userId", value: userId.toString());
         final fcmToken = await FirebaseMessaging.instance.getToken();
-        print(" FCM TOKEN FOR BACK: $fcmToken");
         if (fcmToken != null) {
           await http.post(
             Uri.parse("${BaseUrl.base_url}api/fcm-token"),
@@ -110,9 +110,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _logout(
-      AuthLogoutRequested event,
-      Emitter<AuthState> emit,
-      ) async {
+    AuthLogoutRequested event,
+    Emitter<AuthState> emit,
+  ) async {
     try {
       final token = await storage.read(key: "Token");
 
@@ -131,5 +131,4 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(AuthUnauthenticated());
     }
   }
-
 }
