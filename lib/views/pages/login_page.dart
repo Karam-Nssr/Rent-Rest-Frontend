@@ -56,7 +56,7 @@ class _LoginPageState extends State<LoginPage> {
         }
         if (state is AuthUnauthenticated) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text("Account Inactive".tr())),
+            SnackBar(content: Text("You Are Banned".tr())),
           );
         }
         if (state is AuthFailure) {

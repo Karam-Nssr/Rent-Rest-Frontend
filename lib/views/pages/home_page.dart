@@ -218,7 +218,7 @@ class _HomePageState extends State<HomePage> {
                         final selected = selectedGovernorates.contains(gov);
 
                         return FilterChip(
-                          label: Text(gov),
+                          label: Text(gov.tr()),
                           selected: selected,
                           onSelected: (value) {
                             setModalState(() {
@@ -246,7 +246,8 @@ class _HomePageState extends State<HomePage> {
                           final selected = selectedCities.contains(city);
 
                           return FilterChip(
-                            label: Text(city),
+                            label: Text('$city'.tr())
+                            ,
                             selected: selected,
                             onSelected: (value) {
                               setModalState(() {

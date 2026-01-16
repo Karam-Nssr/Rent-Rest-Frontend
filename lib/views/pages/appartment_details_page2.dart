@@ -65,6 +65,7 @@ class _ApartmentDetailPage2State extends State<ApartmentDetailPage2> {
           final monthly = (basePrice * 30);
 
           final type = (details?.type ?? apt.type ?? '').toString();
+          final ownerNumber = ( apt.ownerNumber ?? '').toString();
           final city = (details?.city ?? apt.city ?? '').toString();
 
           final bedNum = details?.bedNum ?? apt.bedNum ?? 0;
@@ -200,6 +201,7 @@ class _ApartmentDetailPage2State extends State<ApartmentDetailPage2> {
                     ),
                   ),
                   ApartmentInfo(
+                    ownerNumber: ownerNumber,
                     city: city,
                     bedNum: bedNum,
                     bathNum: bathNum,

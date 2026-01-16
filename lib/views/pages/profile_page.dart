@@ -140,7 +140,6 @@ class _ProfileView extends StatelessWidget {
                   width: 80,
                   decoration: BoxDecoration(
                     color: cubit.colors[cubit.profileModel?.status]?.withOpacity(.1),
-                    // color: cubit.colors['inactive']?.withOpacity(.1),
                     borderRadius: BorderRadius.circular(30)
                   ),
                   child: Center(
