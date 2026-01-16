@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/bloc/book/booking_state.dart';
@@ -17,7 +18,7 @@ class ListingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2, // Two tabs: Favorites and Bookings
+      length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: TabBar(
@@ -25,8 +26,8 @@ class ListingPage extends StatelessWidget {
             labelColor: Colors.red,
             unselectedLabelColor: Colors.grey,
             tabs: [
-              Tab(text: 'Favorites'),
-              Tab(text: 'Bookings'),
+              Tab(text: 'Favorites'.tr()),
+              Tab(text: 'Bookings'.tr()),
             ],
           ),
         ),
@@ -126,7 +127,7 @@ class _FavoritesPageState extends State<FavoritesPage>
     }
 
     if (favoriteApartments.isEmpty) {
-      return const Center(child: Text("No favorites yet."));
+      return Center(child: Text("No favorites yet.".tr()));
     }
 
     return ListView.builder(
@@ -137,8 +138,7 @@ class _FavoritesPageState extends State<FavoritesPage>
           apartment: favoriteApartments[index],
           onFavoriteToggle: () => _removeFavorite(index),
           onTap: () async {
-            await
-             Navigator.push(
+            await Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (_) => ApartmentDetailPage(
@@ -174,7 +174,6 @@ class _BookingsPageState extends State<BookingsPage>
   Widget build(BuildContext context) {
     super.build(context);
 
-
     return Scaffold(
       body: BlocBuilder<BookingBloc, BookingState>(
         builder: (context, state) {
@@ -183,14 +182,14 @@ class _BookingsPageState extends State<BookingsPage>
           }
 
           if (state is BookingFailure) {
-            return Center(child: Text("Failed to load bookings"));
+            return Center(child: Text("Failed to load bookings".tr()));
           }
 
           if (state is BookingLoaded) {
             final bookings = state.bookings;
 
             if (bookings.isEmpty) {
-              return Center(child: Text("You have no bookings yet"));
+              return Center(child: Text("You have no bookings yet".tr()));
             }
 
             return ListView.builder(

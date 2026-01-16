@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:rent_rest/data/base_url.dart';
 import 'package:rent_rest/utils/token_loader.dart';
 import 'package:rent_rest/views/widgets/landlord_edit_request_card.dart';
@@ -28,7 +29,7 @@ class _LandlordEditRequestPageState extends State<LandlordEditRequestPage> {
     final token = await loadToken();
     if (token == null) {
       setState(() {
-        error = "Token not found";
+        error = "Token not found".tr();
         loading = false;
       });
       return;
@@ -49,7 +50,6 @@ class _LandlordEditRequestPageState extends State<LandlordEditRequestPage> {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
 
-        // Collect edit requests
         final List<Map<String, dynamic>> requests = [];
         for (var apartment in data) {
           for (var book in apartment['books']) {
@@ -65,7 +65,7 @@ class _LandlordEditRequestPageState extends State<LandlordEditRequestPage> {
         });
       } else {
         setState(() {
-          error = "Failed to load edit requests";
+          error = "Failed to load edit requests".tr();
           loading = false;
         });
       }
@@ -88,7 +88,7 @@ class _LandlordEditRequestPageState extends State<LandlordEditRequestPage> {
     }
 
     if (editRequests.isEmpty) {
-      return const Center(child: Text("No edit requests found"));
+      return Center(child: Text("No edit requests found".tr()));
     }
 
     return ListView.builder(

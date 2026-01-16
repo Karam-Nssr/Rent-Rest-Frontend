@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../data/base_url.dart';
 import 'chat_page.dart';
 
@@ -16,7 +17,6 @@ class ChatsPage extends StatefulWidget {
 class _ChatsPageState extends State<ChatsPage> {
   bool _loading = true;
   List bookings = [];
-
   String? _token;
 
   @override
@@ -33,6 +33,7 @@ class _ChatsPageState extends State<ChatsPage> {
       _fetchBookings();
     });
   }
+
   Future<void> _fetchBookings() async {
     final prefs = await SharedPreferences.getInstance();
     final token = _token;
@@ -45,19 +46,18 @@ class _ChatsPageState extends State<ChatsPage> {
       },
     );
 
-    print(response.body);
-    print(response.statusCode);
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
 
+      print(data);
       setState(() {
-        bookings = data
-            .where((b) => b['status'] == 'booked')
-            .toList();
+        bookings = data.where((b) => b['status'] == 'booked').toList();
         _loading = false;
       });
     } else {
-      _loading = false;
+      setState(() {
+        _loading = false;
+      });
     }
   }
 
@@ -67,18 +67,20 @@ class _ChatsPageState extends State<ChatsPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : bookings.isEmpty
-          ? const Center(
-        child: Text('No accepted bookings yet'),
+          ? Center(
+        child: Text(
+          'No accepted bookings yet'.tr(),
+          style: const TextStyle(fontSize: 16),
+        ),
       )
           : ListView.builder(
         itemCount: bookings.length,
         itemBuilder: (context, index) {
           final booking = bookings[index];
-
           return ListTile(
             leading: const Icon(Icons.person_pin_rounded),
-            title: Text('Apartment #${booking['apartment_id']}'),
-            subtitle: const Text('Chat with landlord'),
+            title: Text('${'Apartment'.tr()} #${booking['apartment_id']}'),
+            subtitle: Text('Chat with landlord'.tr()),
             trailing: const Icon(Icons.arrow_forward_ios),
             onTap: () {
               Navigator.push(

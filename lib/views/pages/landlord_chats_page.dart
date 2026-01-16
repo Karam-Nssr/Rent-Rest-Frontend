@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -25,7 +26,7 @@ class _LandlordChatsPageState extends State<LandlordChatsPage> {
   }
 
   Future<void> _init() async {
-    final storage = FlutterSecureStorage();
+    const storage = FlutterSecureStorage();
     _token = await storage.read(key: 'Token');
     await _fetchApartments();
   }
@@ -39,8 +40,6 @@ class _LandlordChatsPageState extends State<LandlordChatsPage> {
       },
     );
 
-    print(response.statusCode);
-    print(response.body);
     if (response.statusCode == 200) {
       setState(() {
         apartments = jsonDecode(response.body);
@@ -54,11 +53,15 @@ class _LandlordChatsPageState extends State<LandlordChatsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My Apartments')),
+      appBar: AppBar(
+        title: Text('My Apartments'.tr()),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : apartments.isEmpty
-          ? const Center(child: Text('No apartments found'))
+          ? Center(
+        child: Text('No apartments found'.tr()),
+      )
           : ListView.builder(
         itemCount: apartments.length,
         itemBuilder: (context, index) {
@@ -67,8 +70,10 @@ class _LandlordChatsPageState extends State<LandlordChatsPage> {
           return ListTile(
             leading: const Icon(Icons.apartment),
             title: Text(
-              apartment['title'] ??
-                  'Apartment #${apartment['id']}',
+              apartment['description'] ??
+                  'Apartment #'.tr(args: [
+                    apartment['id'].toString()
+                  ]),
             ),
             trailing: const Icon(Icons.arrow_forward_ios),
             onTap: () {

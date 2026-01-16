@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:rent_rest/views/pages/waiting_page.dart';
 import '../landlord_widget_tree.dart';
 import '../widget_tree.dart';
@@ -50,25 +51,27 @@ class _LoginPageState extends State<LoginPage> {
         }
         if (state is AuthFailure) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
+            SnackBar(content: Text(state.message.tr())),
           );
         }
       },
       child: Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(
+          title: Text('Login'.tr()),
+        ),
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(10),
             child: Column(
               children: [
-                const LogoWidget(title: "Login"),
+                LogoWidget(title: 'Login'.tr()),
                 const SizedBox(height: 20),
 
                 TextField(
                   controller: controllerEmail,
-                  decoration: const InputDecoration(
-                    labelText: 'Email or Phone',
-                    prefixIcon: Icon(Icons.contact_mail_rounded),
+                  decoration: InputDecoration(
+                    labelText: 'Email or Phone'.tr(),
+                    prefixIcon: const Icon(Icons.contact_mail_rounded),
                   ),
                 ),
 
@@ -77,9 +80,9 @@ class _LoginPageState extends State<LoginPage> {
                 TextField(
                   controller: controllerPassword,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
-                    prefixIcon: Icon(Icons.lock),
+                  decoration: InputDecoration(
+                    labelText: 'Password'.tr(),
+                    prefixIcon: const Icon(Icons.lock),
                   ),
                 ),
 
@@ -103,7 +106,7 @@ class _LoginPageState extends State<LoginPage> {
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(double.infinity, 40),
                       ),
-                      child: const Text("Login"),
+                      child: Text('Login'.tr()),
                     );
                   },
                 ),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -31,26 +32,24 @@ class _ApartmentBookedChatsPageState extends State<ApartmentBookedChatsPage> {
   }
 
   Future<void> _init() async {
-    final storage = FlutterSecureStorage();
+    const storage = FlutterSecureStorage();
     _token = await storage.read(key: 'Token');
     await _fetchBookings();
   }
 
   Future<void> _fetchBookings() async {
     final response = await http.get(
-      Uri.parse('${BaseUrl.base_url}api/indexApartmentBooks/${widget.apartmentId}'),
+      Uri.parse(
+          '${BaseUrl.base_url}api/indexApartmentBooks/${widget.apartmentId}'),
       headers: {
         'Authorization': 'Bearer $_token',
         'Accept': 'application/json',
       },
     );
 
-    print(response.statusCode);
     print(response.body);
-
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-
       setState(() {
         bookings = data
             .where((b) =>
@@ -67,12 +66,14 @@ class _ApartmentBookedChatsPageState extends State<ApartmentBookedChatsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Booked Chats')),
+      appBar: AppBar(
+        title: Text('Booked Chats'.tr()),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : bookings.isEmpty
-          ? const Center(
-        child: Text('No bookings for this apartment'),
+          ? Center(
+        child: Text('No bookings for this apartment'.tr()),
       )
           : ListView.builder(
         itemCount: bookings.length,
@@ -82,8 +83,8 @@ class _ApartmentBookedChatsPageState extends State<ApartmentBookedChatsPage> {
           return ListTile(
             leading: const Icon(Icons.person),
             title: Text('Booking #${booking['id']}'),
-            subtitle:
-            Text('Tenant ID: ${booking['user_id']}'),
+            subtitle: Text('Tenant ID: ${booking['user_id']}'),
+
             trailing: const Icon(Icons.chat),
             onTap: () {
               Navigator.push(

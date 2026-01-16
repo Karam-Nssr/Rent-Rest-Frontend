@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rent_rest/bloc/apartment/apartment_details_bloc.dart';
 import 'package:rent_rest/bloc/apartment/apartment_details_event.dart';
 import 'package:rent_rest/bloc/apartment/apartment_details_state.dart';
-import 'package:rent_rest/bloc/auth/auth_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/bloc/book/booking_state.dart';
@@ -12,6 +11,7 @@ import 'package:rent_rest/services/local_notification_service.dart';
 import 'package:rent_rest/views/widgets/apartment_book_popup.dart';
 import 'package:rent_rest/views/widgets/apartment_header.dart';
 import 'package:rent_rest/views/widgets/apartment_info.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class ApartmentDetailPage extends StatefulWidget {
   final int apartmentId;
@@ -23,10 +23,6 @@ class ApartmentDetailPage extends StatefulWidget {
 }
 
 class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
-  // for scroll :)
-
-  int currentPage = 0;
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -38,13 +34,12 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
           title: BlocBuilder<ApartmentDetailsBloc, ApartmentDetailsState>(
             builder: (context, state) {
               if (state is ApartmentDetailsLoaded) {
-                return Text(state.apartment.description);
+                return Text(state.apartment.description ?? 'Apartment Details'.tr());
               }
-              return const Text("Apartment Details");
+              return Text('Apartment Details'.tr());
             },
           ),
         ),
-
         body: BlocBuilder<ApartmentDetailsBloc, ApartmentDetailsState>(
           builder: (context, state) {
             if (state is ApartmentDetailsLoading) {
@@ -54,48 +49,41 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
             } else if (state is ApartmentDetailsLoaded) {
               final apt = state.apartment;
               final isFavorite = state.favoriteIds.contains(apt.id);
+
               return Scaffold(
                 body: SingleChildScrollView(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      //Header : imageSlider + dots
+                      // Header: Image slider + dots
                       ApartmentHeader(
                         images: apt.images,
                         isFavorite: isFavorite,
                         apartmentId: apt.id,
                       ),
-
                       const SizedBox(height: 20),
-
                       Text(
-                        apt.description,
+                        apt.description ?? 'Apartment Details'.tr(),
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       const SizedBox(height: 10),
-
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            "\$${(double.parse(apt.price) * 30).toStringAsFixed(2)} / Month",
+                            "\$${(double.parse(apt.price) * 30).toStringAsFixed(2)} / ${'Month'.tr()}",
                             style: const TextStyle(
                               fontSize: 22,
                               color: Colors.green,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 6,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                             decoration: BoxDecoration(
                               color: Colors.grey.shade100,
                               borderRadius: BorderRadius.circular(30),
@@ -151,7 +139,6 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                                     })(),
                                     fontWeight: FontWeight.w600,
                                     fontSize: 16,
-                                    letterSpacing: 0.5,
                                   ),
                                 ),
                               ],
@@ -159,62 +146,43 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 10),
                       ElevatedButton(
                         onPressed: () {
                           LocalNotificationService.showNotification(
                             RemoteMessage(
                               notification: RemoteNotification(
                                 title: 'LOCAL TEST',
-                                body:
-                                    'If you see this, local notifications work',
+                                body: 'If you see this, local notifications work',
                               ),
                             ),
                           );
                         },
-                        child: const Text('Test Local Notification'),
+                        child: Text('Test Local Notification'.tr()),
                       ),
-
                       const SizedBox(height: 10),
                       ElevatedButton(
                         onPressed: () {
                           context.read<BookingBloc>().add(
-                            LoadApartmentBookings(
-                              widget.apartmentId,
-                              statuses: ["booked"],
-                            ),
+                            LoadApartmentBookings(widget.apartmentId, statuses: ["booked"]),
                           );
                           _showBookingsBottomSheet(context, apt.type);
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(
-                            0xFFE8EEF5,
-                          ), // soft bluish-grey
-                          foregroundColor: const Color(
-                            0xFF1F2A44,
-                          ), // deep navy text
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 12,
-                          ),
+                          backgroundColor: const Color(0xFFE8EEF5),
+                          foregroundColor: const Color(0xFF1F2A44),
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
-                            side: const BorderSide(
-                              color: Color(0xFFCBD5E1),
-                              width: 1,
-                            ),
+                            side: const BorderSide(color: Color(0xFFCBD5E1), width: 1),
                           ),
                         ),
-                        child: const Text(
-                          "View Existing Bookings",
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        child: Text(
+                          "View Existing Bookings".tr(),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                         ),
                       ),
-
-                      //details and info
                       ApartmentInfo(
                         city: apt.city,
                         bedNum: apt.bedNum,
@@ -222,21 +190,18 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                         roomNum: apt.roomNum,
                         size: apt.size,
                         description: apt.description,
-                        // ownerNumber: apt.ownerNumber,
                         isAvailable: apt.isAvailable,
                         starsAvgRating: apt.starsAvgRating,
                       ),
                     ],
                   ),
                 ),
-
                 bottomNavigationBar: ApartmentBookPopup(
                   apartmentId: apt.id,
                   price: apt.price,
                 ),
               );
             }
-            //if there isnt any thing to return
             return const SizedBox();
           },
         ),
@@ -264,61 +229,49 @@ class _ApartmentDetailPageState extends State<ApartmentDetailPage> {
                 if (state is BookingLoading) {
                   return const Center(child: CircularProgressIndicator());
                 }
-
                 if (state is BookingFailure) {
-                  return Center(child: Text("Error: ${state.error}"));
+                  return Center(child: Text('Error: ${state.error}'));
                 }
-
                 if (state is BookingLoaded) {
                   final bookings = state.bookings.toList();
-
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding: const EdgeInsets.all(16.0),
                         child: Text(
-                          "Bookings on this ${type.toLowerCase()}",
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          "Bookings on this ${type.toLowerCase()}".tr(),
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                         ),
                       ),
-
                       const Divider(height: 1),
-
-                      // List of bookings
                       Expanded(
                         child: bookings.isEmpty
-                            ? const Center(
-                                child: Text(
-                                  "No booked dates yet.",
-                                  style: TextStyle(fontSize: 16),
-                                ),
-                              )
+                            ? Center(
+                          child: Text(
+                            "No booked dates yet.".tr(),
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        )
                             : ListView.builder(
-                                controller: scrollController,
-                                itemCount: bookings.length,
-                                itemBuilder: (context, index) {
-                                  final b = bookings[index];
-                                  return ListTile(
-                                    leading: const Icon(Icons.event_busy),
-                                    title: Text(
-                                      "${b['startDate']} → ${b['endDate']}",
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    subtitle: const Text("Status: booked"),
-                                  );
-                                },
+                          controller: scrollController,
+                          itemCount: bookings.length,
+                          itemBuilder: (context, index) {
+                            final b = bookings[index];
+                            return ListTile(
+                              leading: const Icon(Icons.event_busy),
+                              title: Text(
+                                "${b['startDate']} → ${b['endDate']}",
+                                style: const TextStyle(fontWeight: FontWeight.w600),
                               ),
+                              subtitle: Text("Status: booked".tr()),
+                            );
+                          },
+                        ),
                       ),
                     ],
                   );
                 }
-
                 return const SizedBox();
               },
             );

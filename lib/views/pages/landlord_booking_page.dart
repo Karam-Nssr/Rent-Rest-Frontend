@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:rent_rest/views/pages/landlord_edit_request_page.dart';
 import 'package:rent_rest/views/widgets/landlord_booking_tab.dart';
@@ -10,10 +11,10 @@ class LandlordBookingsPage extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: const TabBar(
+        appBar: TabBar(
           tabs: [
-            Tab(text: "Booking Requests"),
-            Tab(text: "Edit Requests"),
+            Tab(text: "Booking Requests".tr()),
+            Tab(text: "Edit Requests".tr()),
           ],
         ),
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -62,7 +63,7 @@ class _BookingCardState extends State<BookingCard>
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(hasRated ? "Rating updated!" : "Rating submitted!"),
+        content: Text(hasRated ? "Rating updated!".tr() : "Rating submitted!".tr()),
       ),
     );
   }
@@ -91,7 +92,7 @@ class _BookingCardState extends State<BookingCard>
 
     if (res.statusCode == 200) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Booking extension request sent")),
+        SnackBar(content: Text("Booking extension request sent".tr())),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -109,7 +110,7 @@ class _BookingCardState extends State<BookingCard>
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: const Text("Extend Booking"),
+              title: Text("Extend Booking".tr()),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -150,14 +151,14 @@ class _BookingCardState extends State<BookingCard>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text("Cancel"),
+                  child: Text("Cancel".tr()),
                 ),
                 ElevatedButton(
                   onPressed: () {
                     Navigator.pop(context);
                     _editBookedBookingWithEndDate(endDate);
                   },
-                  child: const Text("Send Request"),
+                  child: Text("Send Request".tr()),
                 ),
               ],
             );
@@ -240,12 +241,12 @@ class _BookingCardState extends State<BookingCard>
     if (res.statusCode == 200) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("Booking updated successfully")));
+      ).showSnackBar(SnackBar(content: Text("Booking updated successfully".tr())));
       context.read<BookingBloc>().add(LoadUserBookings());
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("Failed to update booking")));
+      ).showSnackBar(SnackBar(content: Text("Failed to update booking".tr())));
     }
   }
 
@@ -264,7 +265,7 @@ class _BookingCardState extends State<BookingCard>
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: const Text("Rate This Apartment"),
+              title: Text("Rate This Apartment".tr()),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -318,7 +319,7 @@ class _BookingCardState extends State<BookingCard>
                         vertical: 12,
                       ),
                     ),
-                    child: const Text("Submit Rating"),
+                    child: Text("Submit Rating".tr()),
                   ),
                 ],
               ),
@@ -339,7 +340,7 @@ class _BookingCardState extends State<BookingCard>
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: const Text("Edit Booking"),
+              title: Text("Edit Booking".tr()),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -387,14 +388,14 @@ class _BookingCardState extends State<BookingCard>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text("Cancel"),
+                  child: Text("Cancel".tr()),
                 ),
                 ElevatedButton(
                   onPressed: () {
                     Navigator.pop(context);
                     _editPendingBookingWithDates(startDate, endDate);
                   },
-                  child: const Text("Save Changes"),
+                  child: Text("Save Changes".tr()),
                 ),
               ],
             );
@@ -417,13 +418,17 @@ class _BookingCardState extends State<BookingCard>
     if (!mounted) return;
     if (res.statusCode == 200) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Booking canceled successfully")),
+        SnackBar(content: Text("Booking canceled successfully".tr())),
       );
 
       context.read<BookingBloc>().add(LoadUserBookings());
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to cancel booking: ${res.statusCode}")),
+        SnackBar(
+          content: Text(
+            tr("Failed to cancel booking", args: [res.statusCode.toString()]),
+          ),
+        ),
       );
     }
   }
@@ -520,17 +525,17 @@ class _BookingCardState extends State<BookingCard>
                           itemBuilder: (context) {
                             if (status == "pending") {
                               return [
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: "edit",
                                   child: Row(
                                     children: [
                                       Icon(Icons.edit, size: 18),
                                       SizedBox(width: 8),
-                                      Text("Edit"),
+                                      Text("Edit".tr()),
                                     ],
                                   ),
                                 ),
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: "cancel",
                                   child: Row(
                                     children: [
@@ -541,7 +546,7 @@ class _BookingCardState extends State<BookingCard>
                                       ),
                                       SizedBox(width: 8),
                                       Text(
-                                        "Cancel",
+                                        "Cancel".tr(),
                                         style: TextStyle(color: Colors.red),
                                       ),
                                     ],
@@ -550,7 +555,7 @@ class _BookingCardState extends State<BookingCard>
                               ];
                             } else if (status == "booked") {
                               return [
-                                const PopupMenuItem(
+                                PopupMenuItem(
                                   value: "extend",
                                   child: Row(
                                     children: [
@@ -560,7 +565,7 @@ class _BookingCardState extends State<BookingCard>
                                         color: Colors.green,
                                       ),
                                       SizedBox(width: 8),
-                                      Text("Extend Booking"),
+                                      Text("Extend Booking".tr()),
                                     ],
                                   ),
                                 ),
@@ -623,7 +628,7 @@ class _BookingCardState extends State<BookingCard>
                               ),
                               icon: const Icon(Icons.star_rate, size: 18),
                               label: Text(
-                                hasRated ? "Edit Rating" : "Rate Apartment",
+                                hasRated ? "Edit Rating".tr() : "Rate Apartment".tr(),
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xff37474f),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/bloc/book/booking_state.dart';
@@ -9,6 +10,7 @@ import 'package:rent_rest/views/widgets/apartment_header.dart';
 import 'package:rent_rest/views/widgets/apartment_info.dart';
 import '../landlord_widget_tree.dart';
 import 'package:rent_rest/views/manager/appartment_details_cubit/appartment_details_cubit.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class ApartmentDetailPage2 extends StatefulWidget {
   final MyAppartmentModel apartment;
@@ -21,11 +23,6 @@ class ApartmentDetailPage2 extends StatefulWidget {
 
 class _ApartmentDetailPage2State extends State<ApartmentDetailPage2> {
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final apt = widget.apartment;
 
@@ -34,16 +31,24 @@ class _ApartmentDetailPage2State extends State<ApartmentDetailPage2> {
       child: BlocBuilder<AppartmentDetailsCubit, AppartmentDetailsState>(
         builder: (context, detailsState) {
           final details = detailsState is AppartmentDetailsSuccessState ? detailsState.details : null;
+          final title = details?.description ?? apt.description ?? 'Apartment Details'.tr();
 
-          final title = details?.description ?? apt.description ?? 'Apartment Details';
+          if (detailsState is AddAppartmentSuccessState) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Image added successfully'.tr())),
+            );
+          }
+
+          if (detailsState is AddAppartmentFailureState) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(detailsState.message)),
+            );
+          }
 
           final images = (details?.media ?? [])
               .map((m) => (m.path ?? '').toString())
               .where((p) => p.isNotEmpty)
               .toList();
-
-          // final fallbackImages = apt.mainImage != null ? [(apt.mainImage!.path ?? '')] : [];
-          // final headerImages = images.isNotEmpty ? images : fallbackImages;
 
           final List<String> headerImages = (details?.media ?? [])
               .map((m) => (m.path ?? '').toString())
@@ -83,7 +88,7 @@ class _ApartmentDetailPage2State extends State<ApartmentDetailPage2> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ApartmentHeader(
-                    images: headerImages,
+                    images: imagesForHeader,
                     isFavorite: false,
                     apartmentId: apt.id ?? 0,
                     isOwner: true,
@@ -101,7 +106,7 @@ class _ApartmentDetailPage2State extends State<ApartmentDetailPage2> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        "\$${monthly.toStringAsFixed(2)} / Month",
+                        "\$${monthly.toStringAsFixed(2)} / ${'Month'.tr()}",
                         style: const TextStyle(
                           fontSize: 22,
                           color: Colors.green,
@@ -190,9 +195,9 @@ class _ApartmentDetailPage2State extends State<ApartmentDetailPage2> {
                         side: const BorderSide(color: Color(0xFFCBD5E1)),
                       ),
                     ),
-                    child: const Text(
-                      'View Existing Bookings',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    child: Text(
+                      'View Existing Bookings'.tr(),
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                   ),
                   ApartmentInfo(
@@ -211,28 +216,57 @@ class _ApartmentDetailPage2State extends State<ApartmentDetailPage2> {
             ),
             bottomNavigationBar: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30.0, vertical: 10),
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => UpdateAppartmentPage(
-                        appartmentModel: apt,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => UpdateAppartmentPage(
+                              appartmentModel: apt,
+                            ),
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          side: BorderSide(color: Colors.teal),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(
+                        'Update'.tr(),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.teal),
                       ),
                     ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.teal,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
                   ),
-                ),
-                child: const Text(
-                  'Update',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        final cubit = context.read<AppartmentDetailsCubit>();
+                        await cubit.pickImage(ImageSource.gallery);
+                        await cubit.addApartmentImage(context: context);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          side: BorderSide(color: Colors.teal),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(
+                        'Add Image'.tr(),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.teal),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           );
@@ -272,7 +306,7 @@ class _ApartmentDetailPage2State extends State<ApartmentDetailPage2> {
                       Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text(
-                          'Bookings on this ${type.toLowerCase()}',
+                          'Bookings on this ${type.toLowerCase()}'.tr(),
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -282,10 +316,10 @@ class _ApartmentDetailPage2State extends State<ApartmentDetailPage2> {
                       const Divider(height: 1),
                       Expanded(
                         child: bookings.isEmpty
-                            ? const Center(
+                            ? Center(
                           child: Text(
-                            'No booked dates yet.',
-                            style: TextStyle(fontSize: 16),
+                            'No booked dates yet.'.tr(),
+                            style: const TextStyle(fontSize: 16),
                           ),
                         )
                             : ListView.builder(
@@ -297,11 +331,9 @@ class _ApartmentDetailPage2State extends State<ApartmentDetailPage2> {
                               leading: const Icon(Icons.event_busy),
                               title: Text(
                                 '${b['startDate']} → ${b['endDate']}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: const TextStyle(fontWeight: FontWeight.w600),
                               ),
-                              subtitle: const Text('Status: booked'),
+                              subtitle: Text('Status: booked'.tr()),
                             );
                           },
                         ),

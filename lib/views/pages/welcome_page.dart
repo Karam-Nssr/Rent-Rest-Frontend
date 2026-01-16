@@ -3,9 +3,9 @@ import 'package:lottie/lottie.dart';
 import 'login_page.dart';
 import 'register_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../bloc/register/register_bloc.dart';
 import '../../bloc/register/register_repository.dart';
-
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
@@ -20,10 +20,10 @@ class WelcomePage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Lottie.asset('assets/lotties/Home 3d illustration.json'),
-              const FittedBox(
+              FittedBox(
                 child: Text(
                   'Rent&Rest',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 50.0,
                     letterSpacing: 25.0,
@@ -46,7 +46,7 @@ class WelcomePage extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(double.infinity, 40),
                 ),
-                child: const Text('Get Started'),
+                child: Text('Get Started'.tr()),
               ),
               TextButton(
                 onPressed: () {
@@ -55,7 +55,7 @@ class WelcomePage extends StatelessWidget {
                     MaterialPageRoute(builder: (_) => const LoginPage()),
                   );
                 },
-                child: const Text('Login'),
+                child: Text('Login'.tr()),
               ),
             ],
           ),

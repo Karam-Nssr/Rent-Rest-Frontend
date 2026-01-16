@@ -108,10 +108,26 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _logout(
-    AuthLogoutRequested event,
-    Emitter<AuthState> emit,
-  ) async {
-    await storage.delete(key: "Token");
-    emit(AuthUnauthenticated());
+      AuthLogoutRequested event,
+      Emitter<AuthState> emit,
+      ) async {
+    try {
+      final token = await storage.read(key: "Token");
+
+      if (token != null) {
+        await http.post(
+          Uri.parse("${BaseUrl.base_url}api/logout"),
+          headers: {
+            "Authorization": "Bearer $token",
+            "Accept": "application/json",
+          },
+        );
+      }
+    } catch (e) {
+    } finally {
+      await storage.delete(key: "Token");
+      emit(AuthUnauthenticated());
+    }
   }
+
 }

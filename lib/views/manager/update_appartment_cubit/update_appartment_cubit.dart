@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:meta/meta.dart';
 import 'package:rent_rest/data/dio_helper.dart';
 import '../../landlord_widget_tree.dart';
@@ -17,6 +18,8 @@ class UpdateAppartmentCubit extends Cubit<UpdateAppartmentState> {
 
   bool _cityInitialized = false;
   bool _cityChangedByUser = false;
+
+  final ImagePicker picker = ImagePicker();
 
   Future<void> loadToken() async {
     const storage = FlutterSecureStorage();
@@ -75,7 +78,7 @@ class UpdateAppartmentCubit extends Cubit<UpdateAppartmentState> {
     }
   }
 
-  Future<void> deleteMedia({required int mediaId, required BuildContext context}) async {
+  Future<void> deleteMedia({required int mediaId, required BuildContext context, required int apartmentID}) async {
     emit(DeleteMediaLoadingState(mediaId: mediaId));
 
     await loadToken();
@@ -87,7 +90,7 @@ class UpdateAppartmentCubit extends Cubit<UpdateAppartmentState> {
 
     try {
       await DioHelper.deleteData(
-        url: "media/$mediaId",
+        url: "apartments/$apartmentID/images/$mediaId",
         token: 'Bearer ${token!}',
       );
       emit(DeleteMediaSuccessState(mediaId: mediaId));

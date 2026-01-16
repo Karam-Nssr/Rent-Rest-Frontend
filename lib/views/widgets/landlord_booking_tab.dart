@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:rent_rest/bloc/book/booking_bloc.dart';
 import 'package:rent_rest/bloc/book/booking_event.dart';
 import 'package:rent_rest/bloc/book/booking_state.dart';
@@ -34,8 +35,9 @@ class _LandlordBookingTabState extends State<LandlordBookingTab>
         }
 
         if (state is BookingFailure) {
-          return const Center(child: Text("Failed to load bookings"));
+          return Center(child: Text("Failed to load bookings".tr()));
         }
+
         if (state is BookingLoaded) {
           final bookings = List<Map>.from(state.bookings);
 
@@ -49,20 +51,39 @@ class _LandlordBookingTabState extends State<LandlordBookingTab>
           });
 
           if (bookings.isEmpty) {
-            return const Center(child: Text("No booking requests yet"));
+            return Center(child: Text("No booking requests yet".tr()));
           }
 
+          // return ListView.builder(
+          //   padding: const EdgeInsets.all(12),
+          //   itemCount: bookings.length,
+          //   itemBuilder: (context, index) {
+          //     final booking = bookings[index];
+          //     return LandlordBookingCard(
+          //       apartment: booking['apartment'],
+          //       book: booking['book'],
+          //     );
+          //   },
+          // );
           return ListView.builder(
             padding: const EdgeInsets.all(12),
             itemCount: bookings.length,
             itemBuilder: (context, index) {
               final booking = bookings[index];
+              final apartment = booking['apartment'] as Map<String, dynamic>?;
+              final book = booking['book'] as Map<String, dynamic>?;
+
+              if (apartment == null || book == null) {
+                return const SizedBox();
+              }
+
               return LandlordBookingCard(
-                apartment: booking['apartment'],
-                book: booking['book'],
+                apartment: apartment,
+                book: book,
               );
             },
           );
+
         }
 
         return const SizedBox();

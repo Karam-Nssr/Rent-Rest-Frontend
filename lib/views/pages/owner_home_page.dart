@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rent_rest/models/my_apartment_model.dart';
@@ -19,7 +20,7 @@ class OwnerHomePage extends StatelessWidget {
         floatingActionButton: FloatingActionButton.extended(
           backgroundColor: Colors.teal,
           icon: const Icon(Icons.add),
-          label: const Text('Add Apartment'),
+          label: Text('Add Apartment'.tr()),
           onPressed: () {
             Navigator.push(
               context,
@@ -50,14 +51,14 @@ class OwnerHomePage extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              'No apartments yet',
+              'No apartments yet'.tr(),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 10),
             Text(
-              'Start by adding your first apartment',
+              'Start by adding your first apartment'.tr(),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withOpacity(0.6),
@@ -81,8 +82,8 @@ class OwnerHomePage extends StatelessWidget {
         if (state is GetAppartmentFailureState) {
           return Center(
             child: Text(
-              'Error loading apartments',
-              style: Theme.of(context).textTheme.bodyLarge,
+              'Error loading apartments'.tr(),
+             style: Theme.of(context).textTheme.bodyLarge,
             ),
           );
         }

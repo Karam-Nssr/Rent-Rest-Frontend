@@ -17,7 +17,7 @@ class ApartmentDetailsModel {
   int? starsAvgStars;
   List<Media>? media;
   User? user;
-  List<Null>? comments;
+  // List<Null>? comments;
 
   ApartmentDetailsModel(
       {this.id,
@@ -38,7 +38,8 @@ class ApartmentDetailsModel {
         this.starsAvgStars,
         this.media,
         this.user,
-        this.comments});
+        // this.comments,
+      });
 
   ApartmentDetailsModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];

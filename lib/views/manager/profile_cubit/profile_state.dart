@@ -14,10 +14,7 @@ class ChangeImageLoadingState extends ProfileState {}
 
 class ChangeImageSuccessState extends ProfileState {}
 
-class ChangeImageFailureState extends ProfileState {
-  final String message;
-  ChangeImageFailureState(this.message);
-}
+class ChangeImageFailureState extends ProfileState {}
 
 class GetProfileLoadingState extends ProfileState {}
 

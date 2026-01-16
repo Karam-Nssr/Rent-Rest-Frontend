@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -19,7 +20,7 @@ class AddApartmentPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          title: const Text('Add Apartment'),
+          title: Text('Add Apartment'.tr()),
 
         ),
         body: BlocConsumer<OwnerCreateAppartmentCubit, OwnerCreateAppartmentState>(
@@ -80,7 +81,7 @@ class AddApartmentPage extends StatelessWidget {
                               ),
                               const SizedBox(height: 10),
                               Text(
-                                'Add at least one photo',
+                                'Add at least one photo'.tr(),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: theme.colorScheme.onSurface.withOpacity(0.60),
                                   fontWeight: FontWeight.w600,
@@ -106,7 +107,7 @@ class AddApartmentPage extends StatelessWidget {
                                 children: [
                                   _optionTile(
                                     icon: Icons.camera_alt,
-                                    title: 'Take Photo',
+                                    title: 'Take Photo'.tr(),
                                     onTap: () {
                                       Navigator.pop(context);
                                       createCubit.pickImages(ImageSource.camera);
@@ -114,7 +115,7 @@ class AddApartmentPage extends StatelessWidget {
                                   ),
                                   _optionTile(
                                     icon: Icons.photo_library,
-                                    title: 'Choose from Gallery',
+                                    title: 'Choose from Gallery'.tr(),
                                     onTap: () {
                                       Navigator.pop(context);
                                       createCubit.pickImages(ImageSource.gallery);
@@ -123,7 +124,7 @@ class AddApartmentPage extends StatelessWidget {
                                   if (createCubit.apartmentImages.isNotEmpty)
                                     _optionTile(
                                       icon: Icons.delete,
-                                      title: 'Remove All Photos',
+                                      title: 'Remove All Photos'.tr(),
                                       color: Colors.red,
                                       onTap: () {
                                         Navigator.pop(context);
@@ -182,41 +183,41 @@ class AddApartmentPage extends StatelessWidget {
                   const SizedBox(height: 24),
                   _buildCard(
                     theme,
-                    title: "Apartment Info",
+                    title: "Apartment Info".tr(),
                     children: [
                       _cityDropdownFromApi(theme, createCubit, citiesCubit),
                       _typeDropdown(theme, createCubit),
-                      _field(theme, "Description", createCubit.descriptionController, Icons.description),
-                      _field(theme, "Monthly Price", createCubit.priceController, Icons.attach_money,
+                      _field(theme, "Description".tr(), createCubit.descriptionController, Icons.description),
+                      _field(theme, "Monthly Price".tr(), createCubit.priceController, Icons.attach_money,
                           TextInputType.number),
-                      _field(theme, "Area (m²)", createCubit.sizeController, Icons.square_foot,
+                      _field(theme, "Area (m²)".tr(), createCubit.sizeController, Icons.square_foot,
                           TextInputType.number),
                     ],
                   ),
                   _buildCard(
                     theme,
-                    title: "Rooms Details",
+                    title: "Rooms Details".tr(),
                     children: [
-                      _field(theme, "Rooms Count", createCubit.roomNumberController, Icons.meeting_room,
+                      _field(theme, "Rooms Count".tr(), createCubit.roomNumberController, Icons.meeting_room,
                           TextInputType.number),
-                      _field(theme, "Beds Count", createCubit.bedNumberController, Icons.bed,
+                      _field(theme, "Beds Count".tr(), createCubit.bedNumberController, Icons.bed,
                           TextInputType.number),
-                      _field(theme, "Bathrooms Count", createCubit.bathNumberController, Icons.bathtub,
+                      _field(theme, "Bathrooms Count".tr(), createCubit.bathNumberController, Icons.bathtub,
                           TextInputType.number),
                     ],
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Availability'),
-                    subtitle: Text(createCubit.isAvailable ? 'Available' : 'Not Available'),
+                    title: Text('Availability'.tr()),
+                    subtitle: Text(createCubit.isAvailable ? 'Available'.tr() : 'Not Available'.tr()),
                     value: createCubit.isAvailable,
                     activeColor: theme.colorScheme.primary,
                     onChanged: createCubit.changeAvailability,
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Furnished'),
-                    subtitle: Text(createCubit.isFurnished ? 'Furnished' : 'Not Furnished'),
+                    title: Text('Furnished'.tr()),
+                    subtitle: Text(createCubit.isFurnished ? 'Furnished'.tr() : 'Not Furnished'.tr()),
                     value: createCubit.isFurnished,
                     activeColor: theme.colorScheme.primary,
                     onChanged: createCubit.changeFurnished,
@@ -241,8 +242,8 @@ class AddApartmentPage extends StatelessWidget {
                         width: 22,
                         child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.6),
                       )
-                          : const Text(
-                        'Save Apartment',
+                          : Text(
+                        'Save Apartment'.tr(),
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -296,10 +297,10 @@ class AddApartmentPage extends StatelessWidget {
         },
         decoration: InputDecoration(
           hintText: isLoading
-              ? 'Loading cities...'
+              ? 'Loading cities...'.tr()
               : isFailed
-              ? 'Failed to load cities'
-              : 'City',
+              ? 'Failed to load cities'.tr()
+              : 'City'.tr(),
           hintStyle: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withOpacity(0.55),
           ),
@@ -348,7 +349,7 @@ class AddApartmentPage extends StatelessWidget {
           if (v != null) cubit.changeType(v);
         },
         decoration: InputDecoration(
-          hintText: 'Type',
+          hintText: 'Type'.tr(),
           hintStyle: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withOpacity(0.55),
           ),
