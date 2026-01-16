@@ -24,6 +24,7 @@ class AuthAuthenticated extends AuthState {
 }
 
 class AuthUnauthenticated extends AuthState {}
+class AuthIsAdmin extends AuthState {}
 
 class AuthFailure extends AuthState {
   final String message;

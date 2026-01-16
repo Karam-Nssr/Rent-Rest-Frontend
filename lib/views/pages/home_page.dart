@@ -114,23 +114,15 @@ class _HomePageState extends State<HomePage> {
         "Accept": "application/json",
       },
     );
-
-    print("Fetching page $_currentPage");
-
-    print(response.body);
     if (response.statusCode == 200) {
       final jsonData = json.decode(response.body);
       final List data = jsonData['data'];
       final int currentPage = jsonData['current_page'];
       final int lastPage = jsonData['last_page'];
-
-      print(lastPage);
       final newApartments =
       data.map((e) => Apartment.fromJson(e)).toList();
-
       setState(() {
         if (!loadMore) _apartments.clear();
-
         _apartments.addAll(newApartments);
         _currentPage = currentPage + 1;
         _hasMore = currentPage < lastPage;
@@ -329,8 +321,12 @@ class _HomePageState extends State<HomePage> {
                       children: List.generate(5, (index) {
                         return IconButton(
                           onPressed: () {
-                            setModalState(() => stars = index + 1);
+                            setModalState(() {
+                              final selected = index + 1;
+                              stars = (stars == selected) ? 0 : selected;
+                            });
                           },
+
                           icon: Icon(
                             Icons.star,
                             color: index < stars ? Colors.amber : Colors.grey,

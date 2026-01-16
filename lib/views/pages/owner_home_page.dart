@@ -83,7 +83,7 @@ class OwnerHomePage extends StatelessWidget {
           return Center(
             child: Text(
               'Error loading apartments'.tr(),
-             style: Theme.of(context).textTheme.bodyLarge,
+              style: Theme.of(context).textTheme.bodyLarge,
             ),
           );
         }
@@ -93,7 +93,12 @@ class OwnerHomePage extends StatelessWidget {
         }
 
         return ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.only(
+            bottom: 90,
+            left: 16,
+            right: 16,
+            top: 16,
+          ),
           itemCount: cubit.myAppartmentModel.length,
           itemBuilder: (context, index) {
             final apt = cubit.myAppartmentModel[index];

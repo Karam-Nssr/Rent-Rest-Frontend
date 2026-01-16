@@ -48,8 +48,6 @@ class _ChatsPageState extends State<ChatsPage> {
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-
-      print(data);
       setState(() {
         bookings = data.where((b) => b['status'] == 'booked').toList();
         _loading = false;

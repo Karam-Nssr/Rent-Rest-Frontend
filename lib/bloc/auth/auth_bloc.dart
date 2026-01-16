@@ -52,7 +52,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         } else if(profile.role == 'landlord'){
           emit(AuthLandlordAuthenticated());
         }else{
-          emit(AuthUnauthenticated());
+          emit(AuthIsAdmin());
         }
         return;
       }
@@ -125,7 +125,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           },
         );
       }
-    } catch (e) {
     } finally {
       await storage.delete(key: "Token");
       emit(AuthUnauthenticated());

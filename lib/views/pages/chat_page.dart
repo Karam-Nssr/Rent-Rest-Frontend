@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
-
 import '../../data/base_url.dart';
 
 class ChatPage extends StatefulWidget {
@@ -73,8 +72,6 @@ class _ChatPageState extends State<ChatPage> {
 
   Future<void> _loadMessages() async {
     final uri=Uri.parse('${BaseUrl.base_url}api/message/${widget.bookingId}');
-    print('TOKEN: $_token');
-
     final response = await http.get(
       uri,
       headers: {
@@ -83,7 +80,6 @@ class _ChatPageState extends State<ChatPage> {
       },
     );
 
-    print(response.statusCode);
     if (response.statusCode == 200) {
       final List data = jsonDecode(response.body);
 
@@ -106,18 +102,6 @@ class _ChatPageState extends State<ChatPage> {
       cluster: 'eu',
       useTLS: true,
 
-      onConnectionStateChange: (currentState, previousState) {
-        print("PUSHER STATE: $previousState -> $currentState");
-      },
-
-      onSubscriptionSucceeded: (channelName, data) {
-        print("SUBSCRIBED SUCCESS: $channelName");
-      },
-
-      onSubscriptionError: (message, error) {
-        print("SUB ERROR: $message | $error");
-      },
-
       onAuthorizer: (channelName, socketId, options) async {
         final response = await http.post(
           Uri.parse('${BaseUrl.base_url}broadcasting/auth'),
@@ -131,8 +115,6 @@ class _ChatPageState extends State<ChatPage> {
             'channel_name': channelName,
           }),
         );
-
-        print("AUTH RESPONSE: ${response.body}");
         return jsonDecode(response.body);
       },
     );
@@ -141,9 +123,6 @@ class _ChatPageState extends State<ChatPage> {
     await _pusher.subscribe(
       channelName: _channelName,
       onEvent: (event) {
-        print('PUSHER EVENT: ${event.eventName}');
-        print('PUSHER DATA: ${event.data}');
-
         if (event.eventName == 'booking.message') {
           final data = jsonDecode(event.data);
 
@@ -160,8 +139,6 @@ class _ChatPageState extends State<ChatPage> {
         }
       },
     );
-
-    print('SUBSCRIBED TO $_channelName');
   }
 
 
@@ -179,7 +156,6 @@ class _ChatPageState extends State<ChatPage> {
         'sender_id': _myUserId,
       });
     });
-    //print(text);
     await http.post(
       Uri.parse('${BaseUrl.base_url}api/message/${widget.bookingId}'),
       headers: {
@@ -225,8 +201,6 @@ class _ChatPageState extends State<ChatPage> {
               itemBuilder: (context, index) {
                 final msg = _messages[index];
                 final isMe = msg['sender_id'] == _myUserId;
-                print(msg['yours']);
-
                 return Align(
                   alignment:
                   isMe ? Alignment.centerRight : Alignment.centerLeft,

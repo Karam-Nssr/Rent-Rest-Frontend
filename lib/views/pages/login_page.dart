@@ -49,6 +49,16 @@ class _LoginPageState extends State<LoginPage> {
                 (route) => false,
           );
         }
+        if (state is AuthIsAdmin) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("This User is An Admin,Login in the Admin App.".tr())),
+          );
+        }
+        if (state is AuthUnauthenticated) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Account Inactive".tr())),
+          );
+        }
         if (state is AuthFailure) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.message.tr())),

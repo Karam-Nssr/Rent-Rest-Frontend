@@ -79,7 +79,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
         }
 
         if (state.error != null) {
-          print(state.error);
           ScaffoldMessenger.of(context)
               .showSnackBar(SnackBar(content: Text(state.error!.tr())));
         }

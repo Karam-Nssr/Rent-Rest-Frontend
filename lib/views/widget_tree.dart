@@ -36,7 +36,6 @@ class WidgetTree extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () async {
-              // Toggle Dark Mode
               isDarkMode.value = !isDarkMode.value;
               final SharedPreferences prefs = await SharedPreferences.getInstance();
               await prefs.setBool(KConstants.themeModeKey, isDarkMode.value);

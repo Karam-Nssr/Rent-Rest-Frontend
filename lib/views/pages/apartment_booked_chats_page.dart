@@ -47,7 +47,6 @@ class _ApartmentBookedChatsPageState extends State<ApartmentBookedChatsPage> {
       headers: {"Authorization": "Bearer $token"},
     );
 
-    print(res.body);
 
     if (res.statusCode == 200) {
       final tenant = jsonDecode(res.body);
@@ -70,7 +69,6 @@ class _ApartmentBookedChatsPageState extends State<ApartmentBookedChatsPage> {
       },
     );
 
-    print(response.body);
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       setState(() {
