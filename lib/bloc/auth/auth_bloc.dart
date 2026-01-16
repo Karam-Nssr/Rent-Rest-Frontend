@@ -49,8 +49,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (profile.status == 'active') {
         if (profile.role == 'tenant') {
           emit(AuthTenantAuthenticated());
-        } else {
+        } else if(profile.role == 'landlord'){
           emit(AuthLandlordAuthenticated());
+        }else{
+          emit(AuthUnauthenticated());
         }
         return;
       }

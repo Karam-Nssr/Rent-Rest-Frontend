@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../../data/base_url.dart';
+import '../../utils/token_loader.dart';
 import 'chat_page.dart';
 
 class ApartmentBookedChatsPage extends StatefulWidget {
@@ -36,7 +37,29 @@ class _ApartmentBookedChatsPageState extends State<ApartmentBookedChatsPage> {
     _token = await storage.read(key: 'Token');
     await _fetchBookings();
   }
+  Future<String> _getUserInfo(BuildContext context, int userId) async {
+    final token = await loadToken();
 
+    if (token == null) return "";
+
+    final res = await http.get(
+      Uri.parse("${BaseUrl.base_url}api/getUserInfo/$userId"),
+      headers: {"Authorization": "Bearer $token"},
+    );
+
+    print(res.body);
+
+    if (res.statusCode == 200) {
+      final tenant = jsonDecode(res.body);
+
+      final first = tenant["first_name"] ?? "";
+      final last = tenant["last_name"] ?? "";
+
+      return "$first $last";
+    }
+
+    return "";
+  }
   Future<void> _fetchBookings() async {
     final response = await http.get(
       Uri.parse(
@@ -82,9 +105,16 @@ class _ApartmentBookedChatsPageState extends State<ApartmentBookedChatsPage> {
 
           return ListTile(
             leading: const Icon(Icons.person),
-            title: Text('Booking #${booking['id']}'),
-            subtitle: Text('Tenant ID: ${booking['user_id']}'),
-
+            title: FutureBuilder<String>(
+              future: _getUserInfo(context, booking['user_id']),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Text("Loading tenant...");
+                }
+                return Text("${snapshot.data}");
+              },
+            ),
+            subtitle: Text('User ID: #${booking['user_id']}'),
             trailing: const Icon(Icons.chat),
             onTap: () {
               Navigator.push(

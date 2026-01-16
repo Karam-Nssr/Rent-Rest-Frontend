@@ -88,7 +88,7 @@ class FavoriteCard extends StatelessWidget {
 
                   Text(
                     apartment.description,
-                    style: const TextStyle(fontSize: 14, color: Colors.black87),
+                    style: const TextStyle(fontSize: 14),
                   ),
 
                   const SizedBox(height: 10),
