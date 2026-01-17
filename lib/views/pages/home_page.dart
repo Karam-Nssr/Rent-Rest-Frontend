@@ -46,6 +46,20 @@ class _HomePageState extends State<HomePage> {
 
   final ScrollController _scrollController = ScrollController();
 
+
+  String _normalizeKey(String s) {
+    return s
+        .trim()
+        .toLowerCase()
+        .replaceAll('&', 'and')
+        .replaceAll(RegExp(r"[^\w\s-]"), '')
+        .replaceAll(RegExp(r"\s+"), '_')
+        .replaceAll(RegExp(r"_+"), '_');
+  }
+
+  String trGov(String gov) => "gov_${_normalizeKey(gov)}".tr();
+  String trCity(String city) => "city_${_normalizeKey(city)}".tr();
+
   @override
   void initState() {
     super.initState();
@@ -59,9 +73,8 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-
   void _loadToken() async {
-    final storage = FlutterSecureStorage();
+    const storage = FlutterSecureStorage();
     final token = await storage.read(key: "Token");
 
     setState(() {
@@ -73,13 +86,11 @@ class _HomePageState extends State<HomePage> {
     fetchApartments();
   }
 
-
   Future<void> _refreshApartments() async {
     _currentPage = 1;
     _hasMore = true;
     await fetchApartments();
   }
-
 
   Future<void> fetchApartments({bool loadMore = false}) async {
     if (_token == null || _isLoadingMore || !_hasMore) return;
@@ -93,19 +104,29 @@ class _HomePageState extends State<HomePage> {
     };
 
     if (selectedType != 'all') query['type'] = [selectedType];
-    if (priceRange.start > MIN_PRICE) query['min_price'] = [priceRange.start.toInt().toString()];
-    if (priceRange.end < MAX_PRICE) query['max_price'] = [priceRange.end.toInt().toString()];
-    if (sizeRange.start > MIN_SIZE) query['min_size'] = [sizeRange.start.toInt().toString()];
-    if (sizeRange.end < MAX_SIZE) query['max_size'] = [sizeRange.end.toInt().toString()];
+    if (priceRange.start > MIN_PRICE) {
+      query['min_price'] = [priceRange.start.toInt().toString()];
+    }
+    if (priceRange.end < MAX_PRICE) {
+      query['max_price'] = [priceRange.end.toInt().toString()];
+    }
+    if (sizeRange.start > MIN_SIZE) {
+      query['min_size'] = [sizeRange.start.toInt().toString()];
+    }
+    if (sizeRange.end < MAX_SIZE) {
+      query['max_size'] = [sizeRange.end.toInt().toString()];
+    }
     if (roomNum > 0) query['roomNum'] = [roomNum.toString()];
     if (stars > 0) query['stars'] = [stars.toString()];
     if (isFurnished) query['is_furnished'] = ['1'];
     if (isAvailable) query['is_available'] = ['1'];
-    if (selectedGovernorates.isNotEmpty) query['governorate[]'] = selectedGovernorates;
+    if (selectedGovernorates.isNotEmpty) {
+      query['governorate[]'] = selectedGovernorates;
+    }
     if (selectedCities.isNotEmpty) query['city[]'] = selectedCities;
 
-    final uri = Uri.parse("${BaseUrl.base_url}api/apartment")
-        .replace(queryParameters: query);
+    final uri =
+        Uri.parse("${BaseUrl.base_url}api/apartment").replace(queryParameters: query);
 
     final response = await http.get(
       uri,
@@ -114,13 +135,15 @@ class _HomePageState extends State<HomePage> {
         "Accept": "application/json",
       },
     );
+
     if (response.statusCode == 200) {
       final jsonData = json.decode(response.body);
       final List data = jsonData['data'];
       final int currentPage = jsonData['current_page'];
       final int lastPage = jsonData['last_page'];
-      final newApartments =
-      data.map((e) => Apartment.fromJson(e)).toList();
+
+      final newApartments = data.map((e) => Apartment.fromJson(e)).toList();
+
       setState(() {
         if (!loadMore) _apartments.clear();
         _apartments.addAll(newApartments);
@@ -128,13 +151,11 @@ class _HomePageState extends State<HomePage> {
         _hasMore = currentPage < lastPage;
         _isLoadingMore = false;
       });
-
     } else {
       _isLoadingMore = false;
       throw Exception("Failed to load apartments");
     }
   }
-
 
   Widget _topTypeChip(String typeKey, String label) {
     return ChoiceChip(
@@ -161,8 +182,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-
-
   void _openFilterSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -173,11 +192,11 @@ class _HomePageState extends State<HomePage> {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-
             final availableCities = selectedGovernorates
                 .expand((gov) => syrianGovernorates[gov] ?? [])
                 .toSet()
                 .toList();
+
             return Padding(
               padding: EdgeInsets.only(
                 left: 20,
@@ -200,14 +219,13 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                     ),
-
                     Center(
                       child: Text(
                         "Filter Apartments".tr(),
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                     ),
-
                     const SizedBox(height: 24),
 
                     Text("Governorate".tr()),
@@ -218,7 +236,7 @@ class _HomePageState extends State<HomePage> {
                         final selected = selectedGovernorates.contains(gov);
 
                         return FilterChip(
-                          label: Text(gov.tr()),
+                          label: Text(trGov(gov)),
                           selected: selected,
                           onSelected: (value) {
                             setModalState(() {
@@ -227,7 +245,7 @@ class _HomePageState extends State<HomePage> {
                               } else {
                                 selectedGovernorates.remove(gov);
                                 selectedCities.removeWhere(
-                                      (c) => syrianGovernorates[gov]!.contains(c),
+                                  (c) => syrianGovernorates[gov]!.contains(c),
                                 );
                               }
                             });
@@ -246,8 +264,7 @@ class _HomePageState extends State<HomePage> {
                           final selected = selectedCities.contains(city);
 
                           return FilterChip(
-                            label: Text('$city'.tr())
-                            ,
+                            label: Text(trCity(city)),
                             selected: selected,
                             onSelected: (value) {
                               setModalState(() {
@@ -329,7 +346,6 @@ class _HomePageState extends State<HomePage> {
                               stars = (stars == selected) ? 0 : selected;
                             });
                           },
-
                           icon: Icon(
                             Icons.star,
                             color: index < stars ? Colors.amber : Colors.grey,
@@ -345,7 +361,6 @@ class _HomePageState extends State<HomePage> {
                         setModalState(() => isFurnished = val);
                       },
                     ),
-
                     SwitchListTile(
                       title: Text("Available only".tr()),
                       value: isAvailable,
@@ -355,7 +370,6 @@ class _HomePageState extends State<HomePage> {
                     ),
 
                     const SizedBox(height: 20),
-
                     SizedBox(
                       width: double.infinity,
                       height: 48,
@@ -365,11 +379,9 @@ class _HomePageState extends State<HomePage> {
                             _currentPage = 1;
                             _hasMore = true;
                             fetchApartments();
-
                           });
                           Navigator.pop(context);
                         },
-
                         child: Text("Apply Filters".tr()),
                       ),
                     ),
@@ -408,9 +420,7 @@ class _HomePageState extends State<HomePage> {
                     icon: const Icon(Icons.filter_list, size: 28),
                     onPressed: () => _openFilterSheet(context),
                   ),
-
                   const SizedBox(width: 8),
-
                   Wrap(
                     spacing: 8,
                     children: [
@@ -418,13 +428,11 @@ class _HomePageState extends State<HomePage> {
                       _topTypeChip('apartment', 'Apartment'.tr()),
                       _topTypeChip('villa', 'Villa'.tr()),
                       _topTypeChip('suite', 'Suite'.tr()),
-
                     ],
                   ),
                 ],
               ),
             ),
-
 
             if (_apartments.isEmpty && _isLoadingMore)
               const Padding(
@@ -433,7 +441,7 @@ class _HomePageState extends State<HomePage> {
               )
             else if (_apartments.isEmpty)
               Padding(
-                padding: EdgeInsets.only(top: 40),
+                padding: const EdgeInsets.only(top: 40),
                 child: Center(child: Text("No apartments found".tr())),
               )
             else
@@ -454,11 +462,9 @@ class _HomePageState extends State<HomePage> {
                   );
                 },
               ),
-
           ],
         ),
       ),
     );
   }
-
 }

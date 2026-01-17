@@ -19,4 +19,5 @@ final List<Map<String, dynamic>> cities = [
   {"id": 18, "key": "jobar"},
   {"id": 19, "key": "dummar"},
   {"id": 20, "key": "al_tadamon"},
+  {"id": 21, "key": "barmayah"},
 ];
