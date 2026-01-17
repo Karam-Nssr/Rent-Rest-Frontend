@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import '../../data/dio_helper.dart';
 
 class AuthRepository {

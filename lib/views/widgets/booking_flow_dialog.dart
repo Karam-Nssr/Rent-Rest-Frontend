@@ -219,7 +219,7 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
                           Text(
                             "Discount (${discountPercent.toStringAsFixed(0)}%): -\$${discountAmount.toStringAsFixed(2)}",
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 15,
                               color: Colors.green.shade700,
                               fontWeight: FontWeight.w600,
                             ),
@@ -229,17 +229,16 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
                       Text(
                         "Final: \$${finalTotal.toStringAsFixed(2)}",
                         style: const TextStyle(
-                          fontSize: 20,
+                          fontSize: 15,
                           fontWeight: FontWeight.bold,
                         ),
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   )
                 : Text(
                     "💵 Total: \$${originalTotal.toStringAsFixed(2)}",
                     style: const TextStyle(
-                      fontSize: 20,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
                     overflow: TextOverflow.ellipsis,

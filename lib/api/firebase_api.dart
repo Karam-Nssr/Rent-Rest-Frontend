@@ -20,23 +20,40 @@ class FirebaseApi {
   final _firebaseMessaging = FirebaseMessaging.instance;
 
   Future<void> initNotifications() async {
+    print("🟡 [FCM] Requesting permission...");
     await _firebaseMessaging.requestPermission();
 
-    final FCMToken = await _firebaseMessaging.getToken();
-    print('===============FCTToken=================: $FCMToken');
+    final token = await _firebaseMessaging.getToken();
+    print("🟢 [FCM] Token: $token");
 
     FirebaseMessaging.onBackgroundMessage(handleBackgroundMessage);
+    print("🟣 [FCM] Background handler registered");
 
     // Foreground messages
     FirebaseMessaging.onMessage.listen((message) {
-      print("Foreground message: ${message.notification?.title}");
-      LocalNotificationService.showNotification(message);
+      print("🟠 [FCM] Foreground message received");
+      print("🟠 Title: ${message.notification?.title}");
+      print("🟠 Body: ${message.notification?.body}");
+      print("🟠 Data: ${message.data}");
     });
 
     // When user taps notification
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
-      print("Notification clicked: ${message.data}");
-      // Navigate to booking details page if needed
+      print("🔵 [FCM] Notification tapped");
+      print("🔵 Data: ${message.data}");
+    });
+
+    // App opened from terminated state
+    FirebaseMessaging.instance.getInitialMessage().then((message) {
+      if (message != null) {
+        print("🟣 [FCM] App opened from terminated by notification");
+        print("🟣 Data: ${message.data}");
+      }
+    });
+
+    // Token refresh
+    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+      print("🟢 [FCM] Token refreshed: $newToken");
     });
   }
 }

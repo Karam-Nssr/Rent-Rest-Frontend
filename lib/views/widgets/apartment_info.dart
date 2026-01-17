@@ -40,7 +40,10 @@ class ApartmentInfo extends StatelessWidget {
               Expanded(
                 child: Text(
                   city,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -73,14 +76,17 @@ class ApartmentInfo extends StatelessWidget {
           context,
         ),
         const SizedBox(height: 10),
-             _buildCard(
+        _buildCard(
           Row(
             children: [
               const Icon(Icons.phone, color: Colors.blue),
               const SizedBox(width: 8),
               Text(
                 'Owner Contact: $ownerNumber'.tr(),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
@@ -111,22 +117,22 @@ class ApartmentInfo extends StatelessWidget {
         isOwner
             ? const SizedBox()
             : _buildCard(
-          Row(
-            children: [
-              _buildStarRow(starsAvgRating),
-              const SizedBox(width: 8),
-              Text(
-                "$starsAvgRating / 5",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: _getStarColor(starsAvgRating),
+                Row(
+                  children: [
+                    _buildStarRow(starsAvgRating),
+                    const SizedBox(width: 8),
+                    Text(
+                      "$starsAvgRating / 5",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: _getStarColor(starsAvgRating),
+                      ),
+                    ),
+                  ],
                 ),
+                context,
               ),
-            ],
-          ),
-          context,
-        ),
         const SizedBox(height: 20),
       ],
     );

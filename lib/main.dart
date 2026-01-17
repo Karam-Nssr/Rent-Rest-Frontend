@@ -37,10 +37,12 @@ Future<void> main() async {
   DioHelper.init();
 
   if (AppConfig.enableFirebaseNotifications) {
-    FirebaseMessaging.onBackgroundMessage(handleBackgroundMessage);
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+
+    FirebaseMessaging.onBackgroundMessage(handleBackgroundMessage);
+
     await LocalNotificationService.init();
     await FirebaseApi().initNotifications();
     await FirebaseMessaging.instance.requestPermission();

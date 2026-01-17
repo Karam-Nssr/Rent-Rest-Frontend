@@ -23,7 +23,6 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
   ) async {
     emit(BookingLoading());
     final token = await loadToken();
-    print("token==========: $token");
     if (token == null) {
       emit(BookingFailure("User token not found"));
       return;
@@ -61,7 +60,6 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
   ) async {
     emit(BookingLoading());
     final token = await loadToken();
-    print("token==========: $token");
     if (token == null) {
       emit(BookingFailure("User token not found"));
       return;
@@ -125,7 +123,6 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
         emit(BookingFailure("Failed to load apartment bookings"));
       }
     } catch (e) {
-      print("BookingBloc: exception = $e");
       emit(BookingFailure(e.toString()));
     }
   }
