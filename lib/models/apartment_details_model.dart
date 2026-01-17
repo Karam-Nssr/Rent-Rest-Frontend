@@ -19,8 +19,6 @@ class ApartmentDetailsModel {
   User? user;
   String? ownerNumber;
 
-  // List<Null>? comments;
-
   ApartmentDetailsModel({
     this.id,
     this.cityId,
@@ -41,7 +39,6 @@ class ApartmentDetailsModel {
     this.media,
     this.user,
     this.ownerNumber,
-    // this.comments,
   });
 
   ApartmentDetailsModel.fromJson(Map<String, dynamic> json) {
@@ -69,12 +66,6 @@ class ApartmentDetailsModel {
       });
     }
     user = json['user'] != null ? User.fromJson(json['user']) : null;
-    // if (json['comments'] != null) {
-    //   comments = <Null>[];
-    //   json['comments'].forEach((v) {
-    //     comments!.add(new Null.fromJson(v));
-    //   });
-    // }
   }
 }
 

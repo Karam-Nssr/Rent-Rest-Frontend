@@ -91,7 +91,7 @@ class ApartmentDetailsBloc
     try {
       final url = "${BaseUrl.base_url}api/favorites/$id";
 
-      final res = isFavorite
+      isFavorite
           ? await http.delete(
               Uri.parse(url),
               headers: {

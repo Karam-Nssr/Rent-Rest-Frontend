@@ -14,7 +14,6 @@ class LocalNotificationService {
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: androidInit);
 
-    // Initialize plugin
     await _notificationsPlugin.initialize(initSettings);
 
     // Create notification channel (REQUIRED for Android 8+)
@@ -33,6 +32,10 @@ class LocalNotificationService {
   }
 
   static void showNotification(RemoteMessage message) {
+    print("🔔 [LOCAL] showNotification called");
+    print("🔔 Title: ${message.notification?.title ?? message.data['title']}");
+    print("🔔 Body: ${message.notification?.body ?? message.data['body']}");
+
     if (!AppConfig.enableFirebaseNotifications) return;
 
     final notification = message.notification;
