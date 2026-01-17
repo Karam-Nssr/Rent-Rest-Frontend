@@ -39,9 +39,7 @@ class ApartmentDetailsBloc
       if (res.statusCode == 200) {
         final jsonData = jsonDecode(res.body);
         final apt = ApartmentDetailsData.fromJson(jsonData);
-
         final current = state;
-
         final existingFavorites = current is ApartmentDetailsLoaded
             ? current.favoriteIds
             : <int>[];
@@ -50,6 +48,7 @@ class ApartmentDetailsBloc
           ApartmentDetailsLoaded(
             apartment: apt,
             favoriteIds: existingFavorites,
+
           ),
         );
       } else {

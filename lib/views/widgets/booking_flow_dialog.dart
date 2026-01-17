@@ -199,7 +199,6 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // LEFT SIDE: PRICE DISPLAY
           Expanded(
             child: step == 2
                 ? Column(
@@ -247,7 +246,6 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
 
           const SizedBox(width: 12),
 
-          // RIGHT SIDE: BUTTONS
           Wrap(
             spacing: 8,
             children: [
@@ -258,6 +256,7 @@ class _BookingFlowDialogState extends State<BookingFlowDialog> {
                 ),
               if (step == 0)
                 ElevatedButton(
+
                   onPressed: profileFilled
                       ? () => setState(() => step = 1)
                       : null,

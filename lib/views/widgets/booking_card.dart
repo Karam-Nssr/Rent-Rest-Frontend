@@ -119,7 +119,6 @@ class _BookingCardState extends State<BookingCard>
                     leading: const Icon(Icons.calendar_today),
                     title: Text("End: ${endDate.toString().split(' ')[0]}"),
                     onTap: () async {
-                      // Current booking end date
                       final currentEndDate = DateTime.parse(
                         widget.booking['endDate'],
                       );

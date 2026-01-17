@@ -55,19 +55,19 @@ class _BookingStepPersonalInfoState extends State<BookingStepPersonalInfo> {
       children: [
         TextField(
           controller: firstNameController,
-          decoration: const InputDecoration(labelText: "First Name *"),
+          decoration: const InputDecoration(labelText: "First Name *",enabled: false),
         ),
         TextField(
           controller: lastNameController,
-          decoration: const InputDecoration(labelText: "Last Name *"),
+          decoration: const InputDecoration(labelText: "Last Name *",enabled: false),
         ),
         TextField(
           controller: emailController,
-          decoration: const InputDecoration(labelText: "Email *"),
+          decoration: const InputDecoration(labelText: "Email *" ,enabled: false),
         ),
         TextField(
           controller: phoneController,
-          decoration: const InputDecoration(labelText: "Phone"),
+          decoration: const InputDecoration(labelText: "Phone",enabled: false),
         ),
       ],
     );

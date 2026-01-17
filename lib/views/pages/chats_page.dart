@@ -77,7 +77,7 @@ class _ChatsPageState extends State<ChatsPage> {
           final booking = bookings[index];
           return ListTile(
             leading: const Icon(Icons.person_pin_rounded),
-            title: Text('${'Apartment'.tr()} #${booking['apartment_id']}'),
+            title: Text('${booking['description']}'),
             subtitle: Text('Chat with landlord'.tr()),
             trailing: const Icon(Icons.arrow_forward_ios),
             onTap: () {

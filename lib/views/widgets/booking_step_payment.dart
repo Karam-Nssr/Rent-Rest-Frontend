@@ -56,13 +56,16 @@ class BookingStepPayment extends StatelessWidget {
             ],
           ),
         ] else ...[
-          Row(
+          Column(
             children: [
-              const Icon(Icons.info_outline, size: 20, color: Colors.blueGrey),
               const SizedBox(width: 6),
               const Text(
-                "💡 10% off for 30+ days, 25% off for 1+ year",
-                style: TextStyle(fontSize: 14, color: Colors.blueGrey),
+                "💡 10% off for 30+ days",
+                style: TextStyle(fontSize: 16, color: Colors.blueGrey),
+              ),
+              const Text(
+                "💡 25% off for 1+ year",
+                style: TextStyle(fontSize: 16, color: Colors.blueGrey),
               ),
             ],
           ),
